@@ -14,12 +14,32 @@ pub struct Migration {
 }
 
 /// Seluruh migrasi terpasang. Agen 2 dan 3 menambahkan entri untuk folder `a2` dan `a3` mereka.
-pub const MIGRATIONS: &[Migration] = &[Migration {
-    agent: "a1",
-    version: 1,
-    name: "settings",
-    sql: include_str!("../migrations/a1/0001_settings.sql"),
-}];
+pub const MIGRATIONS: &[Migration] = &[
+    Migration {
+        agent: "a1",
+        version: 1,
+        name: "settings",
+        sql: include_str!("../migrations/a1/0001_settings.sql"),
+    },
+    Migration {
+        agent: "a1",
+        version: 2,
+        name: "http",
+        sql: include_str!("../migrations/a1/0002_http.sql"),
+    },
+    Migration {
+        agent: "a1",
+        version: 3,
+        name: "downloads",
+        sql: include_str!("../migrations/a1/0003_downloads.sql"),
+    },
+    Migration {
+        agent: "a1",
+        version: 4,
+        name: "opportunities",
+        sql: include_str!("../migrations/a1/0004_opportunities.sql"),
+    },
+];
 
 pub struct Store {
     conn: Mutex<Connection>,
@@ -107,7 +127,7 @@ mod tests {
         let rows: i64 = store
             .with_conn(|c| c.query_row("SELECT COUNT(*) FROM schema_versions", [], |r| r.get(0)))
             .expect("count");
-        assert_eq!(rows, 1);
+        assert_eq!(rows, MIGRATIONS.len() as i64);
 
         let mut conn = Connection::open_in_memory().expect("mem");
         migrate(&mut conn, MIGRATIONS).expect("first");
@@ -115,7 +135,7 @@ mod tests {
         let rows: i64 = conn
             .query_row("SELECT COUNT(*) FROM schema_versions", [], |r| r.get(0))
             .expect("count");
-        assert_eq!(rows, 1);
+        assert_eq!(rows, MIGRATIONS.len() as i64);
     }
 
     #[test]

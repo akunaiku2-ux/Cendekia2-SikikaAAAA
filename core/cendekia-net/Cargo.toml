@@ -1,8 +1,18 @@
 [package]
 name = "cendekia-net"
-description = "Cendekia: klien HTTP tunggal, cache, pembatas laju (owner A1)"
+description = "Cendekia: klien HTTP tunggal, cache, pembatas laju, breaker (owner A1)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
+
+[dependencies]
+cendekia-store = { path = "../cendekia-store" }
+cendekia-types = { path = "../cendekia-types" }
+reqwest.workspace = true
+rusqlite.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+wiremock.workspace = true
