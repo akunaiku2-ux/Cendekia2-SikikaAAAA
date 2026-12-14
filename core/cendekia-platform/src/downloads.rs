@@ -25,6 +25,7 @@ pub fn in_window(hour: u32, start: u32, end: u32) -> bool {
 pub struct StoreDownloads {
     store: Arc<Store>,
     dir: PathBuf,
+    allow_plain_http: bool,
 }
 
 fn storage(e: impl std::fmt::Display) -> Error {
@@ -42,7 +43,20 @@ fn safe_name(raw: &str) -> Result<String> {
 
 impl StoreDownloads {
     pub fn new(store: Arc<Store>, dir: PathBuf) -> Self {
-        Self { store, dir }
+        Self {
+            store,
+            dir,
+            allow_plain_http: false,
+        }
+    }
+
+    /// Hanya untuk tes: mengizinkan URL HTTP ke server mock. Produksi selalu memakai `new`.
+    #[cfg(test)]
+    fn new_allow_plain_http(store: Arc<Store>, dir: PathBuf) -> Self {
+        Self {
+            allow_plain_http: true,
+            ..Self::new(store, dir)
+        }
     }
 
     pub fn set_paused(&self, id: &str, paused: bool) -> Result<()> {
@@ -185,7 +199,7 @@ struct Job {
 
 impl DownloadApi for StoreDownloads {
     fn enqueue(&self, req: DownloadRequest) -> Result<String> {
-        if !req.url.starts_with("https://") {
+        if !self.allow_plain_http && !req.url.starts_with("https://") {
             return Err(Error::Invalid("hanya HTTPS yang diizinkan".into()));
         }
         let name = safe_name(&req.dest_name)?;
@@ -318,7 +332,7 @@ mod tests {
 
         let store = Arc::new(Store::open_in_memory(MIGRATIONS).expect("store"));
         let dir = std::env::temp_dir().join(format!("cendekia-dl-{}", cendekia_net::now_unix()));
-        let dl = StoreDownloads::new(store.clone(), dir.clone());
+        let dl = StoreDownloads::new_allow_plain_http(store.clone(), dir.clone());
         let mut cfg = NetConfig::new("test".into());
         cfg.allow_plain_http_for_tests = true;
         cfg.total_timeout = Duration::from_secs(5);
