@@ -56,7 +56,7 @@ impl Store {
             .conn
             .lock()
             .map_err(|_| Error::Storage("connection lock poisoned".into()))?;
-        f(&*guard).map_err(storage)
+        f(&guard).map_err(storage)
     }
 }
 
