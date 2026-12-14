@@ -1,7 +1,7 @@
 use crate::error::Result;
-use serde::{Deserialize, Serialize};
 use crate::model::*;
 use async_trait::async_trait;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -87,7 +87,8 @@ pub trait AccessApi: Send + Sync {
 
 #[async_trait]
 pub trait IntegrityApi: Send + Sync {
-    async fn retraction_status(&self, dois: &[String]) -> Result<HashMap<String, RetractionStatus>>;
+    async fn retraction_status(&self, dois: &[String])
+        -> Result<HashMap<String, RetractionStatus>>;
     async fn work_meta(&self, dois: &[String]) -> Result<Vec<WorkMeta>>;
     async fn journal_check(&self, q: JournalQuery) -> Result<JournalIndicators>;
     async fn match_reference(&self, text: &str) -> Result<Vec<(Record, f32)>>;
@@ -110,6 +111,7 @@ pub trait LibraryApi: Send + Sync {
 
 pub trait CitationApi: Send + Sync {
     fn styles(&self) -> Vec<StyleInfo>;
+    #[allow(clippy::wrong_self_convention)] // nama dikunci oleh kontrak Lampiran A.2
     fn from_record(&self, rec: &Record) -> CslItem;
     fn bibliography(&self, items: &[CslItem], style: &str) -> Result<String>;
     fn in_text(&self, item: &CslItem, style: &str) -> Result<String>;

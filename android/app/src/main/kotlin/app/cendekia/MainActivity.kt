@@ -92,7 +92,7 @@ private fun CendekiaScaffold(graph: AppGraph, deepLink: Uri?) {
                         selected = current == tab.route,
                         onClick = {
                             nav.navigate(tab.route) {
-                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                popUpTo(nav.graph.startDestinationId) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
                             }

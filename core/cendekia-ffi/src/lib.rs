@@ -7,4 +7,4 @@ mod ffi_discovery;
 mod ffi_library;
 mod ffi_platform;
 
-pub use app::{AppCore, compose};
+pub use app::{compose, AppCore};
