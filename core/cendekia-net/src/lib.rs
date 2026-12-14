@@ -2,7 +2,7 @@
 //! pembatas laju token-bucket per host, cache berkunci dengan TTL, dan penghitung bait per host.
 
 use cendekia_store::Store;
-use cendekia_types::{Error, Result};
+use cendekia_types::{DataSaver, Error, Result};
 use reqwest::header::{CONTENT_TYPE, RANGE, RETRY_AFTER};
 use reqwest::{StatusCode, Url};
 use rusqlite::{params, OptionalExtension};
@@ -45,6 +45,8 @@ pub struct NetConfig {
     pub breaker_cooldown: Duration,
     /// Hanya untuk uji lokal (server mock tanpa TLS). Default `false`; HTTPS tetap wajib (H6).
     pub allow_plain_http_for_tests: bool,
+    /// Mode hemat kuota (F55). Dibaca saat klien dibuat; perubahan berlaku setelah aplikasi dibuka ulang.
+    pub data_saver: DataSaver,
 }
 
 impl NetConfig {
@@ -62,6 +64,22 @@ impl NetConfig {
             breaker_threshold: 3,
             breaker_cooldown: Duration::from_secs(300),
             allow_plain_http_for_tests: false,
+            data_saver: DataSaver::default(),
+        }
+    }
+
+    /// TTL cache; di mode hemat kuota diperpanjang empat kali.
+    pub fn effective_ttl(&self, ttl: Option<Duration>) -> Option<Duration> {
+        ttl.map(|t| if self.data_saver.enabled { t * 4 } else { t })
+    }
+
+    /// Batas ukuran respons; di mode hemat kuota dibatasi `max_download_mb`.
+    pub fn body_limit(&self) -> u64 {
+        if self.data_saver.enabled && self.data_saver.max_download_mb > 0 {
+            self.max_body_bytes
+                .min(u64::from(self.data_saver.max_download_mb) * 1024 * 1024)
+        } else {
+            self.max_body_bytes
         }
     }
 }
@@ -137,7 +155,8 @@ impl HttpClient {
         }
 
         let cache_key = url.to_string();
-        if opts.ttl.is_some() && opts.range_start.is_none() {
+        let ttl = self.cfg.effective_ttl(opts.ttl);
+        if ttl.is_some() && opts.range_start.is_none() {
             if let Some(hit) = self.cache_read(&cache_key)? {
                 return Ok(hit);
             }
@@ -185,7 +204,7 @@ impl HttpClient {
                             from_cache: false,
                         };
                         if status == StatusCode::OK && opts.range_start.is_none() {
-                            if let Some(ttl) = opts.ttl {
+                            if let Some(ttl) = ttl {
                                 self.cache_write(&cache_key, &response, ttl)?;
                             }
                         }
@@ -201,13 +220,13 @@ impl HttpClient {
 
     async fn read_limited(&self, mut resp: reqwest::Response) -> Result<Vec<u8>> {
         if let Some(len) = resp.content_length() {
-            if len > self.cfg.max_body_bytes {
+            if len > self.cfg.body_limit() {
                 return Err(Error::Invalid(format!("respons {len} bait melebihi batas")));
             }
         }
         let mut body = Vec::new();
         while let Some(chunk) = resp.chunk().await.map_err(network)? {
-            if body.len() as u64 + chunk.len() as u64 > self.cfg.max_body_bytes {
+            if body.len() as u64 + chunk.len() as u64 > self.cfg.body_limit() {
                 return Err(Error::Invalid("respons melebihi batas ukuran".into()));
             }
             body.extend_from_slice(&chunk);
@@ -385,6 +404,26 @@ mod tests {
         cfg.rate_per_sec = 1000.0;
         cfg.rate_burst = 1000.0;
         HttpClient::new(cfg, store).expect("client")
+    }
+
+    #[test]
+    fn data_saver_extends_ttl_and_caps_body() {
+        let mut cfg = NetConfig::new("t".into());
+        assert_eq!(
+            cfg.effective_ttl(Some(Duration::from_secs(60))),
+            Some(Duration::from_secs(60))
+        );
+        cfg.data_saver = DataSaver {
+            enabled: true,
+            wifi_only: true,
+            no_remote_images: false,
+            max_download_mb: 2,
+        };
+        assert_eq!(
+            cfg.effective_ttl(Some(Duration::from_secs(60))),
+            Some(Duration::from_secs(240))
+        );
+        assert_eq!(cfg.body_limit(), 2 * 1024 * 1024);
     }
 
     #[test]

@@ -34,7 +34,9 @@ pub fn open_core(data_dir: &Path, app_version: &str, repo_url: &str) -> Result<C
     let store = Arc::new(Store::open(&data_dir.join("cendekia.db"), MIGRATIONS)?);
     let settings = Arc::new(StoreSettings::new(store.clone()));
     let ua = user_agent(app_version, repo_url, settings.polite_email().as_deref());
-    let http = HttpClient::new(NetConfig::new(ua), Some(store.clone()))?;
+    let mut cfg = NetConfig::new(ua);
+    cfg.data_saver = settings.data_saver();
+    let http = HttpClient::new(cfg, Some(store.clone()))?;
     let downloads = Arc::new(StoreDownloads::new(
         store.clone(),
         data_dir.join("downloads"),
