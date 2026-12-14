@@ -1,0 +1,96 @@
+name: Release
+
+# Rilis dibuat dari tag `v*` atau manual. Tidak berjalan pada push/PR sehingga tidak ada eksekusi ganda.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# cancel-in-progress: false — membatalkan rilis di tengah jalan dapat meninggalkan Release setengah jadi.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -eo pipefail {0}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Siapkan keystore (bila secrets tersedia)
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "path=$RUNNER_TEMP/release.keystore" >> "$GITHUB_OUTPUT"
+            echo "signed=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build APK rilis
+        working-directory: android
+        env:
+          CENDEKIA_KEYSTORE: ${{ steps.keystore.outputs.path }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon assembleRelease
+
+      - name: Kumpulkan APK dan checksum
+        id: apk
+        run: |
+          mkdir -p dist
+          apk=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
+          name="cendekia-${GITHUB_REF_NAME//\//-}-arm64.apk"
+          cp "$apk" "dist/$name"
+          (cd dist && sha256sum "$name" > SHA256SUMS.txt)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c %s "dist/$name")" >> "$GITHUB_OUTPUT"
+
+      - name: Buat GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNED: ${{ steps.keystore.outputs.signed }}
+          APK: ${{ steps.apk.outputs.name }}
+          SIZE: ${{ steps.apk.outputs.size }}
+        run: |
+          prerelease=()
+          note="Ukuran APK: ${SIZE} bayt. Checksum: SHA256SUMS.txt."
+          if [ "$SIGNED" = "debug" ]; then
+            prerelease=(--prerelease)
+            note="$note PERINGATAN: APK ini ditandatangani kunci DEBUG karena keystore rilis belum dikonfigurasi di secrets."
+          fi
+          tag="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            tag="manual-${GITHUB_RUN_NUMBER}"
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "$tag"
+          fi
+          gh release create "$tag" "dist/$APK" dist/SHA256SUMS.txt \
+            --title "Cendekia $tag" --notes "$note" "${prerelease[@]}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cendekia-release-apk
+          path: dist/*

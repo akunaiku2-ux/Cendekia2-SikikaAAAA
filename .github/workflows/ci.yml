@@ -20,9 +20,18 @@ defaults:
     shell: bash --noprofile --norc -eo pipefail {0}
 
 jobs:
+  workflow-lint:
+    # actionlint memeriksa sintaks dan ekspresi seluruh workflow sebelum job lain berjalan.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/actionlint@v1
+
   ownership:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +44,7 @@ jobs:
 
   rust:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -46,6 +56,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: workspace
+          # PR hanya membaca cache; penulisan dilakukan dari main agar cache tidak saling menimpa.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: cargo fmt --check
         run: cargo fmt --all -- --check 2>&1 | tee /tmp/step.log
       - name: Laporkan galat cargo fmt
@@ -64,6 +76,7 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -76,6 +89,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.10.2"
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Build debug (PR) atau release (push ke main)
         working-directory: android
         run: |
