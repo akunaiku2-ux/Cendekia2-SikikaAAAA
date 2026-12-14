@@ -111,6 +111,7 @@ pub trait LibraryApi: Send + Sync {
 
 pub trait CitationApi: Send + Sync {
     fn styles(&self) -> Vec<StyleInfo>;
+    #[allow(clippy::wrong_self_convention)] // nama dikunci oleh kontrak Lampiran A.2
     fn from_record(&self, rec: &Record) -> CslItem;
     fn bibliography(&self, items: &[CslItem], style: &str) -> Result<String>;
     fn in_text(&self, item: &CslItem, style: &str) -> Result<String>;

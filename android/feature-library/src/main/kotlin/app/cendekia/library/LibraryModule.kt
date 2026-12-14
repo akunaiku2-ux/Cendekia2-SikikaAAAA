@@ -1,7 +1,7 @@
 package app.cendekia.library
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
@@ -22,7 +22,7 @@ class LibraryModule : FeatureModule {
     override val primaryTab = PrimaryTab(
         route = "library/home",
         title = R.string.lib_tab_library,
-        icon = Icons.Default.List,
+        icon = Icons.AutoMirrored.Filled.List,
     )
 
     override fun registerRoutes(builder: NavGraphBuilder, nav: NavController) {
