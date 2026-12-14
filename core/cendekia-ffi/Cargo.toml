@@ -1,0 +1,16 @@
+[package]
+name = "cendekia-ffi"
+description = "Cendekia: jembatan UniFFI Rust↔Kotlin (owner A1; ffi_discovery → A2, ffi_library → A3)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cendekia-platform = { path = "../cendekia-platform" }
+cendekia-types = { path = "../cendekia-types" }
+uniffi.workspace = true

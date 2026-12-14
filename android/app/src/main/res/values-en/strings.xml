@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cendekia</string>
+    <string name="app_tab_data">Data</string>
+    <string name="app_tab_write">Write</string>
+    <string name="app_tab_tools">Tools</string>
+    <string name="app_hub_empty">No features in this section yet.</string>
+</resources>

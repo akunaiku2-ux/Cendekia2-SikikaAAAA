@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ownership:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Periksa kepemilikan jalur
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: bash tools/ci/check_ownership.sh "$HEAD_BRANCH" "origin/$BASE_REF"
+
+  rust:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: workspace
+      - name: cargo fmt --check
+        run: cargo fmt --all -- --check 2>&1 | tee /tmp/step.log
+      - name: Laporkan galat cargo fmt
+        if: failure()
+        run: bash tools/ci/post_failure.sh "cargo fmt --check" /tmp/step.log
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings 2>&1 | tee /tmp/step.log
+      - name: Laporkan galat cargo clippy
+        if: failure()
+        run: bash tools/ci/post_failure.sh "cargo clippy" /tmp/step.log
+      - name: cargo test
+        run: cargo test --workspace --all-features 2>&1 | tee /tmp/step.log
+      - name: Laporkan galat cargo test
+        if: failure()
+        run: bash tools/ci/post_failure.sh "cargo test" /tmp/step.log
+
+  android:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Build debug (PR) atau release (push ke main)
+        working-directory: android
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            gradle --no-daemon assembleRelease 2>&1 | tee /tmp/step.log
+          else
+            gradle --no-daemon assembleDebug lintDebug 2>&1 | tee /tmp/step.log
+          fi
+      - name: Diagnosis keluaran Gradle
+        if: always()
+        run: |
+          { echo "exit-sebelumnya dijalankan"; find android -path '*/outputs/*' -maxdepth 6 | head -50; echo "--- app/build:"; ls -la android/app/build 2>&1 | head; } >> /tmp/step.log 2>&1 || true
+          bash tools/ci/post_failure.sh "gradle (diagnosis)" /tmp/step.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cendekia-apk
+          path: android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn

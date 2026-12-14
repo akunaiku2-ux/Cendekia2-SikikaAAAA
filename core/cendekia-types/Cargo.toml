@@ -1,0 +1,20 @@
+[package]
+name = "cendekia-types"
+description = "Cendekia: tipe bersama dan kontrak antar-agen (owner A1)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[features]
+testing = []
+
+[dev-dependencies]
+serde_json.workspace = true

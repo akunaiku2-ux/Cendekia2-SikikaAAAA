@@ -1,0 +1,12 @@
+[package]
+name = "cendekia-store"
+description = "Cendekia: SQLite, pelari migrasi tiga folder (owner A1)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+cendekia-types = { path = "../cendekia-types" }
+rusqlite.workspace = true

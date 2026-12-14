@@ -1,0 +1,8 @@
+[package]
+name = "cendekia-search"
+description = "Cendekia: cendekia-search (owner A2)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
