@@ -235,7 +235,9 @@ impl OpportunityFeeds {
             let mut stmt = c.prepare(
                 "SELECT url FROM plat_opportunity_feeds WHERE enabled = 1 ORDER BY added_at, url",
             )?;
-            stmt.query_map([], |r| r.get::<_, String>(0))?.collect()
+            let rows: rusqlite::Result<Vec<String>> =
+                stmt.query_map([], |r| r.get::<_, String>(0))?.collect();
+            rows
         })
     }
 
@@ -273,14 +275,16 @@ impl OpportunityFeeds {
                  WHERE missed = 0 AND lower(title) LIKE ?1
                  ORDER BY deadline IS NULL, deadline, title",
             )?;
-            stmt.query_map([pattern], |r| {
-                Ok((
-                    r.get::<_, String>(0)?,
-                    r.get::<_, String>(1)?,
-                    r.get::<_, Option<String>>(2)?,
-                ))
-            })?
-            .collect()
+            let rows: rusqlite::Result<Vec<_>> = stmt
+                .query_map([pattern], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                    ))
+                })?
+                .collect();
+            rows
         })
     }
 
