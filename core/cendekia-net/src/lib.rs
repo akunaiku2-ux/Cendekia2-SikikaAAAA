@@ -453,7 +453,8 @@ mod tests {
             .await;
         let client = test_client(None);
         let url = format!("{}/down", server.uri());
-        for _ in 0..2 {
+        // Satu panggilan gagal = satu kegagalan breaker (setelah retry habis); ambang default = 3.
+        for _ in 0..3 {
             assert!(client.get(&url, GetOptions::default()).await.is_err());
         }
         let blocked = client.get(&url, GetOptions::default()).await;
