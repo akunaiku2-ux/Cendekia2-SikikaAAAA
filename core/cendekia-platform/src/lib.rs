@@ -51,7 +51,7 @@ impl SettingsApi for StoreSettings {
                 c.query_row(
                     "SELECT value FROM plat_settings_kv WHERE key = ?1",
                     [key],
-                    |row| row.get(0),
+                    |row| row.get::<_, String>(0),
                 )
                 .optional()
             })

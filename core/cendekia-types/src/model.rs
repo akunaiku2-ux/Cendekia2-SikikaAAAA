@@ -206,7 +206,7 @@ pub struct Enrichment {
     pub funders: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ThesisHit {
     pub id: String,
     pub title: String,
@@ -234,7 +234,7 @@ pub struct PortBundle {
     pub files: Vec<PortFile>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GraphNode {
     pub id: String,
     pub weight: f32,

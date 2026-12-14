@@ -54,7 +54,7 @@ impl Store {
             .conn
             .lock()
             .map_err(|_| Error::Storage("connection lock poisoned".into()))?;
-        f(&guard).map_err(storage)
+        f(&*guard).map_err(storage)
     }
 }
 
@@ -81,8 +81,9 @@ pub fn migrate(conn: &mut Connection, migrations: &[Migration]) -> Result<()> {
             .optional()
             .map_err(storage)?;
         if applied.is_none() {
-            tx.execute_batch(m.sql)
-                .map_err(|e| Error::Storage(format!("{}/{} {}: {e}", m.agent, m.version, m.name)))?;
+            tx.execute_batch(m.sql).map_err(|e| {
+                Error::Storage(format!("{}/{} {}: {e}", m.agent, m.version, m.name))
+            })?;
             tx.execute(
                 "INSERT INTO schema_versions (agent, version) VALUES (?1, ?2)",
                 params![m.agent, m.version],
