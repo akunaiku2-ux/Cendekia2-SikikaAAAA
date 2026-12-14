@@ -14,6 +14,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    # pipefail wajib: tanpa ini `perintah | tee` menelan exit code perintah.
+    shell: bash --noprofile --norc -eo pipefail {0}
+
 jobs:
   ownership:
     if: github.event_name == 'pull_request'
@@ -82,11 +87,6 @@ jobs:
       - name: Laporkan galat Gradle
         if: failure()
         run: bash tools/ci/post_failure.sh "gradle" /tmp/step.log
-      - name: DIAG keluaran APK
-        if: always()
-        run: |
-          { find . -name "*.apk" -not -path "./.git/*" | head -20; echo "--- tail"; tail -n 25 /tmp/step.log; } > /tmp/diag.log 2>&1 || true
-          bash tools/ci/post_failure.sh "diag apk" /tmp/diag.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
