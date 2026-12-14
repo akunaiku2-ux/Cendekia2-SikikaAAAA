@@ -88,12 +88,12 @@ impl StoreDownloads {
         while let Some(job) = self.next_queued()? {
             self.set_state(&job.id, "running", None)?;
             match self.fetch_job(http, &job).await {
-                Ok((path, sha)) => {
+                Ok((path, sha, size)) => {
                     self.store.with_conn(|c| {
                         c.execute(
                             "UPDATE plat_download_queue SET state = 'done', path = ?1, sha256 = ?2,
-                             bytes_done = bytes_total WHERE id = ?3",
-                            params![path, sha, job.id],
+                             bytes_done = ?3, bytes_total = ?3 WHERE id = ?4",
+                            params![path, sha, size, job.id],
                         )
                     })?;
                     done += 1;
@@ -134,7 +134,7 @@ impl StoreDownloads {
         Ok(())
     }
 
-    async fn fetch_job(&self, http: &HttpClient, job: &Job) -> Result<(String, String)> {
+    async fn fetch_job(&self, http: &HttpClient, job: &Job) -> Result<(String, String, i64)> {
         std::fs::create_dir_all(&self.dir).map_err(storage)?;
         let part = self.dir.join(format!("{}.part", job.dest_name));
         let resume_from = std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
@@ -181,7 +181,11 @@ impl StoreDownloads {
         std::fs::write(&part, &bytes).map_err(storage)?;
         std::fs::rename(&part, &final_path).map_err(storage)?;
         let sha = format!("{:x}", Sha256::digest(&bytes));
-        Ok((final_path.to_string_lossy().into_owned(), sha))
+        Ok((
+            final_path.to_string_lossy().into_owned(),
+            sha,
+            bytes.len() as i64,
+        ))
     }
 }
 
