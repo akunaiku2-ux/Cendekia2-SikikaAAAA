@@ -20,7 +20,10 @@ impl HttpClient {
 /// Membentuk `Cendekia/<versi> (+<url repo>; mailto:<email>)`. Email hanya dicantumkan bila pengguna mengisinya.
 pub fn user_agent(app_version: &str, repo_url: &str, polite_email: Option<&str>) -> String {
     match polite_email.filter(|e| !e.trim().is_empty()) {
-        Some(email) => format!("Cendekia/{app_version} (+{repo_url}; mailto:{})", email.trim()),
+        Some(email) => format!(
+            "Cendekia/{app_version} (+{repo_url}; mailto:{})",
+            email.trim()
+        ),
         None => format!("Cendekia/{app_version} (+{repo_url})"),
     }
 }

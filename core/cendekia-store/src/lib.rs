@@ -2,7 +2,7 @@
 //! `migrations/a1|a2|a3`, dicatat di `schema_versions(agent, version)`, forward-only dan idempoten.
 
 use cendekia_types::{Error, Result};
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
 use std::sync::Mutex;
 
@@ -41,8 +41,10 @@ impl Store {
     }
 
     fn init(mut conn: Connection, migrations: &[Migration]) -> Result<Self> {
-        conn.pragma_update(None, "journal_mode", "WAL").map_err(storage)?;
-        conn.pragma_update(None, "foreign_keys", "ON").map_err(storage)?;
+        conn.pragma_update(None, "journal_mode", "WAL")
+            .map_err(storage)?;
+        conn.pragma_update(None, "foreign_keys", "ON")
+            .map_err(storage)?;
         migrate(&mut conn, migrations)?;
         Ok(Self {
             conn: Mutex::new(conn),
@@ -123,7 +125,11 @@ mod tests {
             .with_conn(|c| {
                 c.execute_batch("CREATE VIRTUAL TABLE probe USING fts5(body);")?;
                 c.execute("INSERT INTO probe (body) VALUES ('ekonomi digital')", [])?;
-                c.query_row("SELECT COUNT(*) FROM probe WHERE probe MATCH 'digital'", [], |r| r.get(0))
+                c.query_row(
+                    "SELECT COUNT(*) FROM probe WHERE probe MATCH 'digital'",
+                    [],
+                    |r| r.get(0),
+                )
             })
             .expect("fts5");
         assert_eq!(hits, 1);

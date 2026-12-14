@@ -319,10 +319,18 @@ pub struct DownloadRequest {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DownloadStatus {
     Queued,
-    Running { bytes_done: u64, bytes_total: Option<u64> },
+    Running {
+        bytes_done: u64,
+        bytes_total: Option<u64>,
+    },
     Paused,
-    Done { path: String, sha256: String },
-    Failed { reason: String },
+    Done {
+        path: String,
+        sha256: String,
+    },
+    Failed {
+        reason: String,
+    },
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
