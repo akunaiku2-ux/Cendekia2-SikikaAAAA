@@ -1,0 +1,16 @@
+[package]
+name = "cendekia-platform"
+description = "Cendekia: fitur platform F33, F44, F45, F49, F53, F54, F55, F57 (owner A1)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+cendekia-index = { path = "../cendekia-index" }
+cendekia-net = { path = "../cendekia-net" }
+cendekia-store = { path = "../cendekia-store" }
+cendekia-types = { path = "../cendekia-types" }
+rusqlite.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="disc_tab_search">Search</string>
+    <string name="disc_unavailable">Search is not available in this build yet.</string>
+</resources>
