@@ -61,7 +61,7 @@ jobs:
         id: apk
         run: |
           mkdir -p dist
-          apk=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
+          apk=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
           name="cendekia-${GITHUB_REF_NAME//\//-}-arm64.apk"
           cp "$apk" "dist/$name"
           (cd dist && sha256sum "$name" > SHA256SUMS.txt)
