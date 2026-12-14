@@ -5,7 +5,7 @@ use cendekia_store::Store;
 use cendekia_types::{Error, Result};
 use reqwest::header::{CONTENT_TYPE, RANGE, RETRY_AFTER};
 use reqwest::{StatusCode, Url};
-use rusqlite::{OptionalExtension, params};
+use rusqlite::{params, OptionalExtension};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -256,7 +256,9 @@ impl HttpClient {
         let open_until = breakers.get(host).and_then(|b| b.open_until);
         if let Some(until) = open_until {
             if Instant::now() < until {
-                return Err(Error::Unavailable(format!("{host} sementara dinonaktifkan")));
+                return Err(Error::Unavailable(format!(
+                    "{host} sementara dinonaktifkan"
+                )));
             }
         }
         Ok(())
@@ -284,22 +286,23 @@ impl HttpClient {
             return Ok(None);
         };
         let now = now_unix();
-        store.with_conn(|c| {
-            c.query_row(
+        store
+            .with_conn(|c| {
+                c.query_row(
                 "SELECT body, content_type FROM plat_http_cache WHERE key = ?1 AND expires_at > ?2",
                 params![key, now],
                 |row| Ok((row.get::<_, Vec<u8>>(0)?, row.get::<_, Option<String>>(1)?)),
             )
             .optional()
-        })
-        .map(|hit| {
-            hit.map(|(body, content_type)| Response {
-                status: 200,
-                content_type,
-                body,
-                from_cache: true,
             })
-        })
+            .map(|hit| {
+                hit.map(|(body, content_type)| Response {
+                    status: 200,
+                    content_type,
+                    body,
+                    from_cache: true,
+                })
+            })
     }
 
     fn cache_write(&self, key: &str, resp: &Response, ttl: Duration) -> Result<()> {

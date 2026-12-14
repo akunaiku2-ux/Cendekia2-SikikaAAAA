@@ -4,11 +4,10 @@
 pub mod downloads;
 
 use cendekia_index::NotInstalledIndex;
-use cendekia_net::{HttpClient, NetConfig, user_agent};
-use cendekia_store::{MIGRATIONS, Store};
+use cendekia_net::{user_agent, HttpClient, NetConfig};
+use cendekia_store::{Store, MIGRATIONS};
 use cendekia_types::{
-    DataPorter, DataSaver, Error, GlossaryApi, IndexApi, Lang, Result, Secret, Service,
-    SettingsApi,
+    DataPorter, DataSaver, Error, GlossaryApi, IndexApi, Lang, Result, Secret, Service, SettingsApi,
 };
 use downloads::StoreDownloads;
 use std::path::Path;
@@ -32,7 +31,10 @@ pub fn open_core(data_dir: &Path, app_version: &str, repo_url: &str) -> Result<C
     let settings = Arc::new(StoreSettings::new(store.clone()));
     let ua = user_agent(app_version, repo_url, settings.polite_email().as_deref());
     let http = HttpClient::new(NetConfig::new(ua), Some(store.clone()))?;
-    let downloads = Arc::new(StoreDownloads::new(store.clone(), data_dir.join("downloads")));
+    let downloads = Arc::new(StoreDownloads::new(
+        store.clone(),
+        data_dir.join("downloads"),
+    ));
     Ok(CoreCtx {
         settings,
         http: Arc::new(http),

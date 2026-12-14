@@ -16,7 +16,7 @@ pub fn in_window(hour: u32, start: u32, end: u32) -> bool {
     if s == e {
         true
     } else if s < e {
-        h >= s && h < e
+        (s..e).contains(&h)
     } else {
         h >= s || h < e
     }
@@ -142,7 +142,9 @@ impl StoreDownloads {
         };
         if let (Some(expected), Some(got)) = (&job.expected_mime, &resp.content_type) {
             if !got.starts_with(expected.as_str()) {
-                return Err(Error::Invalid(format!("tipe {got} tidak sesuai {expected}")));
+                return Err(Error::Invalid(format!(
+                    "tipe {got} tidak sesuai {expected}"
+                )));
             }
         }
         if expected_pdf(job) && !resp.body.starts_with(b"%PDF-") {

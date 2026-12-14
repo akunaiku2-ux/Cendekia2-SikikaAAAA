@@ -148,15 +148,33 @@ mod tests {
     fn linked_nodes_end_up_closer_than_unlinked_ones() {
         let nodes: Vec<GraphNode> = ["a1", "a2", "a3", "b1", "b2", "b3"]
             .iter()
-            .map(|id| node(id))
+            .map(|id| node(*id))
             .collect();
         let edges = vec![
-            GraphEdge { a: "a1".into(), b: "a2".into() },
-            GraphEdge { a: "a2".into(), b: "a3".into() },
-            GraphEdge { a: "a1".into(), b: "a3".into() },
-            GraphEdge { a: "b1".into(), b: "b2".into() },
-            GraphEdge { a: "b2".into(), b: "b3".into() },
-            GraphEdge { a: "b1".into(), b: "b3".into() },
+            GraphEdge {
+                a: "a1".into(),
+                b: "a2".into(),
+            },
+            GraphEdge {
+                a: "a2".into(),
+                b: "a3".into(),
+            },
+            GraphEdge {
+                a: "a1".into(),
+                b: "a3".into(),
+            },
+            GraphEdge {
+                a: "b1".into(),
+                b: "b2".into(),
+            },
+            GraphEdge {
+                a: "b2".into(),
+                b: "b3".into(),
+            },
+            GraphEdge {
+                a: "b1".into(),
+                b: "b3".into(),
+            },
         ];
         let out = layout(&nodes, &edges, LayoutOpts::default());
         let p = |id: &str| {
@@ -171,8 +189,22 @@ mod tests {
     #[test]
     fn same_seed_gives_same_layout() {
         let nodes: Vec<GraphNode> = (0..10).map(|i| node(&format!("n{i}"))).collect();
-        let a = layout(&nodes, &[], LayoutOpts { seed: 7, iterations: 50 });
-        let b = layout(&nodes, &[], LayoutOpts { seed: 7, iterations: 50 });
+        let a = layout(
+            &nodes,
+            &[],
+            LayoutOpts {
+                seed: 7,
+                iterations: 50,
+            },
+        );
+        let b = layout(
+            &nodes,
+            &[],
+            LayoutOpts {
+                seed: 7,
+                iterations: 50,
+            },
+        );
         assert_eq!(a, b);
     }
 }
