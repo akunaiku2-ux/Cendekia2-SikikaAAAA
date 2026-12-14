@@ -1,24 +1,46 @@
-//! Fondasi dan layanan platform milik Agen 1. Gelombang 0 menyediakan composition-time
-//! `CoreCtx`, pengaturan berbasis tabel `plat_settings_kv`, dan layanan yang belum
-//! diimplementasikan (unduhan, glosarium) yang menjawab dengan `Unavailable`.
+//! Fondasi dan layanan platform milik Agen 1: konteks inti, pengaturan, dan antrean unduhan (F45).
+//! Ekspor/impor (F53) dan umpan kesempatan (F44) menyusul di langkah berikutnya.
+
+pub mod downloads;
 
 use cendekia_index::NotInstalledIndex;
-use cendekia_net::HttpClient;
-use cendekia_store::Store;
+use cendekia_net::{HttpClient, NetConfig, user_agent};
+use cendekia_store::{MIGRATIONS, Store};
 use cendekia_types::{
-    DataPorter, DataSaver, DownloadApi, DownloadRequest, DownloadStatus, Error, GlossaryApi,
-    IndexApi, Lang, Result, Secret, Service, SettingsApi,
+    DataPorter, DataSaver, Error, GlossaryApi, IndexApi, Lang, Result, Secret, Service,
+    SettingsApi,
 };
+use downloads::StoreDownloads;
+use std::path::Path;
 use std::sync::Arc;
 
 /// Konteks yang dirakit sekali saat aplikasi dibuka dan dibagikan ke seluruh modul.
 pub struct CoreCtx {
-    pub settings: Arc<dyn SettingsApi>,
-    pub http: HttpClient,
+    pub settings: Arc<StoreSettings>,
+    pub http: Arc<HttpClient>,
     pub store: Arc<Store>,
     pub index: Arc<dyn IndexApi>,
-    pub downloads: Arc<dyn DownloadApi>,
+    pub downloads: Arc<StoreDownloads>,
     pub glossary: Arc<dyn GlossaryApi>,
+}
+
+/// Membuka basis data di `data_dir` dan merakit seluruh konteks inti.
+/// Email polite pool dibaca saat pembukaan; perubahan baru berlaku setelah aplikasi dibuka ulang.
+pub fn open_core(data_dir: &Path, app_version: &str, repo_url: &str) -> Result<CoreCtx> {
+    std::fs::create_dir_all(data_dir).map_err(|e| Error::Storage(e.to_string()))?;
+    let store = Arc::new(Store::open(&data_dir.join("cendekia.db"), MIGRATIONS)?);
+    let settings = Arc::new(StoreSettings::new(store.clone()));
+    let ua = user_agent(app_version, repo_url, settings.polite_email().as_deref());
+    let http = HttpClient::new(NetConfig::new(ua), Some(store.clone()))?;
+    let downloads = Arc::new(StoreDownloads::new(store.clone(), data_dir.join("downloads")));
+    Ok(CoreCtx {
+        settings,
+        http: Arc::new(http),
+        store,
+        index: Arc::new(NotInstalledIndex),
+        downloads,
+        glossary: Arc::new(EmptyGlossary),
+    })
 }
 
 /// Layanan platform yang diekspos ke composition root. `porters` adalah registri `DataPorter`
@@ -32,7 +54,7 @@ pub fn build(_core: &CoreCtx) -> PlatformServices {
     PlatformServices::default()
 }
 
-/// `SettingsApi` berbasis `plat_settings_kv`. Kunci layanan (F57) menunggu Android Keystore di Gelombang 1.
+/// `SettingsApi` berbasis `plat_settings_kv`. Kunci layanan (F57) menunggu Android Keystore.
 pub struct StoreSettings {
     store: Arc<Store>,
 }
@@ -40,6 +62,23 @@ pub struct StoreSettings {
 impl StoreSettings {
     pub fn new(store: Arc<Store>) -> Self {
         Self { store }
+    }
+
+    pub fn set(&self, key: &str, value: &str) -> Result<()> {
+        self.store.with_conn(|c| {
+            c.execute(
+                "INSERT INTO plat_settings_kv (key, value) VALUES (?1, ?2)
+                 ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                [key, value],
+            )
+        })?;
+        Ok(())
+    }
+
+    /// Menyimpan penghemat kuota (F55) sebagai JSON pada kunci `data_saver`.
+    pub fn set_data_saver(&self, saver: DataSaver) -> Result<()> {
+        let raw = serde_json::to_string(&saver).map_err(|e| Error::Invalid(e.to_string()))?;
+        self.set("data_saver", &raw)
     }
 }
 
@@ -78,7 +117,7 @@ impl SettingsApi for StoreSettings {
     }
 }
 
-/// Glosarium tanpa data. `tools/glossary` (F33, Gelombang 2) mengisi `data/glossary_id_en.csv`.
+/// Glosarium tanpa data. `tools/glossary` (F33) mengisi `data/glossary_id_en.csv`.
 #[derive(Debug, Default)]
 pub struct EmptyGlossary;
 
@@ -88,43 +127,26 @@ impl GlossaryApi for EmptyGlossary {
     }
 }
 
-/// Antrean unduhan (F45) belum aktif; setiap permintaan ditolak dengan alasan yang jelas.
-#[derive(Debug, Default)]
-pub struct UnavailableDownloads;
-
-impl DownloadApi for UnavailableDownloads {
-    fn enqueue(&self, _req: DownloadRequest) -> Result<String> {
-        Err(Error::Unavailable("download queue not yet enabled".into()))
-    }
-    fn status(&self, _id: &str) -> Result<DownloadStatus> {
-        Err(Error::Unavailable("download queue not yet enabled".into()))
-    }
-}
-
-/// Indeks yang belum dipasang; dipakai composition root sampai F56 aktif.
-pub fn default_index() -> Arc<dyn IndexApi> {
-    Arc::new(NotInstalledIndex)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cendekia_store::MIGRATIONS;
 
     #[test]
-    fn settings_read_back_seeded_values() {
+    fn settings_roundtrip_and_data_saver() {
         let store = Arc::new(Store::open_in_memory(MIGRATIONS).expect("store"));
-        store
-            .with_conn(|c| {
-                c.execute(
-                    "INSERT INTO plat_settings_kv (key, value) VALUES ('polite_email', ' ')",
-                    [],
-                )
-            })
-            .expect("seed");
         let settings = StoreSettings::new(store);
         assert_eq!(settings.polite_email(), None);
-        assert_eq!(settings.data_saver(), DataSaver::default());
-        assert_eq!(settings.get("missing"), None);
+        settings.set("polite_email", "  ").expect("set");
+        assert_eq!(settings.polite_email(), None);
+        settings.set("polite_email", "a@b.id").expect("set");
+        assert_eq!(settings.polite_email().as_deref(), Some("a@b.id"));
+        let saver = DataSaver {
+            enabled: true,
+            wifi_only: true,
+            no_remote_images: true,
+            max_download_mb: 10,
+        };
+        settings.set_data_saver(saver).expect("saver");
+        assert_eq!(settings.data_saver(), saver);
     }
 }

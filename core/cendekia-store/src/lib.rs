@@ -14,12 +14,32 @@ pub struct Migration {
 }
 
 /// Seluruh migrasi terpasang. Agen 2 dan 3 menambahkan entri untuk folder `a2` dan `a3` mereka.
-pub const MIGRATIONS: &[Migration] = &[Migration {
-    agent: "a1",
-    version: 1,
-    name: "settings",
-    sql: include_str!("../migrations/a1/0001_settings.sql"),
-}];
+pub const MIGRATIONS: &[Migration] = &[
+    Migration {
+        agent: "a1",
+        version: 1,
+        name: "settings",
+        sql: include_str!("../migrations/a1/0001_settings.sql"),
+    },
+    Migration {
+        agent: "a1",
+        version: 2,
+        name: "http",
+        sql: include_str!("../migrations/a1/0002_http.sql"),
+    },
+    Migration {
+        agent: "a1",
+        version: 3,
+        name: "downloads",
+        sql: include_str!("../migrations/a1/0003_downloads.sql"),
+    },
+    Migration {
+        agent: "a1",
+        version: 4,
+        name: "opportunities",
+        sql: include_str!("../migrations/a1/0004_opportunities.sql"),
+    },
+];
 
 pub struct Store {
     conn: Mutex<Connection>,
