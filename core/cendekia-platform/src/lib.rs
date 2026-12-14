@@ -2,6 +2,8 @@
 //! Ekspor/impor (F53) dan umpan kesempatan (F44) menyusul di langkah berikutnya.
 
 pub mod downloads;
+pub mod export;
+pub mod feeds;
 
 use cendekia_index::NotInstalledIndex;
 use cendekia_net::{user_agent, HttpClient, NetConfig};
@@ -10,11 +12,13 @@ use cendekia_types::{
     DataPorter, DataSaver, Error, GlossaryApi, IndexApi, Lang, Result, Secret, Service, SettingsApi,
 };
 use downloads::StoreDownloads;
-use std::path::Path;
+use export::PlatformPorter;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 /// Konteks yang dirakit sekali saat aplikasi dibuka dan dibagikan ke seluruh modul.
 pub struct CoreCtx {
+    pub data_dir: PathBuf,
     pub settings: Arc<StoreSettings>,
     pub http: Arc<HttpClient>,
     pub store: Arc<Store>,
@@ -36,6 +40,7 @@ pub fn open_core(data_dir: &Path, app_version: &str, repo_url: &str) -> Result<C
         data_dir.join("downloads"),
     ));
     Ok(CoreCtx {
+        data_dir: data_dir.to_path_buf(),
         settings,
         http: Arc::new(http),
         store,
@@ -52,8 +57,14 @@ pub struct PlatformServices {
     pub porters: Vec<Arc<dyn DataPorter>>,
 }
 
-pub fn build(_core: &CoreCtx) -> PlatformServices {
-    PlatformServices::default()
+pub fn build(core: &CoreCtx) -> PlatformServices {
+    let platform: Arc<dyn DataPorter> = Arc::new(PlatformPorter::new(
+        core.store.clone(),
+        core.data_dir.join("downloads"),
+    ));
+    PlatformServices {
+        porters: vec![platform],
+    }
 }
 
 /// `SettingsApi` berbasis `plat_settings_kv`. Kunci layanan (F57) menunggu Android Keystore.

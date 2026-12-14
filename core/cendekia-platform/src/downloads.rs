@@ -59,6 +59,15 @@ impl StoreDownloads {
         }
     }
 
+    /// Menghapus seluruh berkas unduhan (dipakai saat hapus semua data).
+    pub fn remove_files(dir: &std::path::Path) -> Result<()> {
+        match std::fs::remove_dir_all(dir) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(storage(e)),
+        }
+    }
+
     pub fn set_paused(&self, id: &str, paused: bool) -> Result<()> {
         let (from, to) = if paused {
             ("queued", "paused")

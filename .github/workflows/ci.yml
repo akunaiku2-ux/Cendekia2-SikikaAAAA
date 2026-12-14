@@ -20,9 +20,30 @@ defaults:
     shell: bash --noprofile --norc -eo pipefail {0}
 
 jobs:
+  workflow-lint:
+    # actionlint memeriksa sintaks dan ekspresi seluruh workflow sebelum job lain berjalan.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pasang actionlint (versi tetap)
+        run: |
+          curl -fsSL -o /tmp/actionlint.tgz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
+      - name: Jalankan actionlint
+        run: /tmp/actionlint -color 2>&1 | tee /tmp/step.log
+      - name: Laporkan galat actionlint
+        if: failure()
+        run: bash tools/ci/post_failure.sh "actionlint" /tmp/step.log
+
   ownership:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +56,7 @@ jobs:
 
   rust:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -46,6 +68,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: workspace
+          # PR hanya membaca cache; penulisan dilakukan dari main agar cache tidak saling menimpa.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: cargo fmt --check
         run: cargo fmt --all -- --check 2>&1 | tee /tmp/step.log
       - name: Laporkan galat cargo fmt
@@ -64,6 +88,7 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -76,6 +101,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.10.2"
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Build debug (PR) atau release (push ke main)
         working-directory: android
         run: |

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Lomba Karya Ilmiah</title>
+  <link rel="self" href="https://example.org/feed.atom"/>
+  <entry>
+    <title>Lomba Karya Tulis Ilmiah Nasional</title>
+    <link rel="alternate" href="https://example.org/lomba"/>
+    <published>2026-06-01T00:00:00Z</published>
+    <summary>Closing: 30 Juni 2027</summary>
+  </entry>
+</feed>
