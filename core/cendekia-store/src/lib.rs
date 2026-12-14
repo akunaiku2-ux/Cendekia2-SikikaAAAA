@@ -127,7 +127,7 @@ mod tests {
         let rows: i64 = store
             .with_conn(|c| c.query_row("SELECT COUNT(*) FROM schema_versions", [], |r| r.get(0)))
             .expect("count");
-        assert_eq!(rows, 1);
+        assert_eq!(rows, MIGRATIONS.len() as i64);
 
         let mut conn = Connection::open_in_memory().expect("mem");
         migrate(&mut conn, MIGRATIONS).expect("first");
@@ -135,7 +135,7 @@ mod tests {
         let rows: i64 = conn
             .query_row("SELECT COUNT(*) FROM schema_versions", [], |r| r.get(0))
             .expect("count");
-        assert_eq!(rows, 1);
+        assert_eq!(rows, MIGRATIONS.len() as i64);
     }
 
     #[test]
