@@ -338,7 +338,8 @@ impl HttpClient {
             return Ok(Vec::new());
         };
         store.with_conn(|c| {
-            let mut stmt = c.prepare("SELECT host, bytes FROM plat_traffic_counters ORDER BY host")?;
+            let mut stmt =
+                c.prepare("SELECT host, bytes FROM plat_traffic_counters ORDER BY host")?;
             let rows = stmt.query_map([], |row| {
                 Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)? as u64))
             })?;
