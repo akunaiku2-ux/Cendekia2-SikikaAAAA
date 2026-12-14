@@ -52,7 +52,7 @@ pub fn layout(
         .collect();
 
     let k = (4.0 / n as f64).sqrt();
-    let iterations = opts.iterations.min(MAX_ITERATIONS).max(1);
+    let iterations = opts.iterations.clamp(1, MAX_ITERATIONS);
     for it in 0..iterations {
         let temperature = 0.1 * (1.0 - f64::from(it) / f64::from(iterations)) + 1e-3;
         let mut disp = vec![(0.0f64, 0.0f64); n];
@@ -148,7 +148,7 @@ mod tests {
     fn linked_nodes_end_up_closer_than_unlinked_ones() {
         let nodes: Vec<GraphNode> = ["a1", "a2", "a3", "b1", "b2", "b3"]
             .iter()
-            .map(|id| node(*id))
+            .map(|id| node(id))
             .collect();
         let edges = vec![
             GraphEdge {
