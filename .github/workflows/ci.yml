@@ -94,6 +94,18 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ffi-android
+          # PR hanya membaca cache; penulisan dilakukan dari main.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Pasang cargo-ndk (biner versi tetap)
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

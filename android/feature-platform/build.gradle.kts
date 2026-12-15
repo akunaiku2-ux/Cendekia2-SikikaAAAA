@@ -18,6 +18,11 @@ android {
         compose = true
     }
 
+    lint {
+        // Binding UniFFI yang dibangkitkan memakai java.lang.ref.Cleaner (API 33); hanya berkas itu yang diabaikan.
+        lintConfig = file("lint.xml")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -35,4 +40,36 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.zxing.core)
+    implementation(libs.kotlinx.coroutines.android)
+    // UniFFI memanggil pustaka native lewat JNA (dibutuhkan binding yang dibangkitkan).
+    implementation(libs.jna) { artifact { type = "aar" } }
 }
+
+// Pustaka Rust (cendekia-ffi) dan binding Kotlin dibangun saat Gradle berjalan, tidak di-commit.
+val ffiKotlinDir: File = layout.buildDirectory.get().asFile.resolve("generated/uniffi/kotlin")
+val ffiJniDir: File = layout.buildDirectory.get().asFile.resolve("generated/uniffi/jniLibs")
+
+val buildCoreFfi by tasks.registering(Exec::class) {
+    workingDir = rootProject.projectDir.parentFile
+    commandLine(
+        "bash",
+        "tools/ffi/build_android.sh",
+        ffiJniDir.absolutePath,
+        ffiKotlinDir.absolutePath,
+    )
+    outputs.dir(ffiJniDir)
+    outputs.dir(ffiKotlinDir)
+    // Binding Kotlin juga disertakan sebagai sumber Java: kompiler Kotlin membacanya dari sana.
+    // Input: sumber Rust. Tanpa ini Gradle tidak tahu kapan binding harus dibangun ulang.
+    inputs.dir(rootProject.projectDir.parentFile.resolve("core"))
+    inputs.file(rootProject.projectDir.parentFile.resolve("Cargo.toml"))
+    inputs.file(rootProject.projectDir.parentFile.resolve("tools/ffi/build_android.sh"))
+}
+
+android.sourceSets.getByName("main") {
+    java.srcDir(ffiKotlinDir)
+    jniLibs.srcDir(ffiJniDir)
+}
+
+tasks.matching { it.name.matches(Regex("(compile|merge|generate|pre).*(Kotlin|JniLib|Build|Sources).*")) }
+    .configureEach { dependsOn(buildCoreFfi) }

@@ -34,6 +34,17 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ffi-android
+      - name: Pasang cargo-ndk (biner versi tetap)
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+
       - name: Siapkan keystore (bila secrets tersedia)
         id: keystore
         env:

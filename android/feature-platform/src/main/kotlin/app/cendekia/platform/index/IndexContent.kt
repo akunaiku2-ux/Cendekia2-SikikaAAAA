@@ -1,6 +1,7 @@
 package app.cendekia.platform.index
 
 import android.text.format.Formatter
+import app.cendekia.platform.core.ffiIndexRepository
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,7 +47,7 @@ object UnwiredIndexRepository : IndexRepository {
 }
 
 @Composable
-fun IndexContent(repo: IndexRepository = UnwiredIndexRepository) {
+fun IndexContent(repo: IndexRepository = ffiIndexRepository()) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf<IndexStatusUi?>(null) }
