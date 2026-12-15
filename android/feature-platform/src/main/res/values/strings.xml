@@ -21,4 +21,23 @@
     <string name="plat_key_wayback">Wayback SPN (access:secret)</string>
     <string name="plat_key_openalex">Kunci OpenAlex</string>
     <string name="plat_key_byok_ai">Kunci AI milik Anda (BYOK)</string>
+    <string name="plat_hub_index_title">Indeks statis</string>
+    <string name="plat_hub_index_subtitle">Pencarian skripsi dan jurnal luring</string>
+    <string name="plat_hub_glossary_title">Kamus istilah</string>
+    <string name="plat_hub_glossary_subtitle">Glosarium Indonesia–Inggris, luring</string>
+    <string name="plat_glossary_query">Istilah (id atau en)</string>
+    <string name="plat_glossary_search">Cari</string>
+    <string name="plat_glossary_hint">Ketik istilah, lalu tekan Cari.</string>
+    <string name="plat_glossary_no_result">Tidak ada istilah yang cocok.</string>
+    <string name="plat_glossary_unavailable">Glosarium belum tersambung ke inti.</string>
+    <string name="plat_glossary_source">Sumber: %1$s, %2$s</string>
+    <string name="plat_index_not_installed">Indeks belum terpasang.</string>
+    <string name="plat_index_installed">Terpasang: %1$d shard, %2$d rekaman, %3$s.</string>
+    <string name="plat_index_generated">Diperbarui: %1$s</string>
+    <string name="plat_index_unavailable">Status indeks belum tersambung ke inti.</string>
+    <string name="plat_index_update">Perbarui indeks</string>
+    <string name="plat_index_update_queued">Pembaruan dijadwalkan lewat unduhan Wi-Fi.</string>
+    <string name="plat_index_update_unavailable">Pemasangan lewat unduhan Wi-Fi belum tersambung ke inti.</string>
+    <string name="plat_index_remove">Hapus indeks</string>
+    <string name="plat_index_removed">Indeks dihapus.</string>
 </resources>
