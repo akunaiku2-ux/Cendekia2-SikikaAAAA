@@ -43,9 +43,10 @@ class FfiIndexRepository(private val context: Context) : IndexRepository {
         }
     }
 
-    /** Pengunduhan indeks dijalankan lewat antrean unduhan (F45); belum diekspos dari FFI. */
-    override suspend fun update(): Result<Unit> =
-        Result.failure(IllegalStateException("pembaruan indeks belum tersedia di versi ini"))
+    /** Mengantrekan shard baru lewat antrean unduhan (F45); pemasangan dilakukan [DownloadWorker]. */
+    override suspend fun update(): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching { FfiCore.get(context).indexUpdate(emptyList()) }.map { }
+    }
 
     override suspend fun removeAll(): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching { FfiCore.get(context).indexRemoveAll() }.map { }

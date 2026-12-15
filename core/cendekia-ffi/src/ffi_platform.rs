@@ -1,12 +1,12 @@
 //! Jembatan UniFFI untuk layanan platform (owner A1): kamus, status indeks, dan berbagi.
 //! Seluruh operasi di sini lokal (tanpa jaringan). Unduhan indeks dijalankan WorkManager lewat antrean F45.
 
-use cendekia_net::HttpClient;
+use cendekia_net::{GetOptions, HttpClient};
 use cendekia_platform::downloads::StoreDownloads;
 use cendekia_platform::export;
 use cendekia_platform::feeds::OpportunityFeeds;
 use cendekia_platform::glossary::CsvGlossary;
-use cendekia_platform::index_install::IndexInstaller;
+use cendekia_platform::index_install::{self, IndexInstaller};
 use cendekia_platform::keys_probe::{self, ProbeOutcome};
 use cendekia_platform::share;
 use cendekia_platform::{build, open_core};
@@ -98,6 +98,12 @@ impl FfiQrScanner {
             share::QrProgress::Complete(bytes) => FfiQrProgress::Complete { bytes },
         })
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct FfiIndexUpdate {
+    pub queued: u32,
+    pub up_to_date: u32,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -220,6 +226,38 @@ impl CendekiaCore {
             bytes: usage.bytes,
             generated_at: usage.generated_at,
         })
+    }
+
+    /// Mengambil manifest indeks dari rilis tetap dan mengantrekan shard baru (F56) lewat antrean F45.
+    /// Unduhan dijalankan WorkManager di jendela malam; pemasangan dilakukan `index_apply_downloads`.
+    pub fn index_update(&self, groups: Vec<String>) -> Result<FfiIndexUpdate, FfiError> {
+        let url = format!("{}/manifest.json", index_install::RELEASE_BASE);
+        let resp = self
+            .runtime
+            .block_on(self.http.get(&url, GetOptions::default()))?;
+        if resp.status != 200 {
+            return Err(FfiError::Failed {
+                detail: format!("manifest indeks: HTTP {}", resp.status),
+            });
+        }
+        let text = String::from_utf8(resp.body).map_err(|_| FfiError::Failed {
+            detail: "manifest indeks bukan UTF-8".into(),
+        })?;
+        let installer = IndexInstaller::new(self.data_dir.join("index"));
+        let (planned, up_to_date) = installer.stage_manifest(&text, &groups)?;
+        for req in index_install::download_requests(&planned)? {
+            self.downloads.enqueue(req)?;
+        }
+        Ok(FfiIndexUpdate {
+            queued: planned.len() as u32,
+            up_to_date: up_to_date as u32,
+        })
+    }
+
+    /// Memasang shard yang sudah terunduh sesuai manifest tersimpan. Mengembalikan jumlah shard yang dipasang.
+    pub fn index_apply_downloads(&self) -> Result<u32, FfiError> {
+        let installer = IndexInstaller::new(self.data_dir.join("index"));
+        Ok(installer.apply_downloads(&self.data_dir.join("downloads"))? as u32)
     }
 
     /// Menghapus seluruh indeks terpasang. Pencarian yang sudah terbuka baru berubah setelah aplikasi dibuka ulang.
@@ -557,6 +595,14 @@ mod tests {
             })
         );
         assert!(scanner.push("bukan bingkai".into()).is_err());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn index_apply_without_manifest_is_noop() {
+        let dir = tmp("idxapply");
+        let core = CendekiaCore::open(dir.clone()).expect("open");
+        assert_eq!(core.index_apply_downloads().expect("apply"), 0);
         let _ = std::fs::remove_dir_all(dir);
     }
 

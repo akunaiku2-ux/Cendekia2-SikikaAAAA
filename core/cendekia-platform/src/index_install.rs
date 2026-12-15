@@ -17,6 +17,7 @@ pub const RELEASE_BASE: &str =
 const STATE_FILE: &str = "state.json";
 const SHARDS_DIR: &str = "shards";
 pub const DOWNLOAD_OWNER: &str = "index";
+const MANIFEST_FILE: &str = "manifest.json";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct State {
@@ -174,6 +175,46 @@ impl IndexInstaller {
         state.generated_at = Some(manifest.generated_at.clone());
         self.write_state(&state)?;
         Ok(count)
+    }
+
+    /// Menyimpan manifest yang diunduh dan merencanakan shard yang perlu diunduh untuk `groups`.
+    /// Mengembalikan (shard yang diantrekan, jumlah shard terpilih yang sudah sesuai).
+    pub fn stage_manifest(
+        &self,
+        text: &str,
+        groups: &[String],
+    ) -> Result<(Vec<ShardEntry>, usize)> {
+        let manifest = Manifest::parse(text)?;
+        let state = self.state()?;
+        let planned = plan(&manifest, groups, &state);
+        let selected = manifest
+            .shards
+            .iter()
+            .filter(|s| groups.is_empty() || groups.contains(&s.group))
+            .count();
+        std::fs::create_dir_all(&self.root).map_err(storage)?;
+        std::fs::write(self.root.join(MANIFEST_FILE), text).map_err(storage)?;
+        Ok((planned, selected.saturating_sub(planned.len())))
+    }
+
+    /// Memasang shard yang sudah terunduh dari `downloads` sesuai manifest tersimpan, lalu mengaktifkannya.
+    /// Shard dengan sha yang tidak cocok dilewati (berkas lama) dan tetap bisa diunduh ulang.
+    pub fn apply_downloads(&self, downloads: &Path) -> Result<usize> {
+        let path = self.root.join(MANIFEST_FILE);
+        if !path.exists() {
+            return Ok(0);
+        }
+        let raw = std::fs::read_to_string(&path).map_err(storage)?;
+        let manifest = Manifest::parse(&raw)?;
+        let mut installed = 0;
+        for entry in plan(&manifest, &[], &self.state()?) {
+            let file = downloads.join(&entry.name);
+            if file.exists() && self.install_file(&entry, &file).is_ok() {
+                installed += 1;
+            }
+        }
+        self.activate(&manifest)?;
+        Ok(installed)
     }
 
     /// Menghapus shard dari kelompok tertentu (mis. satu provinsi) dari disk.
@@ -352,6 +393,28 @@ mod tests {
         );
         let reqs = download_requests(&[b]).expect("reqs");
         assert!(reqs[0].url.starts_with("https://"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn stage_then_apply_downloads_installs_and_activates() {
+        let dir = tmp("apply");
+        let (a, zst_a) = make_shard(&dir, "a-1", "aceh", "A");
+        let inst = IndexInstaller::new(dir.join("index"));
+        let text = serde_json::to_string(&manifest_of(vec![a.clone()])).expect("json");
+        assert_eq!(
+            inst.apply_downloads(&dir.join("downloads")).expect("none"),
+            0
+        );
+        let (planned, up) = inst.stage_manifest(&text, &[]).expect("stage");
+        assert_eq!((planned.len(), up), (1, 0));
+        let dl = dir.join("downloads");
+        std::fs::create_dir_all(&dl).expect("mkdir");
+        std::fs::write(dl.join(&a.name), &zst_a).expect("write");
+        assert_eq!(inst.apply_downloads(&dl).expect("apply"), 1);
+        assert!(inst.open().expect("open").is_some());
+        let (planned, up) = inst.stage_manifest(&text, &[]).expect("restage");
+        assert_eq!((planned.len(), up), (0, 1));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
