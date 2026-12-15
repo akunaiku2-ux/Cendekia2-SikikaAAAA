@@ -1,5 +1,5 @@
-//! Pencari celah penelitian (F28): dari satu topik, agregasi OpenAlex `group_by` (tahun, jenis)
-//! + hitungan kata kunci metode (prasetel) + wilayah Indonesia yang lazim diteliti + kata kunci
+//! Pencari celah penelitian (F28): dari satu topik, agregasi OpenAlex `group_by` (tahun, jenis),
+//! hitungan kata kunci metode (prasetel), wilayah Indonesia yang lazim diteliti, dan kata kunci
 //! dari `IndexApi::keyword_stats`.
 //!
 //! Sel berjumlah nol/rendah ditandai "kemungkinan celah (perlu verifikasi manual)"; ketuk sel →
