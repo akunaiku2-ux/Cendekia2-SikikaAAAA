@@ -1,18 +1,22 @@
-//! Fondasi dan layanan platform milik Agen 1: konteks inti, pengaturan, dan antrean unduhan (F45).
-//! Ekspor/impor (F53) dan umpan kesempatan (F44) menyusul di langkah berikutnya.
+//! Fondasi dan layanan platform milik Agen 1: konteks inti, pengaturan, antrean unduhan (F45),
+//! ekspor/impor (F53), umpan kesempatan (F44), glosarium (F33), berbagi (F54), dan logika peta (F49).
 
+pub mod choropleth;
 pub mod downloads;
 pub mod export;
 pub mod feeds;
+pub mod glossary;
+pub mod share;
 
 use cendekia_index::NotInstalledIndex;
 use cendekia_net::{user_agent, HttpClient, NetConfig};
 use cendekia_store::{Store, MIGRATIONS};
 use cendekia_types::{
-    DataPorter, DataSaver, Error, GlossaryApi, IndexApi, Lang, Result, Secret, Service, SettingsApi,
+    DataPorter, DataSaver, Error, GlossaryApi, IndexApi, Result, Secret, Service, SettingsApi,
 };
 use downloads::StoreDownloads;
 use export::PlatformPorter;
+use glossary::CsvGlossary;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -48,7 +52,7 @@ pub fn open_core(data_dir: &Path, app_version: &str, repo_url: &str) -> Result<C
         store,
         index: Arc::new(NotInstalledIndex),
         downloads,
-        glossary: Arc::new(EmptyGlossary),
+        glossary: Arc::new(CsvGlossary::bundled()?),
     })
 }
 
@@ -129,16 +133,6 @@ impl SettingsApi for StoreSettings {
         self.get("data_saver")
             .and_then(|raw| serde_json::from_str(&raw).ok())
             .unwrap_or_default()
-    }
-}
-
-/// Glosarium tanpa data. `tools/glossary` (F33) mengisi `data/glossary_id_en.csv`.
-#[derive(Debug, Default)]
-pub struct EmptyGlossary;
-
-impl GlossaryApi for EmptyGlossary {
-    fn expand(&self, _term: &str, _from: Lang, _to: Lang) -> Vec<String> {
-        Vec::new()
     }
 }
 
