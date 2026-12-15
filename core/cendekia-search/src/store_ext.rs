@@ -7,10 +7,6 @@ use cendekia_store::Store;
 use cendekia_types::{Error, Result, SearchHandle};
 use rusqlite::{params, OptionalExtension};
 
-fn storage_err(e: rusqlite::Error) -> Error {
-    Error::Storage(e.to_string())
-}
-
 fn now() -> i64 {
     cendekia_net::now_unix()
 }
@@ -107,16 +103,14 @@ pub fn upsert_records(store: &Store, recs: &[cendekia_types::Record]) -> Result<
 
 /// Membaca satu rekaman dari cache.
 pub fn get_record(store: &Store, id_internal: &str) -> Result<Option<cendekia_types::Record>> {
-    let raw: Option<String> = store
-        .with_conn(|conn| {
-            conn.query_row(
-                "SELECT record_json FROM disc_records WHERE id_internal = ?1",
-                params![id_internal],
-                |row| row.get::<_, String>(0),
-            )
-            .optional()
-        })
-        .map_err(storage_err)?;
+    let raw: Option<String> = store.with_conn(|conn| {
+        conn.query_row(
+            "SELECT record_json FROM disc_records WHERE id_internal = ?1",
+            params![id_internal],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()
+    })?;
     match raw {
         Some(j) => serde_json::from_str(&j)
             .map(Some)
@@ -127,16 +121,14 @@ pub fn get_record(store: &Store, id_internal: &str) -> Result<Option<cendekia_ty
 
 /// Mencari rekaman di cache berdasarkan DOI.
 pub fn get_record_by_doi(store: &Store, doi: &str) -> Result<Option<cendekia_types::Record>> {
-    let raw: Option<String> = store
-        .with_conn(|conn| {
-            conn.query_row(
-                "SELECT record_json FROM disc_records WHERE doi = ?1 ORDER BY fetched_at DESC LIMIT 1",
-                params![doi.trim().to_ascii_lowercase()],
-                |row| row.get::<_, String>(0),
-            )
-            .optional()
-        })
-        .map_err(storage_err)?;
+    let raw: Option<String> = store.with_conn(|conn| {
+        conn.query_row(
+            "SELECT record_json FROM disc_records WHERE doi = ?1 ORDER BY fetched_at DESC LIMIT 1",
+            params![doi.trim().to_ascii_lowercase()],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()
+    })?;
     match raw {
         Some(j) => serde_json::from_str(&j)
             .map(Some)
@@ -158,55 +150,51 @@ pub fn fts_search(store: &Store, text: &str, limit: u32) -> Result<Vec<(String, 
         .collect::<Vec<_>>()
         .join(" OR ");
     let lim = limit.clamp(1, 200) as i64;
-    store
-        .with_conn(|conn| {
-            let mut stmt = conn.prepare(
-                "SELECT record_id, -bm25(disc_records_fts) AS score FROM disc_records_fts \
+    store.with_conn(|conn| {
+        let mut stmt = conn.prepare(
+            "SELECT record_id, -bm25(disc_records_fts) AS score FROM disc_records_fts \
                  WHERE disc_records_fts MATCH ?1 ORDER BY score DESC LIMIT ?2",
-            )?;
-            let rows = stmt.query_map(params![match_expr, lim], |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, f64>(1)?))
-            })?;
-            let mut out = Vec::new();
-            for r in rows {
-                let (id, score) = r?;
-                if !id.is_empty() {
-                    out.push((id, score));
-                }
+        )?;
+        let rows = stmt.query_map(params![match_expr, lim], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, f64>(1)?))
+        })?;
+        let mut out = Vec::new();
+        for r in rows {
+            let (id, score) = r?;
+            if !id.is_empty() {
+                out.push((id, score));
             }
-            Ok(out)
-        })
-        .map_err(storage_err)
+        }
+        Ok(out)
+    })
 }
 
 /// Menghapus rekaman yang lebih tua dari `cutoff` (GC cache).
 pub fn prune_records(store: &Store, cutoff: i64) -> Result<usize> {
-    store
-        .with_conn(|conn| {
-            let ids: Vec<String> = {
-                let mut stmt =
-                    conn.prepare("SELECT id_internal FROM disc_records WHERE fetched_at < ?1")?;
-                let rows = stmt.query_map(params![cutoff], |r| r.get::<_, String>(0))?;
-                rows.filter_map(std::result::Result::ok).collect()
-            };
-            for id in &ids {
-                conn.execute(
-                    "DELETE FROM disc_records_fts WHERE record_id = ?1",
-                    params![id],
-                )?;
-                conn.execute(
-                    "DELETE FROM disc_records WHERE id_internal = ?1",
-                    params![id],
-                )?;
-                conn.execute(
-                    "DELETE FROM disc_record_sources WHERE record_id = ?1",
-                    params![id],
-                )?;
-                conn.execute("DELETE FROM disc_authors WHERE record_id = ?1", params![id])?;
-            }
-            Ok(ids.len())
-        })
-        .map_err(storage_err)
+    store.with_conn(|conn| {
+        let ids: Vec<String> = {
+            let mut stmt =
+                conn.prepare("SELECT id_internal FROM disc_records WHERE fetched_at < ?1")?;
+            let rows = stmt.query_map(params![cutoff], |r| r.get::<_, String>(0))?;
+            rows.filter_map(std::result::Result::ok).collect()
+        };
+        for id in &ids {
+            conn.execute(
+                "DELETE FROM disc_records_fts WHERE record_id = ?1",
+                params![id],
+            )?;
+            conn.execute(
+                "DELETE FROM disc_records WHERE id_internal = ?1",
+                params![id],
+            )?;
+            conn.execute(
+                "DELETE FROM disc_record_sources WHERE record_id = ?1",
+                params![id],
+            )?;
+            conn.execute("DELETE FROM disc_authors WHERE record_id = ?1", params![id])?;
+        }
+        Ok(ids.len())
+    })
 }
 
 /// Mencatat riwayat pencarian (dedup teks berurutan: teks sama menimpa waktu).
@@ -215,55 +203,49 @@ pub fn record_history(store: &Store, text: &str, limit: usize) -> Result<()> {
     if t.is_empty() {
         return Ok(());
     }
-    store
-        .with_conn(|conn| {
-            conn.execute(
-                "DELETE FROM disc_search_history WHERE text = ?1",
-                params![t],
-            )?;
-            conn.execute(
-                "INSERT INTO disc_search_history (text, searched_at) VALUES (?1, ?2)",
-                params![t, now()],
-            )?;
-            conn.execute(
-                "DELETE FROM disc_search_history WHERE id NOT IN \
+    store.with_conn(|conn| {
+        conn.execute(
+            "DELETE FROM disc_search_history WHERE text = ?1",
+            params![t],
+        )?;
+        conn.execute(
+            "INSERT INTO disc_search_history (text, searched_at) VALUES (?1, ?2)",
+            params![t, now()],
+        )?;
+        conn.execute(
+            "DELETE FROM disc_search_history WHERE id NOT IN \
                  (SELECT id FROM disc_search_history ORDER BY searched_at DESC LIMIT ?1)",
-                params![limit as i64],
-            )?;
-            Ok(())
-        })
-        .map_err(storage_err)
+            params![limit as i64],
+        )?;
+        Ok(())
+    })
 }
 
 /// Riwayat pencarian terbaru (teks, waktu).
 pub fn history(store: &Store, limit: usize) -> Result<Vec<(String, i64)>> {
-    store
-        .with_conn(|conn| {
-            let mut stmt = conn.prepare(
-                "SELECT text, searched_at FROM disc_search_history ORDER BY searched_at DESC LIMIT ?1",
-            )?;
-            let rows = stmt.query_map(params![limit as i64], |r| {
-                Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?))
-            })?;
-            rows.collect::<rusqlite::Result<Vec<_>>>()
-        })
-        .map_err(storage_err)
+    store.with_conn(|conn| {
+        let mut stmt = conn.prepare(
+            "SELECT text, searched_at FROM disc_search_history ORDER BY searched_at DESC LIMIT ?1",
+        )?;
+        let rows = stmt.query_map(params![limit as i64], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?))
+        })?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+    })
 }
 
 /// Menghapus satu riwayat atau seluruh riwayat.
 pub fn delete_history(store: &Store, text: Option<&str>) -> Result<()> {
-    store
-        .with_conn(|conn| {
-            match text {
-                Some(t) => conn.execute(
-                    "DELETE FROM disc_search_history WHERE text = ?1",
-                    params![t],
-                )?,
-                None => conn.execute("DELETE FROM disc_search_history", [])?,
-            };
-            Ok(())
-        })
-        .map_err(storage_err)
+    store.with_conn(|conn| {
+        match text {
+            Some(t) => conn.execute(
+                "DELETE FROM disc_search_history WHERE text = ?1",
+                params![t],
+            )?,
+            None => conn.execute("DELETE FROM disc_search_history", [])?,
+        };
+        Ok(())
+    })
 }
 
 /// Pencarian tersimpan (F43).
@@ -289,17 +271,15 @@ pub fn stable_id(prefix: &str, text: &str) -> String {
 pub fn save_search(store: &Store, name: &str, text: &str, query_json: &str) -> Result<SavedSearch> {
     let id = stable_id("s", text);
     let created = now();
-    store
-        .with_conn(|conn| {
-            conn.execute(
-                "INSERT INTO disc_saved_searches (id, name, text, query_json, created_at) \
+    store.with_conn(|conn| {
+        conn.execute(
+            "INSERT INTO disc_saved_searches (id, name, text, query_json, created_at) \
                  VALUES (?1, ?2, ?3, ?4, ?5) \
                  ON CONFLICT(id) DO UPDATE SET name=excluded.name, query_json=excluded.query_json",
-                params![id, name, text.trim(), query_json, created],
-            )?;
-            Ok(())
-        })
-        .map_err(storage_err)?;
+            params![id, name, text.trim(), query_json, created],
+        )?;
+        Ok(())
+    })?;
     Ok(SavedSearch {
         id,
         name: name.to_string(),
@@ -326,17 +306,14 @@ pub fn saved_searches(store: &Store) -> Result<Vec<SavedSearch>> {
             })?;
             rows.collect::<rusqlite::Result<Vec<_>>>()
         })
-        .map_err(storage_err)
 }
 
 pub fn delete_saved_search(store: &Store, id: &str) -> Result<()> {
-    store
-        .with_conn(|conn| {
-            conn.execute("DELETE FROM disc_saved_searches WHERE id = ?1", params![id])?;
-            conn.execute("DELETE FROM disc_alerts WHERE saved_id = ?1", params![id])?;
-            Ok(())
-        })
-        .map_err(storage_err)
+    store.with_conn(|conn| {
+        conn.execute("DELETE FROM disc_saved_searches WHERE id = ?1", params![id])?;
+        conn.execute("DELETE FROM disc_alerts WHERE saved_id = ?1", params![id])?;
+        Ok(())
+    })
 }
 
 /// Alert (F43): pembaruan berkala untuk pencarian tersimpan.
@@ -369,7 +346,7 @@ pub fn upsert_alert(
             )?;
             Ok(())
         })
-        .map_err(storage_err)?;
+        ?;
     Ok(Alert {
         id,
         saved_id: saved_id.to_string(),
@@ -398,20 +375,17 @@ pub fn alerts(store: &Store) -> Result<Vec<Alert>> {
             })?;
             rows.collect::<rusqlite::Result<Vec<_>>>()
         })
-        .map_err(storage_err)
 }
 
 pub fn delete_alert(store: &Store, id: &str) -> Result<()> {
-    store
-        .with_conn(|conn| {
-            conn.execute("DELETE FROM disc_alerts WHERE id = ?1", params![id])?;
-            conn.execute(
-                "DELETE FROM disc_seen_results WHERE alert_id = ?1",
-                params![id],
-            )?;
-            Ok(())
-        })
-        .map_err(storage_err)
+    store.with_conn(|conn| {
+        conn.execute("DELETE FROM disc_alerts WHERE id = ?1", params![id])?;
+        conn.execute(
+            "DELETE FROM disc_seen_results WHERE alert_id = ?1",
+            params![id],
+        )?;
+        Ok(())
+    })
 }
 
 /// Mencatat hasil yang sudah dilihat alert; mengembalikan `true` untuk hasil baru.
@@ -434,20 +408,17 @@ pub fn mark_seen(store: &Store, alert_id: &str, record_id: &str) -> Result<bool>
             )?;
             Ok(true)
         })
-        .map_err(storage_err)
 }
 
 /// Memperbarui waktu jalan terakhir sebuah alert.
 pub fn touch_alert(store: &Store, alert_id: &str) -> Result<()> {
-    store
-        .with_conn(|conn| {
-            conn.execute(
-                "UPDATE disc_alerts SET last_run_at = ?1 WHERE id = ?2",
-                params![now(), alert_id],
-            )?;
-            Ok(())
-        })
-        .map_err(storage_err)
+    store.with_conn(|conn| {
+        conn.execute(
+            "UPDATE disc_alerts SET last_run_at = ?1 WHERE id = ?2",
+            params![now(), alert_id],
+        )?;
+        Ok(())
+    })
 }
 
 /// Status sumber terakhir (JSON `SourceStatus`) untuk layar Pengaturan → Sumber.
@@ -461,73 +432,64 @@ pub fn save_source_status(store: &Store, provider: &str, status_json: &str) -> R
             )?;
             Ok(())
         })
-        .map_err(storage_err)
 }
 
 pub fn source_statuses(store: &Store) -> Result<Vec<(String, String, i64)>> {
-    store
-        .with_conn(|conn| {
-            let mut stmt = conn.prepare(
-                "SELECT provider, status_json, checked_at FROM disc_sources_status ORDER BY provider",
-            )?;
-            let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
-            rows.collect::<rusqlite::Result<Vec<_>>>()
-        })
-        .map_err(storage_err)
+    store.with_conn(|conn| {
+        let mut stmt = conn.prepare(
+            "SELECT provider, status_json, checked_at FROM disc_sources_status ORDER BY provider",
+        )?;
+        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+    })
 }
 
 /// Preferensi `disc_prefs` (mis. frekuensi alert bawaan).
 pub fn set_pref(store: &Store, key: &str, value: &str) -> Result<()> {
-    store
-        .with_conn(|conn| {
-            conn.execute(
-                "INSERT INTO disc_prefs (key, value) VALUES (?1, ?2) \
+    store.with_conn(|conn| {
+        conn.execute(
+            "INSERT INTO disc_prefs (key, value) VALUES (?1, ?2) \
                  ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                params![key, value],
-            )?;
-            Ok(())
-        })
-        .map_err(storage_err)
+            params![key, value],
+        )?;
+        Ok(())
+    })
 }
 
 pub fn get_pref(store: &Store, key: &str) -> Result<Option<String>> {
-    store
-        .with_conn(|conn| {
-            conn.query_row(
-                "SELECT value FROM disc_prefs WHERE key = ?1",
-                params![key],
-                |r| r.get::<_, String>(0),
-            )
-            .optional()
-        })
-        .map_err(storage_err)
+    store.with_conn(|conn| {
+        conn.query_row(
+            "SELECT value FROM disc_prefs WHERE key = ?1",
+            params![key],
+            |r| r.get::<_, String>(0),
+        )
+        .optional()
+    })
 }
 
 /// Menghapus seluruh data domain penemuan (dipakai `DataPorter::wipe`).
 pub fn wipe_all(store: &Store) -> Result<()> {
-    store
-        .with_conn(|conn| {
-            let tx = conn.unchecked_transaction()?;
-            for t in [
-                "disc_records_fts",
-                "disc_records",
-                "disc_record_sources",
-                "disc_authors",
-                "disc_search_history",
-                "disc_saved_searches",
-                "disc_alerts",
-                "disc_seen_results",
-                "disc_retraction_checks",
-                "disc_link_checks",
-                "disc_sources_status",
-                "disc_prefs",
-            ] {
-                tx.execute(&format!("DELETE FROM {t}"), [])?;
-            }
-            tx.commit()?;
-            Ok(())
-        })
-        .map_err(storage_err)
+    store.with_conn(|conn| {
+        let tx = conn.unchecked_transaction()?;
+        for t in [
+            "disc_records_fts",
+            "disc_records",
+            "disc_record_sources",
+            "disc_authors",
+            "disc_search_history",
+            "disc_saved_searches",
+            "disc_alerts",
+            "disc_seen_results",
+            "disc_retraction_checks",
+            "disc_link_checks",
+            "disc_sources_status",
+            "disc_prefs",
+        ] {
+            tx.execute(&format!("DELETE FROM {t}"), [])?;
+        }
+        tx.commit()?;
+        Ok(())
+    })
 }
 
 /// Menyimpan pemeriksaan retraksi (DOI → status JSON) untuk cache 24 jam.
@@ -541,7 +503,6 @@ pub fn save_retraction(store: &Store, doi: &str, status_json: &str) -> Result<()
             )?;
             Ok(())
         })
-        .map_err(storage_err)
 }
 
 /// Membaca cache retraksi bila belum kedaluwarsa (`max_age_secs`).
@@ -560,7 +521,6 @@ pub fn get_retraction(
             )
             .optional()
         })
-        .map_err(storage_err)
 }
 
 /// Menyimpan status tautan (F11).
@@ -580,7 +540,6 @@ pub fn save_link_check(
             )?;
             Ok(())
         })
-        .map_err(storage_err)
 }
 
 pub fn get_link_check(
@@ -598,7 +557,6 @@ pub fn get_link_check(
             )
             .optional()
         })
-        .map_err(storage_err)
 }
 
 /// Pencarian ID untuk `SearchHandle` (bilangan naik sederhana dari waktu).
@@ -618,7 +576,15 @@ mod tests {
     use cendekia_types::{Kind, Record};
 
     fn memory_store() -> Store {
-        let mut migrations = MIGRATIONS.to_vec();
+        let mut migrations: Vec<cendekia_store::Migration> = MIGRATIONS
+            .iter()
+            .map(|x| cendekia_store::Migration {
+                agent: x.agent,
+                version: x.version,
+                name: x.name,
+                sql: x.sql,
+            })
+            .collect();
         migrations.push(a2_migration());
         Store::open_in_memory(&migrations).expect("store")
     }

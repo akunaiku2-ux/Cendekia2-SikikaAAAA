@@ -17,7 +17,7 @@ pub fn isbn13_valid(raw: &str) -> bool {
         .iter()
         .take(12)
         .enumerate()
-        .map(|(i, d)| if i % 2 == 0 { d } else { d * 3 })
+        .map(|(i, d)| if i % 2 == 0 { *d } else { d * 3 })
         .sum();
     let check = (10 - (sum % 10)) % 10;
     digits[12] == check
@@ -76,7 +76,7 @@ pub fn isbn10_to_13(raw: &str) -> Option<String> {
     let sum: u32 = digits
         .iter()
         .enumerate()
-        .map(|(i, d)| if i % 2 == 0 { d } else { d * 3 })
+        .map(|(i, d)| if i % 2 == 0 { *d } else { d * 3 })
         .sum();
     let check = (10 - (sum % 10)) % 10;
     digits.push(check);
@@ -270,7 +270,7 @@ pub fn find_pmid(text: &str) -> Vec<String> {
 pub fn find_isbns(text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut cur = String::new();
-    let mut flush = |cur: &mut String, out: &mut Vec<String>| {
+    let flush = |cur: &mut String, out: &mut Vec<String>| {
         if !cur.is_empty() {
             let digits_count = cur.chars().filter(|c| c.is_ascii_digit()).count();
             let x_count = cur.chars().filter(|c| c.eq_ignore_ascii_case(&'x')).count();

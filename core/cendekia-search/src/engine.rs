@@ -8,7 +8,7 @@ use crate::store_ext;
 use cendekia_sources::registry;
 #[cfg(test)]
 use cendekia_sources::MemorySettings;
-use cendekia_sources::{Caps, Ctx, Provider, SettingsProvider};
+use cendekia_sources::{Ctx, Provider, SettingsProvider};
 use cendekia_types::{Error, Ident, Query, Record, Result, ResultSink, SearchHandle, SourceStatus};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -169,12 +169,11 @@ impl SearchEngine {
                     .await
                     .map_err(|_| Error::Network("timeout".into()))??;
                     if let Some(eq) = &exp_q {
-                        if let Ok(more) = tokio::time::timeout(
+                        if let Ok(Ok(more)) = tokio::time::timeout(
                             Duration::from_secs(PROVIDER_TIMEOUT_SECS),
                             provider.search(eq, &ctx),
                         )
                         .await
-                        .map_err(|_| Error::Network("timeout".into()))
                         {
                             recs.extend(more);
                         }
@@ -190,27 +189,16 @@ impl SearchEngine {
 
         let mut per_source: Vec<(String, Vec<Record>)> = Vec::new();
         let mut statuses: Vec<(String, SourceStatus)> = Vec::new();
-        let mut caps_map: HashMap<String, Caps> = HashMap::new();
-        for p in &providers {
-            caps_map.insert(p.id().to_string(), p.capabilities());
-        }
         while let Some(joined) = set.join_next().await {
             match joined {
                 Ok((id, Ok(recs))) => {
-                    let count = recs.len();
+                    let count = recs.len() as u32;
                     for r in &recs {
                         sink.on_record(&id, r.clone());
                     }
-                    if caps_map.get(&id).map(|c| c.requires_key).unwrap_or(false) && count == 0 {
-                        // Penyedia berkunci yang mengembalikan kosong tanpa galat dianggap nonaktif.
-                        let st = SourceStatus::Ok { count: 0 };
-                        sink.on_source_status(&id, st.clone());
-                        statuses.push((id.clone(), st));
-                    } else {
-                        let st = SourceStatus::Ok { count };
-                        sink.on_source_status(&id, st.clone());
-                        statuses.push((id.clone(), st));
-                    }
+                    let st = SourceStatus::Ok { count };
+                    sink.on_source_status(&id, st.clone());
+                    statuses.push((id.clone(), st));
                     per_source.push((id, recs));
                 }
                 Ok((id, Err(e))) => {

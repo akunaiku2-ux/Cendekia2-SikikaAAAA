@@ -20,8 +20,8 @@ pub mod query;
 pub mod rank;
 pub mod store_ext;
 
-pub use engine::SearchEngine;
-pub use orchestrator::{DiscoveryEngine, SearchOutcome};
+pub use engine::{SearchEngine, SearchOutcome};
+pub use orchestrator::DiscoveryEngine;
 
 /// Bogus kunci yang dipakai saat menulis ke tabel FTS5.
 pub const RRF_K: f64 = 60.0;

@@ -8,9 +8,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-cendekia-access = { path = "../cendekia-access" }
 cendekia-net = { path = "../cendekia-net" }
-cendekia-quality = { path = "../cendekia-quality" }
 cendekia-sources = { path = "../cendekia-sources" }
 cendekia-store = { path = "../cendekia-store" }
 cendekia-types = { path = "../cendekia-types" }
