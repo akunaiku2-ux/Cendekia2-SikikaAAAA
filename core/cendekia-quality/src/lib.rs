@@ -71,7 +71,7 @@ impl QualityEngine {
 /// (yang justru bergantung pada crate ini).
 mod cendekia_search_cache {
     use cendekia_store::Store;
-    use cendekia_types::{Error, Result};
+    use cendekia_types::Result;
     use rusqlite::{params, OptionalExtension};
 
     pub fn save_retraction(store: &Store, doi: &str, status_json: &str) -> Result<()> {
