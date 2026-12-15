@@ -1,0 +1,13 @@
+# Sumber data wilayah dan penduduk (F49)
+
+- **Nilai penduduk**: `penduduk_kabkota_2025.csv`, 514 kabupaten/kota (kode Kemendagri `PP.KK`), total 284.973.643 jiwa (jumlah 514 kab/kota = jumlah 38 provinsi).
+- **Sumber**: repositori `cahyadsn/wilayah` (MIT), berkas `db/wilayah_level_1_2.sql` dan `db/wilayah_penduduk.sql`, sesuai Kepmendagri No. 300.2.2-2138 Tahun 2025. Diambil 2026-12-15 dari GitHub.
+- **Catatan**: sumber penduduk pada repo tersebut tidak dijelaskan lebih rinci dalam berkas; sebelum rilis, verifikasi ke publikasi BPS (kode BPS bisa berbeda dari kode Kemendagri untuk sebagian wilayah).
+
+# Pencocokan geoBoundaries (`wilayah_geo_kemendagri.csv`)
+
+- **Geometri**: `data/geoBoundaries-IDN-ADM2_simplified.geojson` (geoBoundaries, lisensi ODbL, HDX).
+- **Cara cocok**: nama yang dinormalisasi, lalu bila ada kembar dipilih poligon dengan IoU terbesar; alias untuk nama yang berbeda (lihat kolom `catatan`).
+- **status**: `ok` = jarak pusat poligon <= 0,3 derajat dan IoU >= 0,05; `tinjau` = perlu dicek manual; `bukan_wilayah` = danau/hutan/waduk, tidak diwarnai.
+- Hasil: 519 fitur; 493 `ok`, 21 `tinjau`, 5 `bukan_wilayah`; 514 kabupaten/kota tercakup tanpa duplikat.
+- Kode BPS belum dipakai: daftar kode BPS (SIG BPS 2026, Kaggle) tidak bisa diunduh dari sandbox. Kolom `kode_kemendagri` harus dipetakan ke kode BPS sebelum angka BPS dipakai.
