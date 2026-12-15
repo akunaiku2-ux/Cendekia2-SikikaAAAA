@@ -194,7 +194,8 @@ impl IndexInstaller {
             .count();
         std::fs::create_dir_all(&self.root).map_err(storage)?;
         std::fs::write(self.root.join(MANIFEST_FILE), text).map_err(storage)?;
-        Ok((planned, selected.saturating_sub(planned.len())))
+        let up_to_date = selected.saturating_sub(planned.len());
+        Ok((planned, up_to_date))
     }
 
     /// Memasang shard yang sudah terunduh dari `downloads` sesuai manifest tersimpan, lalu mengaktifkannya.
