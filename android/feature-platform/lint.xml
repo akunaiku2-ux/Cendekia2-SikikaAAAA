@@ -4,6 +4,7 @@
          Galat NewApi hanya diabaikan untuk berkas itu. Di API 26-32, pembukaan CendekiaCore gagal dan
          repositori Android menangkapnya (runCatching), jadi aplikasi tidak crash; lihat docs/limits/A1.md. -->
     <issue id="NewApi">
-        <ignore path="**/generated/uniffi/**" />
+        <ignore path="build/generated/uniffi/**" />
+        <ignore path="**/uniffi/**" />
     </issue>
 </lint>
