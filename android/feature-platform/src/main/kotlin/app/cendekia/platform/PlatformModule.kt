@@ -3,6 +3,8 @@ package app.cendekia.platform
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Share
 import androidx.navigation.NavController
@@ -17,7 +19,9 @@ import app.cendekia.contracts.SettingsSection
 import app.cendekia.contracts.ServiceBundle
 import app.cendekia.platform.glossary.GlossaryContent
 import app.cendekia.platform.index.IndexContent
+import app.cendekia.platform.download.DownloadContent
 import app.cendekia.platform.keys.KeysContent
+import app.cendekia.platform.opportunity.OpportunityContent
 import app.cendekia.platform.privacy.PrivacyContent
 import app.cendekia.platform.share.ShareContent
 
@@ -32,6 +36,8 @@ class PlatformModule : FeatureModule {
         builder.composable(ROUTE_INDEX) { IndexContent() }
         builder.composable(ROUTE_SHARE) { ShareContent() }
         builder.composable(ROUTE_PRIVACY) { PrivacyContent() }
+        builder.composable(ROUTE_OPPORTUNITY) { OpportunityContent() }
+        builder.composable(ROUTE_DOWNLOAD) { DownloadContent() }
     }
 
     override fun hubEntries(hub: Hub): List<HubEntry> = when (hub) {
@@ -43,6 +49,14 @@ class PlatformModule : FeatureModule {
                 icon = Icons.Default.Info,
                 route = ROUTE_INDEX,
                 order = 20,
+            ),
+            HubEntry(
+                id = "download",
+                title = R.string.plat_hub_dl_title,
+                subtitle = R.string.plat_hub_dl_subtitle,
+                icon = Icons.Default.Refresh,
+                route = ROUTE_DOWNLOAD,
+                order = 40,
             ),
             HubEntry(
                 id = "share",
@@ -61,6 +75,14 @@ class PlatformModule : FeatureModule {
                 icon = Icons.Default.Edit,
                 route = ROUTE_GLOSSARY,
                 order = 10,
+            ),
+            HubEntry(
+                id = "opportunity",
+                title = R.string.plat_hub_opp_title,
+                subtitle = R.string.plat_hub_opp_subtitle,
+                icon = Icons.Default.List,
+                route = ROUTE_OPPORTUNITY,
+                order = 30,
             ),
             HubEntry(
                 id = "keys",
@@ -90,5 +112,7 @@ class PlatformModule : FeatureModule {
         const val ROUTE_INDEX = "platform/index"
         const val ROUTE_SHARE = "platform/share"
         const val ROUTE_PRIVACY = "platform/privacy"
+        const val ROUTE_OPPORTUNITY = "platform/opportunity"
+        const val ROUTE_DOWNLOAD = "platform/download"
     }
 }

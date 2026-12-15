@@ -2,14 +2,17 @@
 //! Seluruh operasi di sini lokal (tanpa jaringan). Unduhan indeks dijalankan WorkManager lewat antrean F45.
 
 use cendekia_net::HttpClient;
+use cendekia_platform::downloads::StoreDownloads;
 use cendekia_platform::export;
+use cendekia_platform::feeds::OpportunityFeeds;
 use cendekia_platform::glossary::CsvGlossary;
 use cendekia_platform::index_install::IndexInstaller;
 use cendekia_platform::keys_probe::{self, ProbeOutcome};
 use cendekia_platform::share;
 use cendekia_platform::{build, open_core};
-use cendekia_types::ExportScope;
 use cendekia_types::{DataPorter, MergeMode, CONTRACT_VERSION};
+use cendekia_types::{DownloadApi, DownloadRequest, ExportScope};
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -76,6 +79,24 @@ pub enum FfiKeyTest {
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
+pub struct FfiOpportunity {
+    pub title: String,
+    pub url: String,
+    pub deadline: Option<String>,
+    pub followed: bool,
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct FfiDownload {
+    pub id: String,
+    pub dest_name: String,
+    pub state: String,
+    pub bytes_done: u64,
+    pub bytes_total: Option<u64>,
+    pub reason: Option<String>,
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
 pub struct FfiTraffic {
     pub host: String,
     pub bytes: u64,
@@ -109,6 +130,8 @@ pub struct CendekiaCore {
     glossary: CsvGlossary,
     http: Arc<HttpClient>,
     runtime: tokio::runtime::Runtime,
+    feeds: OpportunityFeeds,
+    downloads: Arc<StoreDownloads>,
 }
 
 #[uniffi::export]
@@ -132,6 +155,8 @@ impl CendekiaCore {
             glossary: CsvGlossary::bundled()?,
             http: core.http.clone(),
             runtime,
+            feeds: OpportunityFeeds::new(core.store.clone()),
+            downloads: core.downloads.clone(),
         }))
     }
 
@@ -179,6 +204,104 @@ impl CendekiaCore {
             ProbeOutcome::Unavailable => FfiKeyTest::Unavailable,
             ProbeOutcome::NotTestable => FfiKeyTest::NotTestable,
         }
+    }
+
+    /// Daftar umpan peluang yang ditambahkan pengguna (F44).
+    pub fn opportunity_feeds(&self) -> Result<Vec<String>, FfiError> {
+        Ok(self.feeds.feed_urls()?)
+    }
+
+    pub fn opportunity_add_feed(&self, url: String, title: String) -> Result<(), FfiError> {
+        Ok(self.feeds.add_feed(&url, &title)?)
+    }
+
+    pub fn opportunity_remove_feed(&self, url: String) -> Result<(), FfiError> {
+        Ok(self.feeds.remove_feed(&url)?)
+    }
+
+    /// Mengambil satu umpan (HTTPS). Memblokir; panggil dari thread IO.
+    pub fn opportunity_refresh(&self, url: String) -> Result<u32, FfiError> {
+        let n = self
+            .runtime
+            .block_on(self.feeds.refresh(&self.http, &url))?;
+        Ok(n as u32)
+    }
+
+    /// Daftar peluang terurut tenggat. Peluang yang tenggatnya lewat (`today_iso`, `YYYY-MM-DD`) ditandai terlewat.
+    pub fn opportunity_list(
+        &self,
+        keyword: String,
+        today_iso: String,
+    ) -> Result<Vec<FfiOpportunity>, FfiError> {
+        self.feeds.mark_expired(&today_iso)?;
+        let followed: HashSet<String> = self.feeds.followed()?.into_iter().collect();
+        Ok(self
+            .feeds
+            .list(Some(&keyword))?
+            .into_iter()
+            .map(|(title, url, deadline)| FfiOpportunity {
+                followed: followed.contains(&url),
+                title,
+                url,
+                deadline,
+            })
+            .collect())
+    }
+
+    pub fn opportunity_set_followed(&self, url: String, followed: bool) -> Result<(), FfiError> {
+        Ok(self.feeds.set_followed(&url, followed)?)
+    }
+
+    /// Menambah unduhan ke antrean (F45). Hanya HTTPS; ukuran dibatasi `max_bytes`.
+    pub fn download_enqueue(
+        &self,
+        url: String,
+        dest_name: String,
+        expected_mime: Option<String>,
+        max_bytes: u64,
+    ) -> Result<String, FfiError> {
+        Ok(self.downloads.enqueue(DownloadRequest {
+            url,
+            dest_name,
+            expected_mime,
+            max_bytes: Some(max_bytes),
+            owner: "platform".into(),
+        })?)
+    }
+
+    pub fn download_list(&self) -> Result<Vec<FfiDownload>, FfiError> {
+        Ok(self
+            .downloads
+            .list()?
+            .into_iter()
+            .map(|r| FfiDownload {
+                id: r.id,
+                dest_name: r.dest_name,
+                state: r.state,
+                bytes_done: r.bytes_done,
+                bytes_total: r.bytes_total,
+                reason: r.reason,
+            })
+            .collect())
+    }
+
+    pub fn download_set_paused(&self, id: String, paused: bool) -> Result<(), FfiError> {
+        Ok(self.downloads.set_paused(&id, paused)?)
+    }
+
+    /// Memproses antrean bila `hour` berada di jendela `[window_start, window_end)`. Mengembalikan jumlah selesai.
+    /// Syarat Wi-Fi dan pengisian daya diperiksa di sisi Android sebelum pemanggilan ini.
+    pub fn download_run_now(
+        &self,
+        hour: u32,
+        window_start: u32,
+        window_end: u32,
+    ) -> Result<u32, FfiError> {
+        Ok(self.runtime.block_on(self.downloads.run_pending(
+            &self.http,
+            hour,
+            (window_start, window_end),
+        ))?)
     }
 
     /// Jumlah bait per host yang pernah dihubungi (layar Privasi, F53).
@@ -327,6 +450,55 @@ mod tests {
         let report = core.wipe_all(confirm.into()).expect("wipe");
         assert!(report.failed.is_empty());
         assert!(!report.wiped.is_empty());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn opportunity_feed_roundtrip() {
+        let dir = tmp("feeds");
+        let core = CendekiaCore::open(dir.clone()).expect("open");
+        assert!(core
+            .opportunity_add_feed("http://contoh.test/rss".into(), "x".into())
+            .is_err());
+        let url = "https://contoh.test/rss.xml".to_string();
+        core.opportunity_add_feed(url.clone(), "Contoh".into())
+            .expect("add");
+        assert_eq!(core.opportunity_feeds().expect("feeds"), vec![url.clone()]);
+        assert!(core
+            .opportunity_list(String::new(), "2026-12-14".into())
+            .expect("list")
+            .is_empty());
+        core.opportunity_remove_feed(url).expect("remove");
+        assert!(core.opportunity_feeds().expect("feeds").is_empty());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn download_queue_without_network() {
+        let dir = tmp("downloads");
+        let core = CendekiaCore::open(dir.clone()).expect("open");
+        assert!(core
+            .download_enqueue(
+                "http://contoh.test/a.pdf".into(),
+                "a.pdf".into(),
+                None,
+                1024
+            )
+            .is_err());
+        let id = core
+            .download_enqueue(
+                "https://contoh.test/a.pdf".into(),
+                "a.pdf".into(),
+                Some("application/pdf".into()),
+                1024,
+            )
+            .expect("enqueue");
+        let rows = core.download_list().expect("list");
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].state, "queued");
+        core.download_set_paused(id, true).expect("pause");
+        assert_eq!(core.download_list().expect("list")[0].state, "paused");
+        assert_eq!(core.download_run_now(12, 0, 5).expect("run"), 0);
         let _ = std::fs::remove_dir_all(dir);
     }
 
