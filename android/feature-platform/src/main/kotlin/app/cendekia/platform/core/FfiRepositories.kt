@@ -8,11 +8,15 @@ import app.cendekia.platform.glossary.GlossaryHit
 import app.cendekia.platform.glossary.GlossaryRepository
 import app.cendekia.platform.index.IndexRepository
 import app.cendekia.platform.index.IndexStatusUi
+import app.cendekia.platform.share.QrSession
+import app.cendekia.platform.share.ScanProgress
 import app.cendekia.platform.share.ShareExport
 import app.cendekia.platform.share.ShareRepository
 import app.cendekia.platform.share.SharePreviewUi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import uniffi.cendekia_ffi.FfiQrProgress
+import uniffi.cendekia_ffi.FfiQrScanner
 
 /** Implementasi nyata repositori platform di atas `CendekiaCore` (FFI). Semua panggilan berjalan di IO. */
 class FfiGlossaryRepository(private val context: Context) : GlossaryRepository {
@@ -65,6 +69,17 @@ class FfiShareRepository(private val context: Context) : ShareRepository {
     override suspend fun importBytes(bytes: ByteArray): Result<Int> = withContext(Dispatchers.IO) {
         runCatching { FfiCore.get(context).shareImport(bytes).toInt() }
     }
+
+    override fun newQrSession(): QrSession = FfiQrSession(FfiQrScanner.start())
+}
+
+/** Membungkus perakit QR FFI ke antarmuka sesi pindai Kotlin. */
+private class FfiQrSession(private val scanner: FfiQrScanner) : QrSession {
+    override fun push(frame: String): ScanProgress =
+        when (val p = scanner.push(frame)) {
+            is FfiQrProgress.Partial -> ScanProgress.Partial(p.received.toInt(), p.total.toInt())
+            is FfiQrProgress.Complete -> ScanProgress.Complete(p.bytes)
+        }
 }
 
 /** Repositori FFI untuk layar, diingat per konteks agar tidak dibuat ulang setiap komposisi. */

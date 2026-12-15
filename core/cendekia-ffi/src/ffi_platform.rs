@@ -64,6 +64,42 @@ pub struct FfiIndexStatus {
     pub generated_at: Option<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum FfiQrProgress {
+    Partial { received: u32, total: u32 },
+    Complete { bytes: Vec<u8> },
+}
+
+/// Perakit bingkai QR hasil pindaian kamera (F54). Satu pemindai untuk satu sesi impor.
+#[derive(uniffi::Object)]
+pub struct FfiQrScanner {
+    inner: std::sync::Mutex<share::QrAssembler>,
+}
+
+#[uniffi::export]
+impl FfiQrScanner {
+    #[uniffi::constructor]
+    pub fn start() -> Arc<Self> {
+        Arc::new(Self {
+            inner: std::sync::Mutex::new(share::QrAssembler::default()),
+        })
+    }
+
+    /// Mendorong satu bingkai. Bingkai yang bukan milik cendekia ditolak dengan galat.
+    pub fn push(&self, frame: String) -> Result<FfiQrProgress, FfiError> {
+        let mut asm = self.inner.lock().map_err(|_| FfiError::Failed {
+            detail: "pemindai terkunci".into(),
+        })?;
+        Ok(match asm.push(&frame)? {
+            share::QrProgress::Partial { received, total } => FfiQrProgress::Partial {
+                received: received as u32,
+                total: total as u32,
+            },
+            share::QrProgress::Complete(bytes) => FfiQrProgress::Complete { bytes },
+        })
+    }
+}
+
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct FfiDomainCount {
     pub domain: String,
@@ -499,6 +535,28 @@ mod tests {
         core.download_set_paused(id, true).expect("pause");
         assert_eq!(core.download_list().expect("list")[0].state, "paused");
         assert_eq!(core.download_run_now(12, 0, 5).expect("run"), 0);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn qr_scanner_reassembles_share_frames_out_of_order() {
+        let dir = tmp("qr");
+        let core = CendekiaCore::open(dir.clone()).expect("open");
+        let export = core.share_export().expect("export");
+        let scanner = FfiQrScanner::start();
+        let mut frames = export.frames.clone();
+        frames.reverse();
+        let mut last = None;
+        for f in frames {
+            last = Some(scanner.push(f).expect("push"));
+        }
+        assert_eq!(
+            last,
+            Some(FfiQrProgress::Complete {
+                bytes: export.bytes.clone()
+            })
+        );
+        assert!(scanner.push("bukan bingkai".into()).is_err());
         let _ = std::fs::remove_dir_all(dir);
     }
 
