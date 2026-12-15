@@ -36,7 +36,7 @@ Catatan:
 
 ## Pencocokan kode (2026-12-15)
 
-- `sp2020_kode2025_crosswalk.csv`: 514 kab/kota dengan kode BPS 2025 (Dzaka, SIG Kode Relasi 2025 S1) dan jumlah SP2020 BPS. Semua 514 kode Kemendagri `ok` di `data/wilayah_geo_kemendagri.csv` tercakup.
+- `penduduk_kabkota_sp2020_kode2025.csv`: 514 kab/kota dengan kode BPS 2025 (Dzaka, SIG Kode Relasi 2025 S1) dan jumlah SP2020 BPS. Semua 514 kode Kemendagri `ok` di `data/wilayah_geo_kemendagri.csv` tercakup.
 - 26 kab/kota Papua dan Papua Barat memakai kode SP2020 lama (91xx, 94xx) dan dipetakan ke kode 2025 (92xx, 95xx–97xx) lewat nama; semua nama cocok.
 - Total nasional 270.203.917 (cocok dengan SP2020).
 - Proyeksi BPS 2025 per kab/kota belum diperoleh: PDF publikasi (`webapi.bps.go.id/download.php`) tidak bisa diunduh dari sandbox. Nilai di sini adalah sensus 2020, bukan proyeksi 2025.
