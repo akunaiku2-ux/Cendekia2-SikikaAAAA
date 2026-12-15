@@ -2,11 +2,13 @@
 //! Seluruh operasi di sini lokal (tanpa jaringan). Unduhan indeks dijalankan WorkManager lewat antrean F45.
 
 use cendekia_net::HttpClient;
+use cendekia_platform::export::{self, WIPE_CONFIRMATION};
 use cendekia_platform::glossary::CsvGlossary;
 use cendekia_platform::index_install::IndexInstaller;
 use cendekia_platform::keys_probe::{self, ProbeOutcome};
 use cendekia_platform::share;
 use cendekia_platform::{build, open_core};
+use cendekia_types::ExportScope;
 use cendekia_types::{DataPorter, MergeMode, CONTRACT_VERSION};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -71,6 +73,26 @@ pub enum FfiKeyTest {
     Rejected,
     Unavailable,
     NotTestable,
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct FfiTraffic {
+    pub host: String,
+    pub bytes: u64,
+}
+
+/// Arsip ekspor tersimpan di `path` (direktori privat aplikasi). Kotlin menyalinnya lalu menghapusnya.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct FfiExport {
+    pub path: String,
+    pub domains: Vec<String>,
+    pub zip_bytes: u64,
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct FfiWipeReport {
+    pub wiped: Vec<String>,
+    pub failed: Vec<String>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -157,6 +179,38 @@ impl CendekiaCore {
             ProbeOutcome::Unavailable => FfiKeyTest::Unavailable,
             ProbeOutcome::NotTestable => FfiKeyTest::NotTestable,
         }
+    }
+
+    /// Jumlah bait per host yang pernah dihubungi (layar Privasi, F53).
+    pub fn traffic(&self) -> Result<Vec<FfiTraffic>, FfiError> {
+        Ok(export::traffic_report(&self.http)?
+            .into_iter()
+            .map(|(host, bytes)| FfiTraffic { host, bytes })
+            .collect())
+    }
+
+    /// Merakit arsip ZIP dari seluruh porter (F53). Galat satu porter membatalkan ekspor.
+    pub fn export_data(&self) -> Result<FfiExport, FfiError> {
+        let dir = self.data_dir.join("exports");
+        std::fs::create_dir_all(&dir).map_err(|e| FfiError::Failed {
+            detail: e.to_string(),
+        })?;
+        let out = dir.join("cendekia-export.zip");
+        let summary = export::export_zip(&self.porters, &ExportScope { since_unix: None }, &out)?;
+        Ok(FfiExport {
+            path: out.to_string_lossy().into_owned(),
+            domains: summary.domains,
+            zip_bytes: summary.zip_bytes,
+        })
+    }
+
+    /// Menghapus data semua porter. Hanya berjalan bila `confirm` sama persis dengan `HAPUS SEMUA DATA`.
+    pub fn wipe_all(&self, confirm: String) -> Result<FfiWipeReport, FfiError> {
+        let report = export::wipe_all(&self.porters, &confirm)?;
+        Ok(FfiWipeReport {
+            wiped: report.wiped,
+            failed: report.failed,
+        })
     }
 
     /// Mengekspor seluruh domain menjadi berkas `.cendekia` dan bingkai QR (F54).
@@ -256,6 +310,22 @@ mod tests {
             core.keys_test("openalex".into(), "  ".into()),
             FfiKeyTest::NotTestable
         );
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn privacy_export_and_wipe() {
+        let dir = tmp("privacy");
+        let core = CendekiaCore::open(dir.clone()).expect("open");
+        assert!(core.traffic().expect("traffic").is_empty());
+        let export = core.export_data().expect("export");
+        assert!(export.domains.iter().any(|d| d == "platform"));
+        assert!(export.zip_bytes > 0);
+        assert!(std::path::Path::new(&export.path).exists());
+        assert!(core.wipe_all("salah".into()).is_err());
+        let report = core.wipe_all(WIPE_CONFIRMATION.into()).expect("wipe");
+        assert!(report.failed.is_empty());
+        assert!(!report.wiped.is_empty());
         let _ = std::fs::remove_dir_all(dir);
     }
 

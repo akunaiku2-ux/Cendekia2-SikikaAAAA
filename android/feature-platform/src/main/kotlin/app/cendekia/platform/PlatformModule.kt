@@ -18,6 +18,7 @@ import app.cendekia.contracts.ServiceBundle
 import app.cendekia.platform.glossary.GlossaryContent
 import app.cendekia.platform.index.IndexContent
 import app.cendekia.platform.keys.KeysContent
+import app.cendekia.platform.privacy.PrivacyContent
 import app.cendekia.platform.share.ShareContent
 
 /** Modul platform (Agen 1): pengaturan, data, unduhan, dan indeks. Layar F33, F54, F56, dan F57 sudah ada. */
@@ -30,6 +31,7 @@ class PlatformModule : FeatureModule {
         builder.composable(ROUTE_GLOSSARY) { GlossaryContent() }
         builder.composable(ROUTE_INDEX) { IndexContent() }
         builder.composable(ROUTE_SHARE) { ShareContent() }
+        builder.composable(ROUTE_PRIVACY) { PrivacyContent() }
     }
 
     override fun hubEntries(hub: Hub): List<HubEntry> = when (hub) {
@@ -75,6 +77,7 @@ class PlatformModule : FeatureModule {
     override fun settingsSections(): List<SettingsSection> = listOf(
         SettingsSection(title = R.string.plat_hub_keys_title, order = 10) { KeysContent() },
         SettingsSection(title = R.string.plat_hub_index_title, order = 20) { IndexContent() },
+        SettingsSection(title = R.string.plat_privacy_title, order = 30) { PrivacyContent() },
     )
 
     override fun registerTasks(tasks: BackgroundTasks) = Unit
@@ -86,5 +89,6 @@ class PlatformModule : FeatureModule {
         const val ROUTE_GLOSSARY = "platform/glossary"
         const val ROUTE_INDEX = "platform/index"
         const val ROUTE_SHARE = "platform/share"
+        const val ROUTE_PRIVACY = "platform/privacy"
     }
 }

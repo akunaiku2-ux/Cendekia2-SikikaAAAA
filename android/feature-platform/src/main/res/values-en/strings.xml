@@ -61,4 +61,19 @@
     <string name="plat_share_read_failed">The file could not be read.</string>
     <string name="plat_share_imported">Import finished: %1$d items.</string>
     <string name="plat_share_unavailable">Sharing is not connected to the core yet.</string>
+    <string name="plat_privacy_title">Privacy</string>
+    <string name="plat_privacy_intro">All data stays on this device. No account and no tracker. Below are the hosts this app has contacted and how much data was exchanged.</string>
+    <string name="plat_privacy_hosts">Hosts contacted</string>
+    <string name="plat_privacy_hosts_empty">No network requests yet.</string>
+    <string name="plat_privacy_export">Export all data</string>
+    <string name="plat_privacy_export_done">Export saved.</string>
+    <string name="plat_privacy_export_failed">Export failed.</string>
+    <string name="plat_privacy_wipe">Delete all data</string>
+    <string name="plat_privacy_wipe_title">Delete all data?</string>
+    <string name="plat_privacy_wipe_body">This deletes all app data and saved service keys on this device. Type HAPUS SEMUA DATA to confirm.</string>
+    <string name="plat_privacy_wipe_confirm">Delete</string>
+    <string name="plat_privacy_cancel">Cancel</string>
+    <string name="plat_privacy_wipe_done">Data deleted.</string>
+    <string name="plat_privacy_wipe_partial">Some data could not be deleted.</string>
+    <string name="plat_privacy_wipe_failed">Deleting data failed.</string>
 </resources>

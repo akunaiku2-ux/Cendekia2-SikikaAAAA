@@ -61,4 +61,19 @@
     <string name="plat_share_read_failed">Berkas tidak bisa dibaca.</string>
     <string name="plat_share_imported">Impor selesai: %1$d item.</string>
     <string name="plat_share_unavailable">Berbagi belum tersambung ke inti.</string>
+    <string name="plat_privacy_title">Privasi</string>
+    <string name="plat_privacy_intro">Semua data tetap di perangkat ini. Tidak ada akun dan tidak ada pelacak. Di bawah ini host yang pernah dihubungi aplikasi beserta jumlah data yang dipertukarkan.</string>
+    <string name="plat_privacy_hosts">Host yang dihubungi</string>
+    <string name="plat_privacy_hosts_empty">Belum ada permintaan jaringan.</string>
+    <string name="plat_privacy_export">Ekspor semua data</string>
+    <string name="plat_privacy_export_done">Ekspor tersimpan.</string>
+    <string name="plat_privacy_export_failed">Ekspor gagal.</string>
+    <string name="plat_privacy_wipe">Hapus semua data</string>
+    <string name="plat_privacy_wipe_title">Hapus semua data?</string>
+    <string name="plat_privacy_wipe_body">Ini menghapus seluruh data aplikasi dan kunci layanan tersimpan di perangkat ini. Ketik HAPUS SEMUA DATA untuk mengonfirmasi.</string>
+    <string name="plat_privacy_wipe_confirm">Hapus</string>
+    <string name="plat_privacy_cancel">Batal</string>
+    <string name="plat_privacy_wipe_done">Data dihapus.</string>
+    <string name="plat_privacy_wipe_partial">Sebagian data tidak dapat dihapus.</string>
+    <string name="plat_privacy_wipe_failed">Hapus data gagal.</string>
 </resources>
