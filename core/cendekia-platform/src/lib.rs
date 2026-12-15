@@ -6,6 +6,7 @@ pub mod downloads;
 pub mod export;
 pub mod feeds;
 pub mod glossary;
+pub mod index_install;
 pub mod share;
 
 use cendekia_index::NotInstalledIndex;
@@ -50,7 +51,12 @@ pub fn open_core(data_dir: &Path, app_version: &str, repo_url: &str) -> Result<C
         settings,
         http: Arc::new(http),
         store,
-        index: Arc::new(NotInstalledIndex),
+        // Shard yang terpasang (F56) dibuka bila ada; galat pembukaan tidak menggagalkan aplikasi,
+        // dan indeks dilaporkan belum terpasang (`status().installed == false`).
+        index: match index_install::IndexInstaller::new(data_dir.join("index")).open() {
+            Ok(Some(idx)) => Arc::new(idx),
+            _ => Arc::new(NotInstalledIndex),
+        },
         downloads,
         glossary: Arc::new(CsvGlossary::bundled()?),
     })
