@@ -7,6 +7,7 @@ pub mod export;
 pub mod feeds;
 pub mod glossary;
 pub mod index_install;
+pub mod keys_probe;
 pub mod share;
 
 use cendekia_index::NotInstalledIndex;

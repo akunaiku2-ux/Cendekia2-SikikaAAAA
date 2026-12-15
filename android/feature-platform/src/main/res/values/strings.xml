@@ -12,7 +12,9 @@
     <string name="plat_keys_save_failed">Gagal menyimpan kunci.</string>
     <string name="plat_keys_read_failed">Kunci tidak bisa dibaca. Simpan ulang kunci ini.</string>
     <string name="plat_keys_test_ok">Koneksi berhasil.</string>
-    <string name="plat_keys_test_unavailable">Uji koneksi belum tersambung ke inti. Kunci tetap tersimpan.</string>
+    <string name="plat_keys_test_unavailable">Layanan tidak dapat dihubungi saat ini. Kunci tetap tersimpan.</string>
+    <string name="plat_keys_test_rejected">Layanan menolak kunci ini. Periksa kembali nilainya.</string>
+    <string name="plat_keys_test_not_testable">Layanan ini belum punya uji koneksi otomatis.</string>
     <string name="plat_key_bps">Kunci BPS WebAPI</string>
     <string name="plat_key_core">Kunci CORE</string>
     <string name="plat_key_semantic_scholar">Kunci Semantic Scholar</string>

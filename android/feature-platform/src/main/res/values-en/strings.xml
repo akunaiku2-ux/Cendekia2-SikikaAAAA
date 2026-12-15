@@ -12,7 +12,9 @@
     <string name="plat_keys_save_failed">Could not save the key.</string>
     <string name="plat_keys_read_failed">The key cannot be read. Save this key again.</string>
     <string name="plat_keys_test_ok">Connection succeeded.</string>
-    <string name="plat_keys_test_unavailable">Connection test is not connected to the core yet. The key is still saved.</string>
+    <string name="plat_keys_test_unavailable">The service cannot be reached right now. The key is still saved.</string>
+    <string name="plat_keys_test_rejected">The service rejected this key. Check the value.</string>
+    <string name="plat_keys_test_not_testable">This service has no automatic connection test yet.</string>
     <string name="plat_key_bps">BPS WebAPI key</string>
     <string name="plat_key_core">CORE key</string>
     <string name="plat_key_semantic_scholar">Semantic Scholar key</string>
