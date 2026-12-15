@@ -24,6 +24,7 @@ import app.cendekia.platform.download.DOWNLOAD_WORK_ID
 import app.cendekia.platform.download.DownloadContent
 import app.cendekia.platform.download.DownloadWorker
 import app.cendekia.platform.keys.KeysContent
+import app.cendekia.platform.map.MapContent
 import app.cendekia.platform.opportunity.OpportunityContent
 import app.cendekia.platform.privacy.PrivacyContent
 import app.cendekia.platform.share.ShareContent
@@ -41,6 +42,7 @@ class PlatformModule : FeatureModule {
         builder.composable(ROUTE_PRIVACY) { PrivacyContent() }
         builder.composable(ROUTE_OPPORTUNITY) { OpportunityContent() }
         builder.composable(ROUTE_DOWNLOAD) { DownloadContent() }
+        builder.composable(ROUTE_MAP) { MapContent() }
     }
 
     override fun hubEntries(hub: Hub): List<HubEntry> = when (hub) {
@@ -88,6 +90,14 @@ class PlatformModule : FeatureModule {
                 order = 30,
             ),
             HubEntry(
+                id = "map",
+                title = R.string.plat_hub_map_title,
+                subtitle = R.string.plat_hub_map_subtitle,
+                icon = Icons.Default.Info,
+                route = ROUTE_MAP,
+                order = 40,
+            ),
+            HubEntry(
                 id = "keys",
                 title = R.string.plat_hub_keys_title,
                 subtitle = R.string.plat_hub_keys_subtitle,
@@ -124,5 +134,6 @@ class PlatformModule : FeatureModule {
         const val ROUTE_PRIVACY = "platform/privacy"
         const val ROUTE_OPPORTUNITY = "platform/opportunity"
         const val ROUTE_DOWNLOAD = "platform/download"
+        const val ROUTE_MAP = "platform/map"
     }
 }

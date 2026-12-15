@@ -128,4 +128,11 @@
     <string name="plat_share_scan_progress">Scanned %1$d of %2$d frames.</string>
     <string name="plat_share_scan_denied">Camera permission is needed to scan QR frames.</string>
     <string name="plat_share_scan_stop">Stop scanning</string>
+    <string name="plat_hub_map_title">Region map</string>
+    <string name="plat_hub_map_subtitle">Regency and city boundaries, offline</string>
+    <string name="plat_map_loading">Loading region boundaries…</string>
+    <string name="plat_map_failed">Region boundaries could not be loaded.</string>
+    <string name="plat_map_count">%1$d regency and city boundaries loaded.</string>
+    <string name="plat_map_no_values">Values per region are not loaded yet, so the map only shows boundaries.</string>
+    <string name="plat_map_attribution">Boundaries: geoBoundaries (wmgeolab), ODbL license, published via HDX.</string>
 </resources>
