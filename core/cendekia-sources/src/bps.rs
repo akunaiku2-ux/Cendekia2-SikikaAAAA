@@ -4,6 +4,7 @@
 //! Bentuk URL yang dipakai (terverifikasi dari dokumentasi publik & contoh resmi):
 //! - `list/model/var/lang/ind/domain/{domain}/key/{key}` → daftar variabel
 //! - `list/model/data/lang/ind/domain/{domain}/var/{var}/th/{th}/key/{key}` → data dinamis
+//!
 //! Respons data dinamis: `{ "status": "OK", "var": [...], "turunvar"/"vervar": [...], "tahun": [...], "datacontent": { "<vervar><var><turvar><tahun><turtahun>": nilai } }`.
 //! Parsing dibuat toleran karena nama kunci dapat berubah.
 
