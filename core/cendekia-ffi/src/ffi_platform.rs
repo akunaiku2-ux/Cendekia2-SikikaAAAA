@@ -1,8 +1,10 @@
 //! Jembatan UniFFI untuk layanan platform (owner A1): kamus, status indeks, dan berbagi.
 //! Seluruh operasi di sini lokal (tanpa jaringan). Unduhan indeks dijalankan WorkManager lewat antrean F45.
 
+use cendekia_net::HttpClient;
 use cendekia_platform::glossary::CsvGlossary;
 use cendekia_platform::index_install::IndexInstaller;
+use cendekia_platform::keys_probe::{self, ProbeOutcome};
 use cendekia_platform::share;
 use cendekia_platform::{build, open_core};
 use cendekia_types::{DataPorter, MergeMode, CONTRACT_VERSION};
@@ -63,6 +65,14 @@ pub struct FfiDomainCount {
     pub items: u32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum FfiKeyTest {
+    Valid,
+    Rejected,
+    Unavailable,
+    NotTestable,
+}
+
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct FfiShareExport {
     pub bytes: Vec<u8>,
@@ -75,6 +85,8 @@ pub struct CendekiaCore {
     data_dir: PathBuf,
     porters: Vec<Arc<dyn DataPorter>>,
     glossary: CsvGlossary,
+    http: Arc<HttpClient>,
+    runtime: tokio::runtime::Runtime,
 }
 
 #[uniffi::export]
@@ -85,10 +97,19 @@ impl CendekiaCore {
         let dir = PathBuf::from(data_dir);
         let core = open_core(&dir, env!("CARGO_PKG_VERSION"), REPO_URL)?;
         let services = build(&core);
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .enable_all()
+            .build()
+            .map_err(|e| FfiError::Failed {
+                detail: e.to_string(),
+            })?;
         Ok(Arc::new(Self {
             data_dir: dir,
             porters: services.porters,
             glossary: CsvGlossary::bundled()?,
+            http: core.http.clone(),
+            runtime,
         }))
     }
 
@@ -122,6 +143,20 @@ impl CendekiaCore {
     pub fn index_remove_all(&self) -> Result<u32, FfiError> {
         let removed = IndexInstaller::new(self.data_dir.join("index")).remove_all()?;
         Ok(removed as u32)
+    }
+
+    /// Uji koneksi satu kunci layanan (F57). Memblokir hingga selesai; panggil dari thread IO.
+    /// Kunci hanya dikirim sebagai header; hasilnya tidak memuat kunci.
+    pub fn keys_test(&self, service: String, key: String) -> FfiKeyTest {
+        match self
+            .runtime
+            .block_on(keys_probe::test(&self.http, &service, &key))
+        {
+            ProbeOutcome::Valid => FfiKeyTest::Valid,
+            ProbeOutcome::Rejected => FfiKeyTest::Rejected,
+            ProbeOutcome::Unavailable => FfiKeyTest::Unavailable,
+            ProbeOutcome::NotTestable => FfiKeyTest::NotTestable,
+        }
     }
 
     /// Mengekspor seluruh domain menjadi berkas `.cendekia` dan bingkai QR (F54).
@@ -206,6 +241,21 @@ mod tests {
         let dir = tmp("garbage");
         let core = CendekiaCore::open(dir.clone()).expect("open");
         assert!(core.share_preview(b"bukan berkas".to_vec()).is_err());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn keys_test_without_network_for_untestable_inputs() {
+        let dir = tmp("keys");
+        let core = CendekiaCore::open(dir.clone()).expect("open");
+        assert_eq!(
+            core.keys_test("byok_ai".into(), "x".into()),
+            FfiKeyTest::NotTestable
+        );
+        assert_eq!(
+            core.keys_test("openalex".into(), "  ".into()),
+            FfiKeyTest::NotTestable
+        );
         let _ = std::fs::remove_dir_all(dir);
     }
 

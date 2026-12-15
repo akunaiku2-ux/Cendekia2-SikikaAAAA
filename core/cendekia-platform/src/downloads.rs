@@ -155,6 +155,7 @@ impl StoreDownloads {
                 GetOptions {
                     ttl: None,
                     range_start,
+                    headers: Vec::new(),
                 },
             )
             .await?;

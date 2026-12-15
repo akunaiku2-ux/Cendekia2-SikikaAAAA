@@ -84,12 +84,15 @@ impl NetConfig {
     }
 }
 
-#[derive(Debug, Clone, Default)]
+/// Opsi permintaan. Tanpa `Debug` agar nilai `headers` (mis. kunci API) tidak ikut tercetak.
+#[derive(Clone, Default)]
 pub struct GetOptions {
     /// TTL cache. `None` berarti tidak membaca maupun menulis cache.
     pub ttl: Option<Duration>,
     /// Lanjutkan unduhan dari bait ini (HTTP Range).
     pub range_start: Option<u64>,
+    /// Header tambahan (mis. autentikasi layanan). Jangan dipakai bersama cache TTL.
+    pub headers: Vec<(String, String)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -169,6 +172,9 @@ impl HttpClient {
             let mut req = self.client.get(parsed.clone());
             if let Some(start) = opts.range_start {
                 req = req.header(RANGE, format!("bytes={start}-"));
+            }
+            for (name, value) in &opts.headers {
+                req = req.header(name.as_str(), value.as_str());
             }
             let outcome = req.send().await;
             let retry_after = match outcome {
@@ -452,6 +458,7 @@ mod tests {
         let opts = GetOptions {
             ttl: Some(Duration::from_secs(60)),
             range_start: None,
+            headers: Vec::new(),
         };
         let first = client.get(&url, opts.clone()).await.expect("first");
         let second = client.get(&url, opts).await.expect("second");

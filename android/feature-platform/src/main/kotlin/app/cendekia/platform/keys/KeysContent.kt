@@ -28,19 +28,20 @@ import androidx.compose.ui.unit.dp
 import app.cendekia.platform.R
 import kotlinx.coroutines.launch
 
-/** Uji koneksi per layanan. Implementasi nyata memanggil `cendekia-net` lewat FFI (belum tersambung). */
+/** Uji koneksi per layanan lewat `CendekiaCore` (FFI, memakai `cendekia-net`). */
 interface ConnectionTester {
     suspend fun test(key: ServiceKeyId, value: String): Result<Unit>
 }
 
-object UnwiredConnectionTester : ConnectionTester {
-    override suspend fun test(key: ServiceKeyId, value: String): Result<Unit> =
-        Result.failure(IllegalStateException("uji koneksi belum tersambung"))
-}
+/** Layanan menolak kunci (HTTP 401/403). */
+class KeyRejectedException : Exception("kunci ditolak layanan")
+
+/** Layanan tidak dapat dihubungi, atau tidak punya uji otomatis. */
+class KeyTestUnavailableException(message: String) : Exception(message)
 
 /** Layar "Kunci & akun layanan" (F57). Nilai kunci tidak pernah ditampilkan kembali setelah disimpan. */
 @Composable
-fun KeysContent(tester: ConnectionTester = UnwiredConnectionTester) {
+fun KeysContent(tester: ConnectionTester = ffiConnectionTester()) {
     val context = LocalContext.current
     val vault = remember { SecretVault(context.applicationContext) }
     LazyColumn(
@@ -113,7 +114,13 @@ private fun KeyRow(key: ServiceKeyId, vault: SecretVault, tester: ConnectionTest
                     scope.launch {
                         statusRes = tester.test(key, value).fold(
                             onSuccess = { R.string.plat_keys_test_ok },
-                            onFailure = { R.string.plat_keys_test_unavailable },
+                            onFailure = {
+                                when (it) {
+                                    is KeyRejectedException -> R.string.plat_keys_test_rejected
+                                    is KeyTestUnavailableException -> R.string.plat_keys_test_not_testable
+                                    else -> R.string.plat_keys_test_unavailable
+                                }
+                            },
                         )
                     }
                 },

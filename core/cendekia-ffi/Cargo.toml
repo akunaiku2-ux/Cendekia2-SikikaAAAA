@@ -11,8 +11,10 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+cendekia-net = { path = "../cendekia-net" }
 cendekia-platform = { path = "../cendekia-platform" }
 cendekia-types = { path = "../cendekia-types" }
+tokio.workspace = true
 uniffi = { workspace = true, features = ["cli"] }
 
 [[bin]]
