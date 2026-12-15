@@ -40,4 +40,23 @@
     <string name="plat_index_update_unavailable">Pemasangan lewat unduhan Wi-Fi belum tersambung ke inti.</string>
     <string name="plat_index_remove">Hapus indeks</string>
     <string name="plat_index_removed">Indeks dihapus.</string>
+    <string name="plat_hub_share_title">Berbagi</string>
+    <string name="plat_hub_share_subtitle">Ekspor dan impor berkas .cendekia, QR</string>
+    <string name="plat_share_intro">Ekspor koleksi dan pengaturan ke berkas .cendekia, atau impor berkas dari perangkat lain. Kunci layanan tidak ikut diekspor.</string>
+    <string name="plat_share_export">Siapkan ekspor</string>
+    <string name="plat_share_save_file">Simpan berkas</string>
+    <string name="plat_share_qr">Kode QR bingkai berbagi</string>
+    <string name="plat_share_frame">Bingkai %1$d dari %2$d</string>
+    <string name="plat_share_prev">Bingkai sebelumnya</string>
+    <string name="plat_share_next">Bingkai berikutnya</string>
+    <string name="plat_share_import">Impor berkas .cendekia</string>
+    <string name="plat_share_preview">Isi berkas</string>
+    <string name="plat_share_domain">%1$s: %2$d item</string>
+    <string name="plat_share_confirm">Impor sekarang</string>
+    <string name="plat_share_export_ready">Ekspor siap: %1$d bingkai QR.</string>
+    <string name="plat_share_saved">Berkas tersimpan.</string>
+    <string name="plat_share_write_failed">Gagal menulis berkas.</string>
+    <string name="plat_share_read_failed">Berkas tidak bisa dibaca.</string>
+    <string name="plat_share_imported">Impor selesai: %1$d item.</string>
+    <string name="plat_share_unavailable">Berbagi belum tersambung ke inti.</string>
 </resources>

@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Share
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -17,8 +18,9 @@ import app.cendekia.contracts.ServiceBundle
 import app.cendekia.platform.glossary.GlossaryContent
 import app.cendekia.platform.index.IndexContent
 import app.cendekia.platform.keys.KeysContent
+import app.cendekia.platform.share.ShareContent
 
-/** Modul platform (Agen 1): pengaturan, data, unduhan, dan indeks. Layar F33, F56, dan F57 sudah ada. */
+/** Modul platform (Agen 1): pengaturan, data, unduhan, dan indeks. Layar F33, F54, F56, dan F57 sudah ada. */
 class PlatformModule : FeatureModule {
     override val id = "platform"
     override val primaryTab: PrimaryTab? = null
@@ -27,6 +29,7 @@ class PlatformModule : FeatureModule {
         builder.composable(ROUTE_KEYS) { KeysContent() }
         builder.composable(ROUTE_GLOSSARY) { GlossaryContent() }
         builder.composable(ROUTE_INDEX) { IndexContent() }
+        builder.composable(ROUTE_SHARE) { ShareContent() }
     }
 
     override fun hubEntries(hub: Hub): List<HubEntry> = when (hub) {
@@ -38,6 +41,14 @@ class PlatformModule : FeatureModule {
                 icon = Icons.Default.Info,
                 route = ROUTE_INDEX,
                 order = 20,
+            ),
+            HubEntry(
+                id = "share",
+                title = R.string.plat_hub_share_title,
+                subtitle = R.string.plat_hub_share_subtitle,
+                icon = Icons.Default.Share,
+                route = ROUTE_SHARE,
+                order = 30,
             ),
         )
         Hub.Tools -> listOf(
@@ -74,5 +85,6 @@ class PlatformModule : FeatureModule {
         const val ROUTE_KEYS = "platform/keys"
         const val ROUTE_GLOSSARY = "platform/glossary"
         const val ROUTE_INDEX = "platform/index"
+        const val ROUTE_SHARE = "platform/share"
     }
 }

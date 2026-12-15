@@ -40,4 +40,23 @@
     <string name="plat_index_update_unavailable">Installing over Wi-Fi download is not connected to the core yet.</string>
     <string name="plat_index_remove">Remove index</string>
     <string name="plat_index_removed">Index removed.</string>
+    <string name="plat_hub_share_title">Share</string>
+    <string name="plat_hub_share_subtitle">Export and import .cendekia files, QR</string>
+    <string name="plat_share_intro">Export your collection and settings to a .cendekia file, or import a file from another device. Service keys are not exported.</string>
+    <string name="plat_share_export">Prepare export</string>
+    <string name="plat_share_save_file">Save file</string>
+    <string name="plat_share_qr">Share QR frame</string>
+    <string name="plat_share_frame">Frame %1$d of %2$d</string>
+    <string name="plat_share_prev">Previous frame</string>
+    <string name="plat_share_next">Next frame</string>
+    <string name="plat_share_import">Import .cendekia file</string>
+    <string name="plat_share_preview">File contents</string>
+    <string name="plat_share_domain">%1$s: %2$d items</string>
+    <string name="plat_share_confirm">Import now</string>
+    <string name="plat_share_export_ready">Export ready: %1$d QR frames.</string>
+    <string name="plat_share_saved">File saved.</string>
+    <string name="plat_share_write_failed">Could not write the file.</string>
+    <string name="plat_share_read_failed">The file could not be read.</string>
+    <string name="plat_share_imported">Import finished: %1$d items.</string>
+    <string name="plat_share_unavailable">Sharing is not connected to the core yet.</string>
 </resources>
