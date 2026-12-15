@@ -129,7 +129,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B83440404091664,Intan Jaya,94.07,Kabupaten Intan Jaya,nama,ok,0.063,0.676,
 22746128B71103770185906,Jayapura,91.03,Kabupaten Jayapura,nama+iou,ok,0.019,0.717,
 22746128B40741333574981,Jayawijaya,95.01,Kabupaten Jayawijaya,nama,ok,0.011,0.715,
-22746128B56085237319005,Jember,35.09,Kabupaten Jember,nama,tinjau,0.089,0.03,pusat/poligon berbeda jauh; cek manual
+22746128B56085237319005,Jember,35.09,Kabupaten Jember,nama,ok,0.089,0.03,"kode 35.09 diverifikasi (SK Kemendagri 100.1.1-6117/2022, Wikipedia, kodepos)"
 22746128B85592790675198,Jembrana,51.01,Kabupaten Jembrana,nama,ok,0.005,0.947,
 22746128B64050318598962,Jeneponto,73.04,Kabupaten Jeneponto,nama,ok,0.022,0.803,
 22746128B68650893607060,Jepara,33.20,Kabupaten Jepara,nama,ok,0.005,0.94,
