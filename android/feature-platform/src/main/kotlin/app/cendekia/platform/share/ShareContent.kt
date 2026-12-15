@@ -1,6 +1,8 @@
 package app.cendekia.platform.share
 
 import android.content.Context
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import app.cendekia.platform.core.ffiShareRepository
@@ -19,10 +21,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import app.cendekia.platform.R
 import kotlinx.coroutines.launch
 
@@ -40,6 +45,7 @@ interface ShareRepository {
     suspend fun export(): Result<ShareExport>
     suspend fun preview(bytes: ByteArray): Result<SharePreviewUi>
     suspend fun importBytes(bytes: ByteArray): Result<Int>
+    fun newQrSession(): QrSession
 }
 
 object UnwiredShareRepository : ShareRepository {
@@ -47,6 +53,9 @@ object UnwiredShareRepository : ShareRepository {
     override suspend fun export(): Result<ShareExport> = Result.failure(unavailable)
     override suspend fun preview(bytes: ByteArray): Result<SharePreviewUi> = Result.failure(unavailable)
     override suspend fun importBytes(bytes: ByteArray): Result<Int> = Result.failure(unavailable)
+    override fun newQrSession(): QrSession = object : QrSession {
+        override fun push(frame: String): ScanProgress = throw unavailable
+    }
 }
 
 @Composable
@@ -58,6 +67,46 @@ fun ShareContent(repo: ShareRepository = ffiShareRepository()) {
     var preview by remember { mutableStateOf<SharePreviewUi?>(null) }
     var pendingImport by remember { mutableStateOf<ByteArray?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var scanSession by remember { mutableStateOf<QrSession?>(null) }
+    var scanned by remember { mutableIntStateOf(0) }
+    var scanTotal by remember { mutableIntStateOf(0) }
+    var lastFrame by remember { mutableStateOf<String?>(null) }
+
+    fun showPreview(bytes: ByteArray) {
+        scope.launch {
+            repo.preview(bytes).fold(
+                onSuccess = {
+                    preview = it
+                    pendingImport = bytes
+                    message = null
+                },
+                onFailure = {
+                    preview = null
+                    pendingImport = null
+                    message = context.getString(R.string.plat_share_unavailable)
+                },
+            )
+        }
+    }
+
+    fun stopScan() {
+        scanSession = null
+        lastFrame = null
+    }
+
+    fun startScan() {
+        scanSession = repo.newQrSession()
+        scanned = 0
+        scanTotal = 0
+        lastFrame = null
+        message = null
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) startScan() else message = context.getString(R.string.plat_share_scan_denied)
+    }
 
     val saveLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream"),
@@ -85,20 +134,7 @@ fun ShareContent(repo: ShareRepository = ffiShareRepository()) {
             if (bytes == null) {
                 message = context.getString(R.string.plat_share_read_failed)
             } else {
-                scope.launch {
-                    repo.preview(bytes).fold(
-                        onSuccess = {
-                            preview = it
-                            pendingImport = bytes
-                            message = null
-                        },
-                        onFailure = {
-                            preview = null
-                            pendingImport = null
-                            message = context.getString(R.string.plat_share_unavailable)
-                        },
-                    )
-                }
+                showPreview(bytes)
             }
         }
     }
@@ -154,6 +190,46 @@ fun ShareContent(repo: ShareRepository = ffiShareRepository()) {
 
         OutlinedButton(onClick = { openLauncher.launch(arrayOf("*/*")) }) {
             Text(stringResource(R.string.plat_share_import))
+        }
+
+        val session = scanSession
+        if (session == null) {
+            OutlinedButton(
+                onClick = {
+                    val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                        PackageManager.PERMISSION_GRANTED
+                    if (granted) startScan() else cameraLauncher.launch(Manifest.permission.CAMERA)
+                },
+            ) { Text(stringResource(R.string.plat_share_scan)) }
+        } else {
+            Text(stringResource(R.string.plat_share_scan_hint), style = MaterialTheme.typography.bodySmall)
+            QrScanner(
+                modifier = Modifier.fillMaxWidth().height(260.dp),
+                onText = { frame ->
+                    if (frame != lastFrame) {
+                        lastFrame = frame
+                        runCatching { session.push(frame) }.onSuccess { progress ->
+                            when (progress) {
+                                is ScanProgress.Partial -> {
+                                    scanned = progress.received
+                                    scanTotal = progress.total
+                                }
+                                is ScanProgress.Complete -> {
+                                    stopScan()
+                                    showPreview(progress.bytes)
+                                }
+                            }
+                        }
+                    }
+                },
+            )
+            if (scanTotal > 0) {
+                Text(
+                    stringResource(R.string.plat_share_scan_progress, scanned, scanTotal),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            OutlinedButton(onClick = { stopScan() }) { Text(stringResource(R.string.plat_share_scan_stop)) }
         }
 
         val pv = preview

@@ -40,6 +40,10 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.zxing.core)
+    implementation(libs.camera.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
     implementation(libs.kotlinx.coroutines.android)
     // UniFFI memanggil pustaka native lewat JNA (dibutuhkan binding yang dibangkitkan).
     implementation(libs.jna) { artifact { type = "aar" } }
