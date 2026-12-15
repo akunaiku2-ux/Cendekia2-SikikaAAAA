@@ -81,7 +81,8 @@ pub fn parse_item(item: &Value, fetched_at: i64) -> Option<Record> {
     let doi = handle.clone().or_else(|| {
         metadata_values(item, "dc.identifier.doi")
             .into_iter()
-            .find_map(|d| Some(norm_doi(&d)))
+            .map(|d| norm_doi(&d))
+            .next()
     });
     let url_item = s(item, "handle").or_else(|| s(item, "id"));
     let mut urls = Vec::new();

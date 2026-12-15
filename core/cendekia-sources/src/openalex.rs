@@ -368,11 +368,7 @@ pub fn parse_work_list(v: &Value, fetched_at: i64) -> Vec<Record> {
 /// Ambil satu work lewat DOI atau ID OpenAlex. `None` bila 404.
 pub async fn get_work(ctx: &Ctx, doi_or_id: &str) -> Result<Option<Record>> {
     let id = doi_or_id.trim();
-    let id = if id.starts_with("http") {
-        id.to_string()
-    } else if id.starts_with('W') && id[1..].chars().all(|c| c.is_ascii_digit()) {
-        id.to_string()
-    } else if id.starts_with("10.") {
+    let id = if !id.starts_with("http") && id.starts_with("10.") {
         format!("https://doi.org/{}", norm_doi(id))
     } else {
         id.to_string()
@@ -574,8 +570,8 @@ fn doi_for_lookup(ident: &Ident) -> Result<String> {
         IdentKind::Doi => Ok(norm_doi(&ident.value)),
         IdentKind::Internal => {
             let v = ident.value.trim();
-            if v.starts_with("doi:") {
-                Ok(norm_doi(&v[4..]))
+            if let Some(rest) = v.strip_prefix("doi:") {
+                Ok(norm_doi(rest))
             } else if v.starts_with("openalex:") || v.starts_with('W') {
                 Ok(v.trim_start_matches("openalex:").to_string())
             } else {

@@ -48,11 +48,11 @@ pub fn parse_article(item: &Value, fetched_at: i64) -> Option<Record> {
         for l in links {
             let t = s(l, "type").unwrap_or_default().to_ascii_lowercase();
             if let Some(u) = s(l, "url") {
-                if u.starts_with("http") && (t == "fulltext" || t == "homepage" || urls.is_empty())
+                if u.starts_with("http")
+                    && (t == "fulltext" || t == "homepage" || urls.is_empty())
+                    && !urls.contains(&u)
                 {
-                    if !urls.contains(&u) {
-                        urls.push(u);
-                    }
+                    urls.push(u);
                 }
             }
         }
@@ -103,11 +103,7 @@ pub fn parse_article(item: &Value, fetched_at: i64) -> Option<Record> {
         .get("journal")
         .and_then(|j| s(j, "license"))
         .and_then(|l| {
-            if l.to_ascii_lowercase().starts_with("cc") || l.contains("creativecommons") {
-                Some(l)
-            } else {
-                None
-            }
+            (l.to_ascii_lowercase().starts_with("cc") || l.contains("creativecommons")).then_some(l)
         });
     let pdf = w.get("link").and_then(Value::as_array).and_then(|arr| {
         arr.iter()

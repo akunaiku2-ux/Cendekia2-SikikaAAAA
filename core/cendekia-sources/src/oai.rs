@@ -215,16 +215,8 @@ fn assign(
         }
     } else {
         match leaf {
-            "identifier" => {
-                if r.identifier.is_empty() {
-                    r.identifier = text.to_string();
-                }
-            }
-            "datestamp" => {
-                if r.datestamp.is_empty() {
-                    r.datestamp = text.to_string();
-                }
-            }
+            "identifier" if r.identifier.is_empty() => r.identifier = text.to_string(),
+            "datestamp" if r.datestamp.is_empty() => r.datestamp = text.to_string(),
             _ => {}
         }
     }

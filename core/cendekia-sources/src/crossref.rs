@@ -258,10 +258,7 @@ pub fn parse_work(w: &Value, fetched_at: i64) -> Option<Record> {
     if let Some(d) = &doi {
         source_ids.insert("crossref".to_string(), d.clone());
     }
-    let id_internal = match &doi {
-        Some(d) => format!("doi:{d}"),
-        None => return None,
-    };
+    let id_internal = format!("doi:{}", doi.as_ref()?);
     Some(Record {
         id_internal,
         kind,

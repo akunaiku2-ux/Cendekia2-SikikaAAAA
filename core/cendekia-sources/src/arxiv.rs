@@ -74,10 +74,11 @@ pub fn parse_atom(xml: &[u8]) -> Result<Vec<ArxivEntry>> {
                         let href = attr(&e, b"href").unwrap_or_default();
                         let title = attr(&e, b"title").unwrap_or_default();
                         let ty = attr(&e, b"type").unwrap_or_default();
-                        if title.eq_ignore_ascii_case("pdf") || ty.contains("pdf") {
-                            if entry.pdf_url.is_none() && href.starts_with("http") {
-                                entry.pdf_url = Some(href);
-                            }
+                        if (title.eq_ignore_ascii_case("pdf") || ty.contains("pdf"))
+                            && entry.pdf_url.is_none()
+                            && href.starts_with("http")
+                        {
+                            entry.pdf_url = Some(href);
                         }
                     }
                 }

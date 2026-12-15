@@ -66,8 +66,8 @@ pub fn note_to_record(note: &Value, fetched_at: i64) -> Option<Record> {
     let abstract_text = content_str(content, "abstract").map(|a| strip_tags(&a));
     let keywords = content_str_list(content, "keywords");
     let year = i64_of(note, "cdate")
-        .map(|ms| (ms / 1000) as i64)
-        .map(|secs| crate::util::iso_date(secs))
+        .map(|ms| ms / 1000)
+        .map(crate::util::iso_date)
         .and_then(|d| d.chars().take(4).collect::<String>().parse::<i32>().ok());
     let invitation = note
         .get("invitations")

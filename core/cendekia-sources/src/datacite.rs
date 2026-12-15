@@ -198,15 +198,16 @@ pub async fn search(ctx: &Ctx, q: &Query) -> Result<Vec<Record>> {
     let base = format!("{}/dois", ctx.endpoints.datacite);
     let size = q.page_size.clamp(1, 50).to_string();
     let page = q.page.max(1).to_string();
-    let type_filter = match q.kinds.iter().find_map(|k| match k {
-        Kind::Dataset => Some("dataset"),
-        Kind::Book => Some("book"),
-        Kind::Article => Some("text"),
-        _ => None,
-    }) {
-        Some(t) => t,
-        None => "dataset",
-    };
+    let type_filter = q
+        .kinds
+        .iter()
+        .find_map(|k| match k {
+            Kind::Dataset => Some("dataset"),
+            Kind::Book => Some("book"),
+            Kind::Article => Some("text"),
+            _ => None,
+        })
+        .unwrap_or("dataset");
     let url = qs(
         &base,
         &[

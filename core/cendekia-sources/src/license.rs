@@ -87,14 +87,6 @@ const OPEN_GENERIC: LicenseInfo = LicenseInfo {
     commercial_allowed: true,
     open: true,
 };
-const UNKNOWN: LicenseInfo = LicenseInfo {
-    label: "Tidak diketahui",
-    reuse_allowed: false,
-    attribution_required: true,
-    share_alike: false,
-    commercial_allowed: false,
-    open: false,
-};
 
 fn lookup_key(key: &str) -> Option<LicenseInfo> {
     Some(match key {
@@ -148,7 +140,7 @@ fn key_of(raw: &str) -> Option<String> {
         return Some("cc-pddc".into());
     }
     let tokens: Vec<&str> = cleaned
-        .split(|c: char| c == '-' || c == '_' || c == ' ')
+        .split(['-', '_', ' '])
         .filter(|t| !t.is_empty() && !t.starts_with(|c: char| c.is_ascii_digit()))
         .collect();
     if tokens.is_empty() {
@@ -217,9 +209,7 @@ pub fn label_from_raw(raw: &str) -> String {
 
 fn version_of(raw: &str) -> Option<String> {
     let low = raw.trim().to_ascii_lowercase();
-    let re_parts: Vec<&str> = low
-        .split(|c: char| c == '/' || c == ' ' || c == '-' || c == '_')
-        .collect();
+    let re_parts: Vec<&str> = low.split(['/', ' ', '-', '_']).collect();
     for p in re_parts {
         if p.len() == 3
             && p.chars()

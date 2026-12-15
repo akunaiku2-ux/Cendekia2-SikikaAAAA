@@ -4,9 +4,8 @@
 //! Bentuk URL yang dipakai (terverifikasi dari dokumentasi publik & contoh resmi):
 //! - `list/model/var/lang/ind/domain/{domain}/key/{key}` → daftar variabel
 //! - `list/model/data/lang/ind/domain/{domain}/var/{var}/th/{th}/key/{key}` → data dinamis
-//! Respons data dinamis: `{ "status": "OK", "var": [...], "turunvar"/"vervar": [...], "tahun": [...],
-//! "datacontent": { "<vervar><var><turvar><tahun><turtahun>": nilai } }`. Parsing dibuat toleran
-//! karena nama kunci dapat berubah.
+//! Respons data dinamis: `{ "status": "OK", "var": [...], "turunvar"/"vervar": [...], "tahun": [...], "datacontent": { "<vervar><var><turvar><tahun><turtahun>": nilai } }`.
+//! Parsing dibuat toleran karena nama kunci dapat berubah.
 
 use crate::util::{i64_of, s, TTL_METADATA, TTL_STATS};
 use crate::Ctx;
@@ -138,10 +137,7 @@ pub fn parse_data(v: &Value) -> Vec<BpsPoint> {
             continue;
         }
         let parsed = split_key(key, &tahun_keys, &turtahun_keys, &turvar);
-        let (year_label, turvar_label) = match parsed {
-            Some(p) => p,
-            None => (String::new(), None),
-        };
+        let (year_label, turvar_label) = parsed.unwrap_or_default();
         if year_label.is_empty() && turtahun_keys.is_empty() && tahun_keys.is_empty() {
             // Tanpa peta label, pakai kunci apa adanya sebagai label tahun.
             out.push(BpsPoint {
