@@ -18,6 +18,11 @@ android {
         compose = true
     }
 
+    lint {
+        // Binding UniFFI yang dibangkitkan memakai java.lang.ref.Cleaner (API 33); hanya berkas itu yang diabaikan.
+        lintConfig = file("lint.xml")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

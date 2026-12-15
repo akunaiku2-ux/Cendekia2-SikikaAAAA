@@ -20,7 +20,6 @@ mkdir -p "$kt_out"
 cargo run -p cendekia-ffi --bin uniffi-bindgen -- generate \
   --library target/debug/libcendekia_ffi.so \
   --language kotlin \
-  --config core/cendekia-ffi/uniffi.toml \
   --no-format \
   --out-dir "$kt_out"
 

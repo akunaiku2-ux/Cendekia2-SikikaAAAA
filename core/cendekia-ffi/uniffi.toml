@@ -1,4 +1,0 @@
-# Konfigurasi binding Kotlin. `android = true` membuat kode yang dibangkitkan tidak memakai
-# java.lang.ref.Cleaner (hanya tersedia sejak API 33), sementara minSdk aplikasi 26.
-[bindings.kotlin]
-android = true
