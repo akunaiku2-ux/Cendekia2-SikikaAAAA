@@ -45,7 +45,7 @@ pub struct WikiSource {
 }
 
 /// Laporan F30.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct WikiDoorReport {
     pub topic: String,
     pub sources: Vec<WikiSource>,
