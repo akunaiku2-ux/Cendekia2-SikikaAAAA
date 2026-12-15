@@ -1,8 +1,10 @@
 //! Pencari celah penelitian (F28): dari satu topik, agregasi OpenAlex `group_by` (tahun, jenis)
 //! + hitungan kata kunci metode (prasetel) + wilayah Indonesia yang lazim diteliti + kata kunci
-//! dari `IndexApi::keyword_stats`. Sel berjumlah nol/rendah ditandai
-//! "kemungkinan celah (perlu verifikasi manual)"; ketuk sel → daftar studi terdekat.
-//! Metode dan batasannya dijelaskan di `method_note`/`limits_note` untuk ditampilkan di layar.
+//! dari `IndexApi::keyword_stats`.
+//!
+//! Sel berjumlah nol/rendah ditandai "kemungkinan celah (perlu verifikasi manual)"; ketuk sel →
+//! daftar studi terdekat. Metode dan batasannya dijelaskan di `method_note`/`limits_note` untuk
+//! ditampilkan di layar.
 
 use cendekia_sources::{openalex, util, Ctx};
 use cendekia_types::{Error, IndexApi, KeywordCount, Record, Result};

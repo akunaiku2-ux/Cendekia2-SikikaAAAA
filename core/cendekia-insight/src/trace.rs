@@ -62,8 +62,8 @@ impl InstrumentQuery {
         if let Some(lang) = &self.language {
             let l = lang.trim();
             if !l.is_empty()
-                && l.to_ascii_lowercase() != "indonesia"
-                && l.to_ascii_lowercase() != "id"
+                && !l.eq_ignore_ascii_case("indonesia")
+                && !l.eq_ignore_ascii_case("id")
             {
                 add(&mut out, format!("{base} {l} version"));
             }

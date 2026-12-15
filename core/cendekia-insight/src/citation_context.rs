@@ -36,9 +36,14 @@ pub struct ContextReport {
     pub message: Option<String>,
 }
 
+/// Entri cache: (waktu disimpan, daftar konteks).
+type CacheValue = (u64, Vec<ContextEntry>);
+/// Peta cache memori per ID paper.
+type CacheMap = HashMap<String, CacheValue>;
+
 /// Cache memori sederhana (kunci = ID paper, nilai = (waktu, entri)).
-fn cache() -> &'static Mutex<HashMap<String, (u64, Vec<ContextEntry>)>> {
-    static CACHE: OnceLock<Mutex<HashMap<String, (u64, Vec<ContextEntry>)>>> = OnceLock::new();
+fn cache() -> &'static Mutex<CacheMap> {
+    static CACHE: OnceLock<Mutex<CacheMap>> = OnceLock::new();
     CACHE.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
