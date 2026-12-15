@@ -9,18 +9,16 @@ import kotlinx.coroutines.withContext
 import java.time.LocalTime
 
 /**
- * Menjalankan antrean unduhan F45 di jendela malam. Syarat Wi-Fi dan pengisian daya diminta
+ * Menjalankan antrean unduhan F45 di jendela malam, lalu memasang shard indeks yang sudah terunduh. Syarat Wi-Fi dan pengisian daya diminta
  * WorkManager lewat `TaskConstraints`; jendela jam dicek ulang di sisi Rust.
  */
 class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         runCatching {
             val hour = LocalTime.now().hour
-            FfiCore.get(applicationContext).downloadRunNow(
-                hour.toUInt(),
-                DOWNLOAD_WINDOW_START.toUInt(),
-                DOWNLOAD_WINDOW_END.toUInt(),
-            )
+            val core = FfiCore.get(applicationContext)
+            core.downloadRunNow(hour.toUInt(), DOWNLOAD_WINDOW_START.toUInt(), DOWNLOAD_WINDOW_END.toUInt())
+            core.indexApplyDownloads()
         }.fold(
             onSuccess = { Result.success() },
             onFailure = { Result.retry() },
