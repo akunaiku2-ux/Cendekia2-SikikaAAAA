@@ -12,12 +12,13 @@ cd "$root"
 # Pustaka untuk perangkat (arm64-v8a) dimasukkan ke jniLibs.
 cargo ndk -t arm64-v8a -o "$jni_out" build -p cendekia-ffi --release
 
-# Pustaka host dipakai untuk membaca metadata dan membangkitkan binding Kotlin.
-cargo build -p cendekia-ffi --release
+# Pustaka host profil debug dipakai untuk membangkitkan binding Kotlin. Profil release memakai
+# `strip = true` dan LTO, yang menghapus simbol metadata UniFFI sehingga tidak ada yang dihasilkan.
+cargo build -p cendekia-ffi
 rm -rf "$kt_out"
 mkdir -p "$kt_out"
 cargo run -p cendekia-ffi --bin uniffi-bindgen -- generate \
-  --library target/release/libcendekia_ffi.so \
+  --library target/debug/libcendekia_ffi.so \
   --language kotlin \
   --no-format \
   --out-dir "$kt_out"
@@ -29,7 +30,7 @@ if [[ -z "$kt_files" ]]; then
   echo "isi keluaran:" >&2
   find "$kt_out" -print >&2 || true
   echo "pustaka host:" >&2
-  ls -la target/release/*.so >&2 || true
+  ls -la target/debug/*.so >&2 || true
   exit 1
 fi
 echo "Binding Kotlin:"
