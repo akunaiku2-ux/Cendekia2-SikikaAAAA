@@ -20,13 +20,14 @@ pub fn contract_version() -> u32 {
 
 #[derive(Debug, uniffi::Error)]
 pub enum FfiError {
-    Failed { message: String },
+    /// Field bernama `detail` (bukan `message`) agar tidak bentrok dengan `Throwable.message` di Kotlin.
+    Failed { detail: String },
 }
 
 impl std::fmt::Display for FfiError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            FfiError::Failed { message } => write!(f, "{message}"),
+            FfiError::Failed { detail } => write!(f, "{detail}"),
         }
     }
 }
@@ -34,7 +35,7 @@ impl std::fmt::Display for FfiError {
 impl From<cendekia_types::Error> for FfiError {
     fn from(e: cendekia_types::Error) -> Self {
         FfiError::Failed {
-            message: e.to_string(),
+            detail: e.to_string(),
         }
     }
 }
@@ -160,7 +161,7 @@ impl CendekiaCore {
             Ok(imported)
         } else {
             Err(FfiError::Failed {
-                message: errors.join("; "),
+                detail: errors.join("; "),
             })
         }
     }
