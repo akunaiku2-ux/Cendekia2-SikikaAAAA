@@ -194,9 +194,15 @@ mod tests {
     }
 
     #[test]
-    fn bundled_header_only_is_valid_and_empty() {
+    fn bundled_glossary_is_valid_and_sourced() {
         let g = CsvGlossary::bundled().expect("bundled");
-        assert!(g.is_empty());
+        assert!(!g.is_empty());
+        for line in BUNDLED_CSV.lines().skip(1).filter(|l| !l.trim().is_empty()) {
+            let fields = parse_line(line);
+            assert_eq!(fields.len(), 4, "baris harus punya 4 kolom: {line}");
+            assert!(!fields[2].trim().is_empty(), "sumber wajib: {line}");
+            assert!(!fields[3].trim().is_empty(), "tanggal wajib: {line}");
+        }
     }
 
     #[test]
