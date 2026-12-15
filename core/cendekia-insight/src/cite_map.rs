@@ -3,8 +3,8 @@
 //! hitung tata letak lewat `cendekia-graphlayout`, dan sorot **artikel fondasi** (paling sering
 //! dirujuk bersama) serta **artikel penghubung** (menghubungkan banyak kelompok).
 
-use cendekia_graphelayout_shim::layout;
-use cendekia_sources::{openalex, util};
+use cendekia_graphlayout::layout;
+use cendekia_sources::{openalex, util, Ctx};
 use cendekia_types::{Error, GraphEdge, GraphNode, Record, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -66,11 +66,6 @@ impl CitationMap {
             .count();
         (refs, citing)
     }
-}
-
-/// Pembungkus tipis agar modul ini tidak bergantung nama tipe internal graphlayout di uji.
-mod cendekia_graphelayout_shim {
-    pub use cendekia_graphlayout::{layout, LayoutOpts};
 }
 
 /// ID OpenAlex sebuah rekaman (`source_ids["openalex"]` atau DOI).
@@ -272,7 +267,7 @@ pub async fn build(ctx: &Ctx, seed: &Record, per_side: u32) -> Result<CitationMa
     let positions = layout(
         &g_nodes,
         &edges,
-        cendekia_graphelayout_shim::LayoutOpts::default(),
+        cendekia_graphlayout::LayoutOpts::default(),
     );
     let pos_map: HashMap<String, (f32, f32)> = positions
         .into_iter()

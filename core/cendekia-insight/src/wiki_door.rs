@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// Satu rujukan yang ditemukan pada artikel Wikipedia.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct WikiReference {
     /// Teks rujukan mentah yang telah dibersihkan.
     pub raw: String,

@@ -9,7 +9,7 @@ use cendekia_types::{Error, Result};
 use serde::{Deserialize, Serialize};
 
 /// Satu calon peneliti/pembimbing.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Candidate {
     pub openalex_id: String,
     pub name: String,

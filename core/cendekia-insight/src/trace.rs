@@ -85,7 +85,7 @@ pub struct DatasetUser {
 }
 
 /// Laporan jejak dataset.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DatasetTrace {
     pub doi: String,
     pub record: Option<Record>,

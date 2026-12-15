@@ -294,7 +294,7 @@ mod tests {
             hit("Topik yang sama sekali berbeda", 0.0, "Repo"),
         ];
         let remote = vec![SimilarTitle {
-            title: "Analisis Kredit Mikro Perempuan Aceh",
+            title: "Analisis Kredit Mikro Perempuan Aceh".to_string(),
             year: Some(2023),
             campus: Some("Jurnal Uji".into()),
             repo: None,

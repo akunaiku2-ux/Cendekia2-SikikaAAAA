@@ -10,7 +10,7 @@ use cendekia_types::{Error, Record, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 const CACHE_TTL_SECS: u64 = 24 * 3600;
 const DEFAULT_LIMIT: u32 = 20;
