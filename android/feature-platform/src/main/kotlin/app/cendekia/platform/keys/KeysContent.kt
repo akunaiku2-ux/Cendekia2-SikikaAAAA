@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.cendekia.platform.R
+import app.cendekia.platform.core.ffiConnectionTester
 import kotlinx.coroutines.launch
 
 /** Uji koneksi per layanan lewat `CendekiaCore` (FFI, memakai `cendekia-net`). */
