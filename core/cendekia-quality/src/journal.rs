@@ -136,11 +136,7 @@ pub async fn check(ctx: &Ctx, q: &JournalQuery) -> Result<JournalIndicators> {
     let mut listed = false;
 
     // ISSN dari kueri atau dari nama (lewat DOAJ).
-    let mut issn: Option<String> = q
-        .issn
-        .as_deref()
-        .map(|s| format_issn(s))
-        .filter(|s| !s.is_empty());
+    let mut issn: Option<String> = q.issn.as_deref().map(format_issn).filter(|s| !s.is_empty());
     if let Some(i) = &issn {
         let valid = issn_checksum_valid(i);
         indicators.push(Indicator {

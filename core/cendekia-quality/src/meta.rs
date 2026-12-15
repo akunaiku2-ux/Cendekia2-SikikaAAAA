@@ -37,9 +37,11 @@ pub fn work_meta_from_record(rec: &Record) -> WorkMeta {
         referenced_dois: Vec::new(),
         license: rec.license.clone(),
         funders: rec.funders.clone(),
-        is_oa: rec.oa_status.as_deref().map(|s| s != "closed").or_else(|| {
-            Some(!rec.oa_locations.is_empty()).filter(|_| !rec.oa_locations.is_empty())
-        }),
+        is_oa: rec
+            .oa_status
+            .as_deref()
+            .map(|s| s != "closed")
+            .or_else(|| (!rec.oa_locations.is_empty()).then_some(true)),
         venue: rec.venue.clone(),
         kind: Some(kind_str(rec.kind).to_string()),
         lang: rec.lang.clone(),

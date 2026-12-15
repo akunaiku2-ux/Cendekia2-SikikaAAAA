@@ -156,7 +156,7 @@ pub fn doi_ident(value: &str) -> Ident {
 
 /// Galat bila DOI kosong.
 pub fn require_doi(doi: Option<&str>) -> Result<String> {
-    doi.map(|d| cendekia_sources::util::norm_doi(d))
+    doi.map(cendekia_sources::util::norm_doi)
         .filter(|d| !d.is_empty())
         .ok_or_else(|| Error::Invalid("DOI kosong".into()))
 }

@@ -243,7 +243,7 @@ pub async fn verify(
             - 2,
         to: claim
             .year
-            .unwrap_or_else(|| cendekia_sources::util::current_year())
+            .unwrap_or_else(cendekia_sources::util::current_year)
             + 1,
     };
     let mut series: Vec<Series> = Vec::new();
@@ -334,7 +334,7 @@ mod tests {
     fn compares_neutrally_with_official_value() {
         let claim = parse_claim("kemiskinan Aceh 14,3% 2023");
         let s = series();
-        let cmp = compare_claim(&claim, &[s.clone()]);
+        let cmp = compare_claim(&claim, std::slice::from_ref(&s));
         assert_eq!(cmp.len(), 1);
         assert_eq!(cmp[0].official, 9.4);
         assert!((cmp[0].difference - 4.9).abs() < 1e-9);

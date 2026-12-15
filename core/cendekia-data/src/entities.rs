@@ -362,11 +362,7 @@ pub fn parse_query(text: &str) -> DataEntities {
     DataEntities {
         province: prov.map(|p| p.name.to_string()),
         bps_domain: bps_domain(prov),
-        iso3: if prov.is_some() {
-            "IDN".into()
-        } else {
-            "IDN".into()
-        },
+        iso3: "IDN".into(),
         years,
         topic: topic_words.join(" "),
     }

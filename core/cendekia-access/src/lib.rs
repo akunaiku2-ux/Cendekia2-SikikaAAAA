@@ -436,16 +436,20 @@ mod tests {
 
     #[test]
     fn campus_proxy_builds_ezproxy_url() {
-        let mut s = MemorySettings::default();
-        s.proxy = Some("https://ezproxy.kampus.ac.id/login?url=".into());
+        let s = MemorySettings {
+            proxy: Some("https://ezproxy.kampus.ac.id/login?url=".into()),
+            ..MemorySettings::default()
+        };
         let ctx = ctx_with(s);
         let rec = rec_with(vec![], Some("10.1000/abc"));
         let url = campus_proxy(&ctx, &rec).expect("proxy");
         assert!(url.starts_with(
             "https://ezproxy.kampus.ac.id/login?url=https%3A%2F%2Fdoi.org%2F10.1000%2Fabc"
         ));
-        let mut s2 = MemorySettings::default();
-        s2.proxy = Some("https://proxy.kampus.ac.id/login?url={url}".into());
+        let s2 = MemorySettings {
+            proxy: Some("https://proxy.kampus.ac.id/login?url={url}".into()),
+            ..MemorySettings::default()
+        };
         let url2 = campus_proxy(&ctx_with(s2), &rec).expect("proxy2");
         assert!(url2.contains("login?url=https%3A%2F%2Fdoi.org"));
         let none = campus_proxy(&ctx_with(MemorySettings::default()), &rec);

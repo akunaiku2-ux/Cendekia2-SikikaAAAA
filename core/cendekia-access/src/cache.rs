@@ -49,8 +49,11 @@ pub fn get_link_check(
         })
 }
 
+/// Baris pemeriksaan tautan: (url, health_json, archive_url, checked_at).
+pub type LinkCheckRow = (String, String, Option<String>, i64);
+
 /// Semua entri pemeriksaan tautan (untuk layar Tautan mati).
-pub fn all_link_checks(store: &Store) -> Result<Vec<(String, String, Option<String>, i64)>> {
+pub fn all_link_checks(store: &Store) -> Result<Vec<LinkCheckRow>> {
     store
         .with_conn(|conn| {
             let mut stmt = conn.prepare(
