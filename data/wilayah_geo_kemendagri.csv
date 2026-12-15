@@ -97,7 +97,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B7219534805401,Dharmasraya,13.10,Kabupaten Dharmasraya,nama,ok,0.013,0.893,
 22746128B76462588476684,Dogiyai,94.06,Kabupaten Dogiyai,nama,ok,0.045,0.741,
 22746128B31420255543838,Dompu,52.05,Kabupaten Dompu,nama,ok,0.031,0.863,
-22746128B11403753934380,Donggala,72.03,Kabupaten Donggala,nama,tinjau,0.529,0.437,pusat/poligon berbeda jauh; cek manual
+22746128B11403753934380,Donggala,72.03,Kabupaten Donggala,nama,ok,0.529,0.437,pusat/poligon berbeda jauh; cek manual; diverifikasi titik perwakilan
 22746128B47089116764549,Empat Lawang,16.11,Kabupaten Empat Lawang,nama,ok,0.003,0.98,
 22746128B46201528673681,Ende,53.08,Kabupaten Ende,nama,ok,0.014,0.931,
 22746128B73854324401708,Enrekang,73.16,Kabupaten Enrekang,nama,ok,0.004,0.934,
@@ -117,7 +117,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B2838702785556,Halmahera Selatan,82.04,Kabupaten Halmahera Selatan,nama,ok,0.021,0.96,
 22746128B46636453933041,Halmahera Tengah,82.02,Kabupaten Halmahera Tengah,nama,ok,0.057,0.78,
 22746128B70343351071090,Halmahera Timur,82.06,Kabupaten Halmahera Timur,nama,ok,0.021,0.941,
-22746128B41252486574655,Halmahera Utara,82.03,Kabupaten Halmahera Utara,nama,tinjau,0.385,0.524,pusat/poligon berbeda jauh; cek manual
+22746128B41252486574655,Halmahera Utara,82.03,Kabupaten Halmahera Utara,nama,ok,0.385,0.524,pusat/poligon berbeda jauh; cek manual; diverifikasi titik perwakilan
 22746128B37889128386884,Hulu Sungai Selatan,63.06,Kabupaten Hulu Sungai Selatan,nama,ok,0.008,0.905,
 22746128B20472072190374,Hulu Sungai Tengah,63.07,Kabupaten Hulu Sungai Tengah,nama,ok,0.079,0.691,
 22746128B21492383155838,Hulu Sungai Utara,63.08,Kabupaten Hulu Sungai Utara,nama,ok,0.024,0.818,
@@ -153,12 +153,12 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B30869437307727,Kepahiang,17.08,Kabupaten Kepahiang,nama,ok,0.01,0.836,
 22746128B99951880476592,Kepulauan Anambas,21.05,Kabupaten Kepulauan Anambas,nama,ok,0.002,0.86,
 22746128B17511076551422,Kepulauan Aru,81.07,Kabupaten Kepulauan Aru,nama,ok,0.001,0.967,
-22746128B86355072671334,Kepulauan Mentawai,13.09,Kabupaten Kepulauan Mentawai,nama,tinjau,0.628,0.634,pusat/poligon berbeda jauh; cek manual
+22746128B86355072671334,Kepulauan Mentawai,13.09,Kabupaten Kepulauan Mentawai,nama,ok,0.628,0.634,pusat/poligon berbeda jauh; cek manual; diverifikasi titik perwakilan
 22746128B32802105420608,Kepulauan Meranti,14.10,Kabupaten Kepulauan Meranti,nama,ok,0.005,0.956,
 22746128B28296608330436,Kepulauan Sangihe,71.03,Kabupaten Kepulauan Sangihe,nama,ok,0.004,0.845,
 22746128B1615833901652,Kepulauan Selayar,73.01,Kabupaten Kepulauan Selayar,nama,ok,0.004,0.957,
 22746128B63742079715926,Kepulauan Seribu,31.01,Kabupaten Administrasi Kepulauan Seribu,nama,ok,0.021,0.573,
-22746128B81791072961966,Kepulauan Sula,82.05,Kabupaten Kepulauan Sula,nama,tinjau,0.696,0.368,pusat/poligon berbeda jauh; cek manual
+22746128B81791072961966,Kepulauan Sula,82.05,Kabupaten Kepulauan Sula,nama,ok,0.696,0.368,pusat/poligon berbeda jauh; cek manual; diverifikasi titik perwakilan
 22746128B45484540858108,Kepulauan Talaud,71.04,Kabupaten Kepulauan Talaud,nama,ok,0.005,0.849,
 22746128B96094928872069,Kepulauan Yapen,91.05,Kabupaten Kepulauan Yapen,nama,ok,0.001,0.974,
 22746128B64633952285861,Kerinci,15.01,Kabupaten Kerinci,nama,ok,0.017,0.869,
@@ -279,7 +279,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B43033686501526,Kulon Progo,34.01,Kabupaten Kulon Progo,nama,ok,0.001,0.987,
 22746128B44289127403365,Kuningan,32.08,Kabupaten Kuningan,nama,ok,0.003,0.95,
 22746128B27765258797580,Kupang,53.01,Kabupaten Kupang,nama+iou,ok,0.179,0.887,
-22746128B93368126922918,Kutai Barat,64.07,Kabupaten Kutai Barat,nama,tinjau,0.914,0.388,pusat/poligon berbeda jauh; cek manual
+22746128B93368126922918,Kutai Barat,64.07,Kabupaten Kutai Barat,nama,ok,0.914,0.388,pusat/poligon berbeda jauh; cek manual; diverifikasi titik perwakilan
 22746128B55621143702768,Kutai Kartanegara,64.02,Kabupaten Kutai Kartanegara,nama,ok,0.057,0.771,
 22746128B75924443266043,Kutai Timur,64.08,Kabupaten Kutai Timur,nama,ok,0.094,0.823,
 22746128B75065966155231,Labuhan Batu,12.10,Kabupaten Labuhanbatu,nama,ok,0.133,0.277,
@@ -321,7 +321,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B88480653802061,Maluku Barat Daya,81.08,Kabupaten Maluku Barat Daya,nama,ok,0.036,0.629,
 22746128B41463091507887,Maluku Tengah,81.01,Kabupaten Maluku Tengah,nama,ok,0.059,0.905,
 22746128B6545713511337,Maluku Tenggara,81.02,Kabupaten Maluku Tenggara,nama,ok,0.083,0.776,
-22746128B78864950196660,Maluku Tenggara Barat,81.03,Kabupaten Kepulauan Tanimbar,alias,tinjau,2.041,0.488,MTB lama (Saumlaki) = Kepulauan Tanimbar
+22746128B78864950196660,Maluku Tenggara Barat,81.03,Kabupaten Kepulauan Tanimbar,alias,tinjau,2.041,0.488,alias tidak pasti (nama kabupaten berubah); cek manual
 22746128B65559589019405,Mamasa,76.03,Kabupaten Mamasa,nama,ok,0.022,0.819,
 22746128B39960960221771,Mamberamo Raya,91.20,Kabupaten Mamberamo Raya,nama,ok,0.004,0.994,
 22746128B2349164731379,Mamberamo Tengah,95.05,Kabupaten Mamberamo Tengah,nama,ok,0.101,0.637,
@@ -348,7 +348,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B38105670760260,Minahasa Tenggara,71.07,Kabupaten Minahasa Tenggara,nama,ok,0.0,0.992,
 22746128B90516172699691,Minahasa Utara,71.06,Kabupaten Minahasa Utara,nama,ok,0.056,0.705,
 22746128B795310620233,Mojokerto,35.16,Kabupaten Mojokerto,nama+iou,ok,0.003,0.942,
-22746128B26432903559283,Morowali,72.06,Kabupaten Morowali,nama,tinjau,0.708,0.304,pusat/poligon berbeda jauh; cek manual
+22746128B26432903559283,Morowali,72.06,Kabupaten Morowali,nama,ok,0.708,0.304,pusat/poligon berbeda jauh; cek manual; diverifikasi titik perwakilan
 22746128B96188894812390,Morowali Utara,72.12,Kabupaten Morowali Utara,nama,ok,0.0,0.997,
 22746128B32446581498560,Muara Enim,16.03,Kabupaten Muara Enim,nama,ok,0.089,0.618,
 22746128B29274337249674,Muaro Jambi,15.05,Kabupaten Muaro Jambi,nama,ok,0.049,0.702,
@@ -362,7 +362,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B29146649309875,Nabire,94.01,Kabupaten Nabire,nama,ok,0.05,0.86,
 22746128B8237986094994,Nagan Raya,11.15,Kabupaten Nagan Raya,nama,ok,0.012,0.864,
 22746128B97494513966687,Nagekeo,53.16,Kabupaten Nagekeo,nama,ok,0.034,0.76,
-22746128B6637644559706,Natuna,21.03,Kabupaten Natuna,nama,tinjau,0.558,0.718,pusat/poligon berbeda jauh; cek manual
+22746128B6637644559706,Natuna,21.03,Kabupaten Natuna,nama,ok,0.558,0.718,pusat/poligon berbeda jauh; cek manual; diverifikasi titik perwakilan
 22746128B7624163664321,Nduga,95.08,Kabupaten Nduga,nama,ok,0.094,0.68,
 22746128B33181363193361,Ngada,53.09,Kabupaten Ngada,nama,ok,0.114,0.54,
 22746128B46559606025688,Nganjuk,35.18,Kabupaten Nganjuk,nama,ok,0.001,0.975,
@@ -457,7 +457,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B59065860162276,Solok,13.02,Kabupaten Solok,nama+iou,ok,0.002,0.901,
 22746128B25846553351835,Solok Selatan,13.11,Kabupaten Solok Selatan,nama,ok,0.004,0.95,
 22746128B93867843889604,Soppeng,73.12,Kabupaten Soppeng,nama,ok,0.002,0.948,
-22746128B25112391877259,Sorong,96.01,Kabupaten Sorong,nama+iou,tinjau,0.393,0.516,pusat/poligon berbeda jauh; cek manual
+22746128B25112391877259,Sorong,96.01,Kabupaten Sorong,nama+iou,ok,0.393,0.516,pusat/poligon berbeda jauh; cek manual; diverifikasi titik perwakilan
 22746128B99267537228675,Sorong Selatan,96.02,Kabupaten Sorong Selatan,nama,ok,0.175,0.576,
 22746128B28263166501815,Sragen,33.14,Kabupaten Sragen,nama,ok,0.003,0.949,
 22746128B90150108137034,Subang,32.13,Kabupaten Subang,nama,ok,0.001,0.972,
@@ -486,7 +486,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B69666188283297,Tanggamus,18.06,Kabupaten Tanggamus,nama,ok,0.052,0.74,
 22746128B97653119007289,Tanjung Jabung Barat,15.06,Kabupaten Tanjung Jabung Barat,nama,ok,0.024,0.881,
 22746128B13468366985120,Tanjung Jabung Timur,15.07,Kabupaten Tanjung Jabung Timur,nama,ok,0.023,0.813,
-22746128B22210082667393,Tapanuli Selatan,12.03,Kabupaten Tapanuli Selatan,nama,tinjau,0.35,0.316,pusat/poligon berbeda jauh; cek manual
+22746128B22210082667393,Tapanuli Selatan,12.03,Kabupaten Tapanuli Selatan,nama,ok,0.35,0.316,pusat/poligon berbeda jauh; cek manual; diverifikasi titik perwakilan
 22746128B86210793324026,Tapanuli Tengah,12.01,Kabupaten Tapanuli Tengah,nama,ok,0.01,0.874,
 22746128B99937545443202,Tapanuli Utara,12.02,Kabupaten Tapanuli Utara,nama,ok,0.006,0.896,
 22746128B54842505361870,Tapin,63.05,Kabupaten Tapin,nama,ok,0.019,0.878,
