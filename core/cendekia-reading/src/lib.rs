@@ -27,6 +27,53 @@ pub fn extract_passages(text:&str)->Vec<Passage>{
     candidates
 }
 
+pub fn jats_to_text(xml:&str)->Result<String>{
+    use quick_xml::events::Event;
+    use quick_xml::Reader;
+
+    let mut reader=Reader::from_str(xml);
+    reader.config_mut().trim_text(true);
+    let mut output=String::new();
+    loop {
+        match reader.read_event(){
+            Ok(Event::Start(event))=>{
+                match event.name().as_ref(){
+                    b"title"=>output.push('\n'),
+                    b"p"|b"sec"|b"abstract"=>output.push('\n'),
+                    _=>(),
+                }
+            }
+            Ok(Event::End(event))=>{
+                match event.name().as_ref(){
+                    b"title"=>output.push('\n'),
+                    b"p"|b"sec"|b"abstract"=>output.push('\n'),
+                    _=>(),
+                }
+            }
+            Ok(Event::Text(event))=>{
+                let decoded=event.decode().map_err(|error|Error::Invalid(format!("JATS encoding tidak valid: {error}")))?;
+                let text=quick_xml::escape::unescape(&decoded).map_err(|error|Error::Invalid(format!("entitas XML JATS tidak valid: {error}")))?;
+                output.push_str(text.trim());
+                output.push(' ');
+            }
+            Ok(Event::CData(event))=>{
+                let text=event.decode().map_err(|error|Error::Invalid(format!("CDATA JATS tidak valid: {error}")))?;
+                output.push_str(text.trim());
+                output.push(' ');
+            }
+            Ok(Event::Eof)=>break,
+            Ok(_)=>(),
+            Err(error)=>return Err(Error::Invalid(format!("JATS/XML tidak valid: {error}"))),
+        }
+    }
+    Ok(output.lines().map(str::trim).filter(|line|!line.is_empty()).collect::<Vec<_>>().join("\n"))
+}
+
+pub fn three_pass_from_jats(title:&str,xml:&str)->Result<ThreePassCards>{
+    let text=jats_to_text(xml)?;
+    Ok(three_pass_from_text(title,&text,Some(&text)))
+}
+
 pub fn three_pass_from_text(title:&str,abstract_text:&str,full_text:Option<&str>)->ThreePassCards{
     let corpus=full_text.filter(|t|!t.trim().is_empty()).unwrap_or(abstract_text);
     let passages=extract_passages(corpus);
@@ -62,6 +109,8 @@ impl ReadingApi for ReadingEngine {
 }
 
 #[cfg(test)]mod tests{use super::*;
+#[test]fn reads_jats_sections_and_unescapes_entities(){let xml=include_str!("../tests/fixtures/minimal.jats.xml");let cards=three_pass_from_jats("Study",xml).unwrap();assert!(cards.summary.contains("assess reading access"));assert!(cards.method.contains("120 students & analyzed"));assert!(cards.takeaway.contains("improved weekly reading time"));}
+#[test]fn rejects_malformed_jats(){assert!(jats_to_text("<article><p>missing end").is_err());}
 #[test]fn extracts_sections_without_generating_unseen_claims(){let text="Introduction\nThis study aims to examine student reading habits in local universities.\nMethods\nWe surveyed 240 students using a validated questionnaire.\nResults\nWe found that access was associated with weekly reading time.\nLimitations\nThe sample came from one region.";let cards=three_pass_from_text("Reading habits",text,Some(text));assert!(cards.summary.contains("student reading habits"));assert!(cards.method.contains("240 students"));assert!(cards.takeaway.contains("associated with weekly reading time"));assert!(cards.takeaway.contains("one region"));}
 #[test]fn reports_unavailable_sections_explicitly(){let cards=three_pass_from_text("A title","A short abstract.",None);assert!(cards.takeaway.contains("tidak tersedia"));}
 }

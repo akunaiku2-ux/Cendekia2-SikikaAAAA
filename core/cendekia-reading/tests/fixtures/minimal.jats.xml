@@ -1,0 +1,19 @@
+<article>
+  <front>
+    <article-title>Study</article-title>
+    <abstract>
+      <title>Abstract</title>
+      <p>This study aims to assess reading access in local universities.</p>
+    </abstract>
+  </front>
+  <body>
+    <sec>
+      <title>Methods</title>
+      <p>We surveyed 120 students &amp; analyzed their responses.</p>
+    </sec>
+    <sec>
+      <title>Results</title>
+      <p>We found that access improved weekly reading time.</p>
+    </sec>
+  </body>
+</article>

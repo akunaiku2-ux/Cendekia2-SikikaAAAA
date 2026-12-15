@@ -10,3 +10,4 @@ publish.workspace = true
 [dependencies]
 cendekia-types = { path = "../cendekia-types" }
 async-trait.workspace = true
+quick-xml.workspace = true
