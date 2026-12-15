@@ -48,7 +48,7 @@ pub fn isbn10_valid(raw: &str) -> bool {
         };
         sum += v * (10 - i as u32);
     }
-    sum % 11 == 0
+    sum.is_multiple_of(11)
 }
 
 /// Validasi ISBN (10 atau 13 digit setelah pembersihan tanda hubung).
@@ -275,12 +275,10 @@ pub fn find_isbns(text: &str) -> Vec<String> {
             let digits_count = cur.chars().filter(|c| c.is_ascii_digit()).count();
             let x_count = cur.chars().filter(|c| c.eq_ignore_ascii_case(&'x')).count();
             let total = digits_count + x_count;
-            if (total == 13 && x_count == 0) || (total == 10 && isbn_valid(cur)) {
-                if isbn_valid(cur) {
-                    if let Some(n) = norm_isbn(cur) {
-                        if !out.contains(&n) {
-                            out.push(n);
-                        }
+            if ((total == 13 && x_count == 0) || total == 10) && isbn_valid(cur) {
+                if let Some(n) = norm_isbn(cur) {
+                    if !out.contains(&n) {
+                        out.push(n);
                     }
                 }
             }

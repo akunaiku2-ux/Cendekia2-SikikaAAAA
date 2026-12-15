@@ -97,12 +97,10 @@ pub fn strong_keys(rec: &Record) -> Vec<StrongKey> {
             keys.push(StrongKey::Arxiv(v.to_ascii_lowercase()));
         }
     }
-    for k in ["pmid"] {
-        if let Some(p) = rec.source_ids.get(k) {
-            let v = p.trim().to_string();
-            if !v.is_empty() {
-                keys.push(StrongKey::Pmid(v));
-            }
+    if let Some(p) = rec.source_ids.get("pmid") {
+        let v = p.trim().to_string();
+        if !v.is_empty() {
+            keys.push(StrongKey::Pmid(v));
         }
     }
     if !rec.id_internal.is_empty() {
