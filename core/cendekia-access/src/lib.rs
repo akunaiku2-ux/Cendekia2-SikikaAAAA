@@ -243,7 +243,7 @@ impl AccessApi for AccessEngine {
 }
 
 /// Kandidat jalur legal tambahan ketika tidak ada versi gratis (untuk UI F10).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct LegalRoutes {
     pub email: Option<EmailDraft>,
     pub campus_proxy_url: Option<String>,

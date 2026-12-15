@@ -2,12 +2,8 @@
 //! `cendekia-quality` juga; akses lewat SQL langsung agar tidak ada ketergantungan silang).
 
 use cendekia_store::Store;
-use cendekia_types::{Error, Result};
+use cendekia_types::Result;
 use rusqlite::{params, OptionalExtension};
-
-fn storage(e: rusqlite::Error) -> Error {
-    Error::Storage(e.to_string())
-}
 
 /// Menyimpan status tautan (JSON `LinkHealth`) dan URL arsip opsional.
 pub fn save_link_check(
@@ -27,7 +23,6 @@ pub fn save_link_check(
             )?;
             Ok(())
         })
-        .map_err(storage)
 }
 
 /// Membaca cache pemeriksaan tautan bila belum kedaluwarsa.
@@ -52,7 +47,6 @@ pub fn get_link_check(
             )
             .optional()
         })
-        .map_err(storage)
 }
 
 /// Semua entri pemeriksaan tautan (untuk layar Tautan mati).
@@ -72,17 +66,14 @@ pub fn all_link_checks(store: &Store) -> Result<Vec<(String, String, Option<Stri
             })?;
             rows.collect::<rusqlite::Result<Vec<_>>>()
         })
-        .map_err(storage)
 }
 
 /// Menghapus pemeriksaan tautan untuk satu URL.
 pub fn delete_link_check(store: &Store, url: &str) -> Result<()> {
-    store
-        .with_conn(|conn| {
-            conn.execute("DELETE FROM disc_link_checks WHERE url = ?1", params![url])?;
-            Ok(())
-        })
-        .map_err(storage)
+    store.with_conn(|conn| {
+        conn.execute("DELETE FROM disc_link_checks WHERE url = ?1", params![url])?;
+        Ok(())
+    })
 }
 
 #[cfg(test)]
@@ -91,7 +82,15 @@ mod tests {
     use cendekia_store::MIGRATIONS;
 
     fn store() -> Store {
-        let mut m = MIGRATIONS.to_vec();
+        let mut m: Vec<cendekia_store::Migration> = MIGRATIONS
+            .iter()
+            .map(|x| cendekia_store::Migration {
+                agent: x.agent,
+                version: x.version,
+                name: x.name,
+                sql: x.sql,
+            })
+            .collect();
         m.push(cendekia_store::Migration {
             agent: "a2",
             version: 1,

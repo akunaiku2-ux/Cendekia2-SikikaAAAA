@@ -389,7 +389,15 @@ mod tests {
     use cendekia_types::{Kind, Record};
 
     fn store() -> Arc<Store> {
-        let mut m = cendekia_store::MIGRATIONS.to_vec();
+        let mut m: Vec<cendekia_store::Migration> = cendekia_store::MIGRATIONS
+            .iter()
+            .map(|x| cendekia_store::Migration {
+                agent: x.agent,
+                version: x.version,
+                name: x.name,
+                sql: x.sql,
+            })
+            .collect();
         m.push(cendekia_store::Migration {
             agent: "a2",
             version: 1,

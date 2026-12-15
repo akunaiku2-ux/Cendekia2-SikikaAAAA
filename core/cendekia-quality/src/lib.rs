@@ -74,10 +74,6 @@ mod cendekia_search_cache {
     use cendekia_types::{Error, Result};
     use rusqlite::{params, OptionalExtension};
 
-    fn storage(e: rusqlite::Error) -> Error {
-        Error::Storage(e.to_string())
-    }
-
     pub fn save_retraction(store: &Store, doi: &str, status_json: &str) -> Result<()> {
         let now = cendekia_net::now_unix();
         store
@@ -89,7 +85,6 @@ mod cendekia_search_cache {
                 )?;
                 Ok(())
             })
-            .map_err(storage)
     }
 
     pub fn get_retraction(
@@ -107,7 +102,6 @@ mod cendekia_search_cache {
                 )
                 .optional()
             })
-            .map_err(storage)
     }
 }
 
