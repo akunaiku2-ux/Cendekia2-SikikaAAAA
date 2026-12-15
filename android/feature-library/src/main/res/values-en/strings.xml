@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lib_tab_library">Library</string>
-    <string name="lib_unavailable">The library is not available in this build yet.</string>
+    <string name="lib_add_reference">Add a reference</string>
+    <string name="lib_add_reference_subtitle">Save a title, year, and DOI locally.</string>
+    <string name="lib_title">Title</string>
+    <string name="lib_year_optional">Year (optional)</string>
+    <string name="lib_doi_optional">DOI (optional)</string>
+    <string name="lib_save_reference">Save reference</string>
+    <string name="lib_saved">Reference saved.</string>
+    <string name="lib_save_failed">Could not save the reference.</string>
+    <string name="lib_service_unavailable">The library service is not connected in this build.</string>
 </resources>

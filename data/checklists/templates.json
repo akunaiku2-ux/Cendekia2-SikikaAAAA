@@ -1,0 +1,32 @@
+[
+  {
+    "id": "thesis-quantitative",
+    "title": "Skripsi kuantitatif",
+    "items": ["Rumusan masalah dan hipotesis", "Definisi operasional variabel", "Populasi, sampel, dan teknik sampling", "Instrumen serta bukti validitas dan reliabilitas", "Prosedur pengumpulan data dan persetujuan etik", "Rencana analisis dan pemeriksaan asumsi", "Hasil, pembahasan, keterbatasan, dan kesimpulan"]
+  },
+  {
+    "id": "thesis-qualitative",
+    "title": "Skripsi kualitatif",
+    "items": ["Fokus dan pertanyaan penelitian", "Posisi peneliti dan konteks lapangan", "Pemilihan partisipan dan kecukupan data", "Prosedur wawancara/observasi dan persetujuan etik", "Strategi pengodean dan analisis", "Refleksivitas, triangulasi, dan kredibilitas", "Temuan, konteks, keterbatasan, dan implikasi"]
+  },
+  {
+    "id": "thesis-mixed-methods",
+    "title": "Skripsi mixed methods",
+    "items": ["Alasan memilih desain mixed methods", "Urutan dan bobot komponen kuantitatif/kualitatif", "Sampel dan instrumen untuk tiap komponen", "Analisis masing-masing komponen", "Titik integrasi dan cara menggabungkan hasil", "Penanganan hasil yang tidak sejalan", "Keterbatasan dan implikasi integrasi"]
+  },
+  {
+    "id": "journal-imrad",
+    "title": "Artikel jurnal (IMRaD)",
+    "items": ["Judul, abstrak, dan kata kunci", "Pendahuluan dan tujuan", "Metode yang dapat direplikasi", "Hasil sesuai pertanyaan penelitian", "Pembahasan dan perbandingan dengan literatur", "Keterbatasan dan kesimpulan", "Etik, pendanaan, konflik kepentingan, dan ketersediaan data"]
+  },
+  {
+    "id": "research-proposal",
+    "title": "Proposal penelitian",
+    "items": ["Latar belakang dan kesenjangan yang didukung sumber", "Rumusan masalah dan tujuan", "Kerangka konsep/teori", "Desain, sampel, instrumen, dan prosedur", "Rencana analisis", "Jadwal, sumber daya, dan risiko", "Etik dan rencana pengelolaan data"]
+  },
+  {
+    "id": "systematic-review-light",
+    "title": "Tinjauan pustaka sistematis ringan",
+    "items": ["Pertanyaan dan protokol pencarian", "Basis data, rentang waktu, dan tanggal pencarian", "Kriteria inklusi dan eksklusi", "Deduplicasi dan seleksi rekaman", "Ekstraksi data dan penilaian kualitas", "Sintesis temuan dan keterbatasan pencarian", "Strategi pelaporan dan daftar sumber"]
+  }
+]

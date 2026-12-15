@@ -1,8 +1,11 @@
 [package]
 name = "cendekia-textcheck"
-description = "Cendekia: cendekia-textcheck (owner A3)"
+description = "Cendekia local statistical-report and similarity checks"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
+
+[dependencies]
+cendekia-types = { path = "../cendekia-types" }

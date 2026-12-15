@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lib_tab_library">Perpustakaan</string>
-    <string name="lib_unavailable">Perpustakaan belum tersedia pada build ini.</string>
+    <string name="lib_add_reference">Tambah referensi</string>
+    <string name="lib_add_reference_subtitle">Simpan judul, tahun, dan DOI secara lokal.</string>
+    <string name="lib_title">Judul</string>
+    <string name="lib_year_optional">Tahun (opsional)</string>
+    <string name="lib_doi_optional">DOI (opsional)</string>
+    <string name="lib_save_reference">Simpan referensi</string>
+    <string name="lib_saved">Referensi tersimpan.</string>
+    <string name="lib_save_failed">Referensi gagal disimpan.</string>
+    <string name="lib_service_unavailable">Layanan perpustakaan belum terhubung pada build ini.</string>
 </resources>
