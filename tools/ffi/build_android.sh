@@ -16,7 +16,7 @@ cargo ndk -t arm64-v8a -o "$jni_out" build -p cendekia-ffi --release
 cargo build -p cendekia-ffi --release
 rm -rf "$kt_out"
 mkdir -p "$kt_out"
-cargo run -q -p cendekia-ffi --bin uniffi-bindgen -- generate \
+cargo run -p cendekia-ffi --bin uniffi-bindgen -- generate \
   --library target/release/libcendekia_ffi.so \
   --language kotlin \
   --no-format \
@@ -26,6 +26,10 @@ cargo run -q -p cendekia-ffi --bin uniffi-bindgen -- generate \
 kt_files="$(find "$kt_out" -name '*.kt' -print)"
 if [[ -z "$kt_files" ]]; then
   echo "galat: binding Kotlin tidak dihasilkan di $kt_out" >&2
+  echo "isi keluaran:" >&2
+  find "$kt_out" -print >&2 || true
+  echo "pustaka host:" >&2
+  ls -la target/release/*.so >&2 || true
   exit 1
 fi
 echo "Binding Kotlin:"
