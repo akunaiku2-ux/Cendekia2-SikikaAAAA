@@ -134,13 +134,20 @@ impl GlossaryApi for CsvGlossary {
         if from == to {
             return vec![term.trim().to_string()];
         }
-        let (map, pick): (&BTreeMap<String, Vec<usize>>, fn(&Entry) -> &str) = match from {
-            Lang::Id => (&self.by_id, |e| e.en.as_str()),
-            Lang::En => (&self.by_en, |e| e.id.as_str()),
+        let map = match from {
+            Lang::Id => &self.by_id,
+            Lang::En => &self.by_en,
+        };
+        let pick = |e: &Entry| {
+            if from == Lang::Id {
+                e.en.clone()
+            } else {
+                e.id.clone()
+            }
         };
         let mut out: Vec<String> = Vec::new();
         for &i in map.get(&key(term)).into_iter().flatten() {
-            let t = pick(&self.entries[i]).to_string();
+            let t = pick(&self.entries[i]);
             if !out.contains(&t) {
                 out.push(t);
             }
