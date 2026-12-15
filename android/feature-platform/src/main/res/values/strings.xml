@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plat_hub_keys_title">Kunci &amp; akun layanan</string>
+    <string name="plat_hub_keys_subtitle">Kunci API dan uji koneksi</string>
+    <string name="plat_keys_intro">Kunci disimpan terenkripsi di Android Keystore dan tidak pernah ditulis ke log. Kunci dapat didaftarkan gratis lewat tautan di tiap layanan.</string>
+    <string name="plat_keys_saved">Tersimpan</string>
+    <string name="plat_keys_not_saved">Belum diisi</string>
+    <string name="plat_keys_save">Simpan</string>
+    <string name="plat_keys_delete">Hapus</string>
+    <string name="plat_keys_test">Uji koneksi</string>
+    <string name="plat_keys_signup">Daftar kunci</string>
+    <string name="plat_keys_save_failed">Gagal menyimpan kunci.</string>
+    <string name="plat_keys_read_failed">Kunci tidak bisa dibaca. Simpan ulang kunci ini.</string>
+    <string name="plat_keys_test_ok">Koneksi berhasil.</string>
+    <string name="plat_keys_test_unavailable">Uji koneksi belum tersambung ke inti. Kunci tetap tersimpan.</string>
+    <string name="plat_key_bps">Kunci BPS WebAPI</string>
+    <string name="plat_key_core">Kunci CORE</string>
+    <string name="plat_key_semantic_scholar">Kunci Semantic Scholar</string>
+    <string name="plat_key_zotero_id">Zotero ID pengguna</string>
+    <string name="plat_key_zotero_key">Zotero kunci API</string>
+    <string name="plat_key_wayback">Wayback SPN (access:secret)</string>
+    <string name="plat_key_openalex">Kunci OpenAlex</string>
+    <string name="plat_key_byok_ai">Kunci AI milik Anda (BYOK)</string>
+</resources>

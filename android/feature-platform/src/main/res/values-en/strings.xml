@@ -1,2 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="plat_hub_keys_title">Keys &amp; service accounts</string>
+    <string name="plat_hub_keys_subtitle">API keys and connection tests</string>
+    <string name="plat_keys_intro">Keys are stored encrypted in the Android Keystore and are never written to logs. You can get a free key through the link for each service.</string>
+    <string name="plat_keys_saved">Saved</string>
+    <string name="plat_keys_not_saved">Not set</string>
+    <string name="plat_keys_save">Save</string>
+    <string name="plat_keys_delete">Delete</string>
+    <string name="plat_keys_test">Test connection</string>
+    <string name="plat_keys_signup">Get a key</string>
+    <string name="plat_keys_save_failed">Could not save the key.</string>
+    <string name="plat_keys_read_failed">The key cannot be read. Save this key again.</string>
+    <string name="plat_keys_test_ok">Connection succeeded.</string>
+    <string name="plat_keys_test_unavailable">Connection test is not connected to the core yet. The key is still saved.</string>
+    <string name="plat_key_bps">BPS WebAPI key</string>
+    <string name="plat_key_core">CORE key</string>
+    <string name="plat_key_semantic_scholar">Semantic Scholar key</string>
+    <string name="plat_key_zotero_id">Zotero user ID</string>
+    <string name="plat_key_zotero_key">Zotero API key</string>
+    <string name="plat_key_wayback">Wayback SPN (access:secret)</string>
+    <string name="plat_key_openalex">OpenAlex key</string>
+    <string name="plat_key_byok_ai">Your own AI key (BYOK)</string>
+</resources>
