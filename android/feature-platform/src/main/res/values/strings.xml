@@ -128,4 +128,11 @@
     <string name="plat_share_scan_progress">Terpindai %1$d dari %2$d bingkai.</string>
     <string name="plat_share_scan_denied">Izin kamera diperlukan untuk memindai bingkai QR.</string>
     <string name="plat_share_scan_stop">Berhenti memindai</string>
+    <string name="plat_hub_map_title">Peta wilayah</string>
+    <string name="plat_hub_map_subtitle">Batas kabupaten dan kota, luring</string>
+    <string name="plat_map_loading">Memuat batas wilayah…</string>
+    <string name="plat_map_failed">Batas wilayah tidak bisa dimuat.</string>
+    <string name="plat_map_count">%1$d batas wilayah kabupaten dan kota dimuat.</string>
+    <string name="plat_map_no_values">Nilai per wilayah belum dimuat, jadi peta hanya menampilkan batas.</string>
+    <string name="plat_map_attribution">Batas wilayah: geoBoundaries (wmgeolab), lisensi ODbL, dipublikasikan melalui HDX.</string>
 </resources>

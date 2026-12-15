@@ -77,3 +77,16 @@ android.sourceSets.getByName("main") {
 
 tasks.matching { it.name.matches(Regex("(compile|merge|generate|pre).*(Kotlin|JniLib|Build|Sources).*")) }
     .configureEach { dependsOn(buildCoreFfi) }
+
+// Batas wilayah F49 disalin dari data/ ke aset saat build, tidak disimpan dua kali di Git.
+val geoAssetsDir: File = layout.buildDirectory.get().asFile.resolve("generated/geo/assets")
+val copyGeoAssets by tasks.registering(Copy::class) {
+    from(rootProject.projectDir.parentFile.resolve("data/geoBoundaries-IDN-ADM2_simplified.geojson"))
+    into(geoAssetsDir.resolve("geo"))
+}
+
+android.sourceSets.getByName("main") {
+    assets.srcDir(geoAssetsDir)
+}
+
+tasks.matching { it.name.matches(Regex("merge.*Assets")) }.configureEach { dependsOn(copyGeoAssets) }
