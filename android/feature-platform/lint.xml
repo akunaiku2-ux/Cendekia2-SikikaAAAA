@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Kode binding UniFFI yang dibangkitkan (lihat core/cendekia-ffi/uniffi.toml) tidak dibaca manusia.
+         Peringatan NewApi hanya untuk berkas itu; kode tulisan kita tetap diperiksa penuh. -->
+    <issue id="NewApi">
+        <ignore path="**/generated/uniffi/**" />
+        <ignore path="**/build/generated/uniffi/**" />
+    </issue>
+</lint>
