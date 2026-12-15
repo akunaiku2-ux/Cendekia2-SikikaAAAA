@@ -2,7 +2,7 @@
 //! (`advancedsearch.php`). Internet Archive hanya dipakai untuk item yang dapat dipinjam/diunduh
 //! secara legal (flag `lending___is_lendable` atau `mediatype:texts` dengan `access-restricted-item=false`).
 
-use crate::util::{i64_of, qs, s, strip_tags, TTL_METADATA, TTL_SEARCH};
+use crate::util::{i64_of, qs, s, TTL_METADATA, TTL_SEARCH};
 use crate::{Caps, Ctx, Provider};
 use async_trait::async_trait;
 use cendekia_types::{
@@ -172,7 +172,9 @@ pub async fn by_isbn(ctx: &Ctx, isbn: &str) -> Result<Option<Record>> {
     let Some(v) = crate::util::get_json(ctx, &url, TTL_METADATA, &[]).await? else {
         return Ok(None);
     };
-    let title = s(&v, "title")?;
+    let Some(title) = s(&v, "title") else {
+        return Ok(None);
+    };
     let authors = v
         .get("by_statement")
         .and_then(Value::as_str)

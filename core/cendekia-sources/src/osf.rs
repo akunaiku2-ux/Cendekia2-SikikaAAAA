@@ -22,14 +22,7 @@ pub fn parse_resource(res: &Value, fetched_at: i64) -> Option<Record> {
         .and_then(|d| d.chars().take(4).collect::<String>().parse::<i32>().ok());
     let url = s(attrs, "html")
         .or_else(|| res.get("links").and_then(|l| s(l, "html")))
-        .unwrap_or_else(|| {
-            let seg = if kind_name == "preprints" {
-                "preprints"
-            } else {
-                "nodes"
-            };
-            format!("https://osf.io/{id}/")
-        });
+        .unwrap_or_else(|| format!("https://osf.io/{id}/"));
     let mut urls = vec![url.clone()];
     if let Some(doi) = s(attrs, "doi").or_else(|| res.get("links").and_then(|l| s(l, "doi"))) {
         let d = crate::util::norm_doi(&doi);
@@ -147,7 +140,9 @@ pub async fn get_resource(ctx: &Ctx, kind: &str, id: &str) -> Result<Option<Reco
         return Ok(None);
     };
     let data = v.get("data").cloned().unwrap_or(v);
-    let mut rec = parse_resource(&data, cendekia_net::now_unix())?;
+    let Some(mut rec) = parse_resource(&data, cendekia_net::now_unix()) else {
+        return Ok(None);
+    };
     if seg == "preprints" {
         rec.kind = Kind::Preprint;
     }

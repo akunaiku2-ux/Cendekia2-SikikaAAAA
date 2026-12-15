@@ -96,14 +96,20 @@ pub fn parse_record(v: &Value, fetched_at: i64) -> Option<Record> {
         .map(|arr| {
             arr.iter()
                 .filter_map(|f| {
-                    s(f, "links").and_then(|l| s(l, "self")).or_else(|| {
-                        s(f, "key").map(|k| {
-                            format!(
-                                "https://zenodo.org/records/{}/files/{k}",
-                                s(v, "id").unwrap_or_default()
-                            )
+                    s(f, "links")
+                        .and_then(|l| {
+                            serde_json::from_str::<Value>(&l)
+                                .ok()
+                                .and_then(|v| s(&v, "self"))
                         })
-                    })
+                        .or_else(|| {
+                            s(f, "key").map(|k| {
+                                format!(
+                                    "https://zenodo.org/records/{}/files/{k}",
+                                    s(v, "id").unwrap_or_default()
+                                )
+                            })
+                        })
                 })
                 .filter(|u| u.starts_with("http"))
                 .take(3)

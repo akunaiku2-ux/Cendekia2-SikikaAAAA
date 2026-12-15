@@ -179,7 +179,9 @@ pub async fn get_dataset(ctx: &Ctx, persistent_id: &str) -> Result<Option<Record
                 })
             })
     };
-    let title = field_val("title")?;
+    let Some(title) = field_val("title") else {
+        return Ok(None);
+    };
     let license = latest
         .get("license")
         .and_then(|l| s(l, "name").or_else(|| s(l, "uri")))
@@ -206,7 +208,7 @@ pub async fn get_dataset(ctx: &Ctx, persistent_id: &str) -> Result<Option<Record
         "global_id": format!("doi:{}", pid.trim_start_matches("doi:")),
         "description": field_val("dsDescription"),
         "publisher": field_val("publisher"),
-        "published_at": s(latest, "releaseTime"),
+        "published_at": s(&latest, "releaseTime"),
         "authors": author_names,
     });
     if let Some(obj) = src.as_object_mut() {

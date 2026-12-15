@@ -5,9 +5,7 @@
 use crate::util::{norm_doi, qs, s, strip_tags, TTL_SEARCH};
 use crate::{Caps, Ctx, Provider};
 use async_trait::async_trait;
-use cendekia_types::{
-    AuthorMeta, Ident, IdentKind, Kind, OaLocation, Provenance, Query, Record, Result,
-};
+use cendekia_types::{AuthorMeta, Ident, Kind, OaLocation, Provenance, Query, Record, Result};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -90,9 +88,9 @@ pub fn parse_item(item: &Value, fetched_at: i64) -> Option<Record> {
     if let Some(d) = &doi {
         urls.push(format!("https://doi.org/{d}"));
     }
-    if let Some(h) = url_item {
+    if let Some(h) = url_item.as_deref() {
         if h.starts_with("http") {
-            urls.push(h.clone());
+            urls.push(h.to_string());
         } else if h.starts_with("20.500") || h.starts_with("1") {
             urls.push(format!("https://directory.doabooks.org/handle/{h}"));
         }
@@ -229,19 +227,17 @@ mod tests {
         assert_eq!(r.isbn, vec!["978-3-16-148410-0".to_string()]);
         assert_eq!(r.venue.as_deref(), Some("Penerbit Uji"));
         assert!(r.urls.iter().any(|u| u.contains("doi.org/10.1000/book")));
-        assert_eq!(r.url_handle_tail(), "handle/20.500.12854/12345");
+        assert_eq!(url_handle_tail(r), "handle/20.500.12854/12345");
     }
 
-    impl Record {
-        fn url_handle_tail(&self) -> String {
-            self.urls
-                .iter()
-                .find_map(|u| {
-                    u.split("directory.doabooks.org/")
-                        .nth(1)
-                        .map(str::to_string)
-                })
-                .unwrap_or_default()
-        }
+    fn url_handle_tail(r: &Record) -> String {
+        r.urls
+            .iter()
+            .find_map(|u| {
+                u.split("directory.doabooks.org/")
+                    .nth(1)
+                    .map(str::to_string)
+            })
+            .unwrap_or_default()
     }
 }

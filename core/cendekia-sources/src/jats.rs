@@ -71,7 +71,7 @@ pub fn extract(xml: &str) -> JatsExtract {
     let mut title_text = String::new();
     let mut license_depth: Option<usize> = None;
     let mut license_text = String::new();
-    let mut take_email = |text: &str, out: &mut JatsExtract| {
+    let take_email = |text: &str, out: &mut JatsExtract| {
         if let Some(email) = email_like(text) {
             if !out.corresp_emails.contains(&email) {
                 out.corresp_emails.push(email);

@@ -2,8 +2,9 @@
 //! sitasi dengan `contexts` dan `intents` (F23). Kunci opsional milik pengguna (header `x-api-key`)
 //! menaikkan batas; tanpa kunci batas bersama ~1 permintaan/detik.
 
+use crate::util::key_for;
 use crate::util::{i64_of, norm_doi, qs, s, TTL_CITATIONS, TTL_METADATA, TTL_SEARCH};
-use crate::{key_for, Caps, Ctx, Provider};
+use crate::{Caps, Ctx, Provider};
 use async_trait::async_trait;
 use cendekia_types::{
     AuthorMeta, Error, Ident, IdentKind, Kind, OaLocation, Provenance, Query, Record, Result,
@@ -61,7 +62,7 @@ pub fn parse_paper(p: &Value, fetched_at: i64) -> Option<Record> {
         .get("openAccessPdf")
         .filter(|x| !x.is_null())
         .and_then(|x| s(x, "url"));
-    let oa_locations = pdf
+    let oa_locations: Vec<OaLocation> = pdf
         .into_iter()
         .map(|url| OaLocation {
             url,

@@ -79,7 +79,8 @@ impl SettingsProvider for Arc<dyn SettingsApi> {
 #[derive(Default)]
 pub struct MemorySettings {
     pub values: std::collections::HashMap<String, String>,
-    pub secrets: std::collections::HashMap<Service, String>,
+    /// Daftar (layanan, kunci); `Service` tidak mengimplementasikan `Hash`.
+    pub secrets: Vec<(Service, String)>,
     pub email: Option<String>,
     pub proxy: Option<String>,
     pub saver: DataSaver,
@@ -93,7 +94,7 @@ impl MemorySettings {
         }
     }
     pub fn with_secret(mut self, service: Service, value: &str) -> Self {
-        self.secrets.insert(service, value.to_string());
+        self.secrets.push((service, value.to_string()));
         self
     }
 }
@@ -103,7 +104,10 @@ impl SettingsProvider for MemorySettings {
         self.values.get(key).cloned()
     }
     fn secret(&self, service: Service) -> Option<Secret> {
-        self.secrets.get(&service).cloned().map(Secret)
+        self.secrets
+            .iter()
+            .find(|(s, _)| *s == service)
+            .map(|(_, v)| Secret(v.clone()))
     }
     fn polite_email(&self) -> Option<String> {
         self.email.clone()

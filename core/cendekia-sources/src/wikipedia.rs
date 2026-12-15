@@ -103,10 +103,10 @@ pub async fn other_languages(ctx: &Ctx, term: &str, lang: &str) -> Result<Vec<Gl
                             extract: String::new(),
                             url: format!(
                                 "https://{}.wikipedia.org/wiki/{}",
-                                lang_code.unwrap_or_default(),
+                                lang_code.as_deref().unwrap_or_default(),
                                 crate::util::enc(&t)
                             ),
-                            language: lang_code.unwrap_or_default().to_string(),
+                            language: lang_code.clone().unwrap_or_default(),
                             source: "Wikipedia",
                             fetched_at: cendekia_net::now_unix(),
                         });

@@ -1,8 +1,9 @@
 //! CORE v3 (`api.core.ac.uk/v3`): kunci API milik pengguna wajib (header `Authorization: Bearer`);
 //! pencarian `POST`/`GET /search/works`, batas laju gratis ~5 permintaan/10 detik.
 
+use crate::util::key_for;
 use crate::util::{bearer, norm_doi, qs, s, strip_tags, TTL_METADATA, TTL_SEARCH};
-use crate::{key_for, needs_key, Caps, Ctx, Provider};
+use crate::{needs_key, Caps, Ctx, Provider};
 use async_trait::async_trait;
 use cendekia_types::{
     AuthorMeta, Ident, IdentKind, Kind, OaLocation, Provenance, Query, Record, Result, Service,

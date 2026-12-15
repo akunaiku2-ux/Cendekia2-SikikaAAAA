@@ -2,11 +2,12 @@
 //! `referenced_works`, `cited_by`, `group_by`. Tanpa kunci tetap berfungsi (anggaran tanpa kunci
 //! bersama per IP); kunci gratis milik pengguna (header `Authorization: Bearer`) menaikkan batas.
 
+use crate::util::key_for;
 use crate::util::{
     bearer, i64_of, norm_doi, qs, s, strip_tags, with_mailto, TTL_CITATIONS, TTL_METADATA,
     TTL_SEARCH, TTL_STATS,
 };
-use crate::{key_for, Caps, Ctx, Provider};
+use crate::{Caps, Ctx, Provider};
 use async_trait::async_trait;
 use cendekia_types::{
     AuthorMeta, Badge, Error, Ident, IdentKind, Kind, OaLocation, Provenance, Query, Record,
@@ -29,7 +30,7 @@ fn headers(ctx: &Ctx, with_key: bool) -> Vec<(String, String)> {
 
 /// TTL efektif: bila memakai header kunci, jangan memakai cache (aturan `GetOptions`).
 fn ttl_for(
-    ctx: &Ctx,
+    _ctx: &Ctx,
     h: &[(String, String)],
     ttl: Option<std::time::Duration>,
 ) -> Option<std::time::Duration> {
@@ -167,7 +168,6 @@ pub fn parse_work(w: &Value, fetched_at: i64) -> Option<Record> {
         .filter(|v| !v.is_empty());
     let oa = w.get("open_access").cloned().unwrap_or(Value::Null);
     let oa_status = s(&oa, "oa_status");
-    let is_oa = oa.get("is_oa").and_then(Value::as_bool);
     let mut oa_locations = Vec::new();
     if let Some(best) = w.get("best_oa_location").filter(|b| !b.is_null()) {
         if let Some(url) = s(best, "pdf_url").or_else(|| s(best, "landing_page_url")) {
