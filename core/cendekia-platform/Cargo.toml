@@ -13,10 +13,12 @@ cendekia-net = { path = "../cendekia-net" }
 cendekia-store = { path = "../cendekia-store" }
 cendekia-types = { path = "../cendekia-types" }
 rusqlite.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 quick-xml.workspace = true
 sha2.workspace = true
 zip.workspace = true
+zstd.workspace = true
 
 [dev-dependencies]
 tokio.workspace = true
