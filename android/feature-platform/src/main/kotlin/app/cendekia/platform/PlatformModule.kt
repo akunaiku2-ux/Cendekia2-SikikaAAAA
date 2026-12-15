@@ -1,6 +1,8 @@
 package app.cendekia.platform
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -12,35 +14,56 @@ import app.cendekia.contracts.HubEntry
 import app.cendekia.contracts.PrimaryTab
 import app.cendekia.contracts.SettingsSection
 import app.cendekia.contracts.ServiceBundle
+import app.cendekia.platform.glossary.GlossaryContent
+import app.cendekia.platform.index.IndexContent
 import app.cendekia.platform.keys.KeysContent
 
-/** Modul platform (Agen 1): pengaturan, data, unduhan, dan indeks. Layar kunci (F57) sudah ada. */
+/** Modul platform (Agen 1): pengaturan, data, unduhan, dan indeks. Layar F33, F56, dan F57 sudah ada. */
 class PlatformModule : FeatureModule {
     override val id = "platform"
     override val primaryTab: PrimaryTab? = null
 
     override fun registerRoutes(builder: NavGraphBuilder, nav: NavController) {
         builder.composable(ROUTE_KEYS) { KeysContent() }
+        builder.composable(ROUTE_GLOSSARY) { GlossaryContent() }
+        builder.composable(ROUTE_INDEX) { IndexContent() }
     }
 
-    override fun hubEntries(hub: Hub): List<HubEntry> =
-        if (hub == Hub.Tools) {
-            listOf(
-                HubEntry(
-                    id = "keys",
-                    title = R.string.plat_hub_keys_title,
-                    subtitle = R.string.plat_hub_keys_subtitle,
-                    icon = Icons.Default.Lock,
-                    route = ROUTE_KEYS,
-                    order = 10,
-                ),
-            )
-        } else {
-            emptyList()
-        }
+    override fun hubEntries(hub: Hub): List<HubEntry> = when (hub) {
+        Hub.Data -> listOf(
+            HubEntry(
+                id = "index",
+                title = R.string.plat_hub_index_title,
+                subtitle = R.string.plat_hub_index_subtitle,
+                icon = Icons.Default.Info,
+                route = ROUTE_INDEX,
+                order = 20,
+            ),
+        )
+        Hub.Tools -> listOf(
+            HubEntry(
+                id = "glossary",
+                title = R.string.plat_hub_glossary_title,
+                subtitle = R.string.plat_hub_glossary_subtitle,
+                icon = Icons.Default.Edit,
+                route = ROUTE_GLOSSARY,
+                order = 10,
+            ),
+            HubEntry(
+                id = "keys",
+                title = R.string.plat_hub_keys_title,
+                subtitle = R.string.plat_hub_keys_subtitle,
+                icon = Icons.Default.Lock,
+                route = ROUTE_KEYS,
+                order = 20,
+            ),
+        )
+        Hub.Write -> emptyList()
+    }
 
     override fun settingsSections(): List<SettingsSection> = listOf(
         SettingsSection(title = R.string.plat_hub_keys_title, order = 10) { KeysContent() },
+        SettingsSection(title = R.string.plat_hub_index_title, order = 20) { IndexContent() },
     )
 
     override fun registerTasks(tasks: BackgroundTasks) = Unit
@@ -49,5 +72,7 @@ class PlatformModule : FeatureModule {
 
     private companion object {
         const val ROUTE_KEYS = "platform/keys"
+        const val ROUTE_GLOSSARY = "platform/glossary"
+        const val ROUTE_INDEX = "platform/index"
     }
 }

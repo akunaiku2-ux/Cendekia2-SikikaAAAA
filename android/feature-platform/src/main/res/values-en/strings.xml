@@ -21,4 +21,23 @@
     <string name="plat_key_wayback">Wayback SPN (access:secret)</string>
     <string name="plat_key_openalex">OpenAlex key</string>
     <string name="plat_key_byok_ai">Your own AI key (BYOK)</string>
+    <string name="plat_hub_index_title">Static index</string>
+    <string name="plat_hub_index_subtitle">Offline thesis and journal search</string>
+    <string name="plat_hub_glossary_title">Term dictionary</string>
+    <string name="plat_hub_glossary_subtitle">Indonesian–English glossary, offline</string>
+    <string name="plat_glossary_query">Term (id or en)</string>
+    <string name="plat_glossary_search">Search</string>
+    <string name="plat_glossary_hint">Type a term, then press Search.</string>
+    <string name="plat_glossary_no_result">No matching terms.</string>
+    <string name="plat_glossary_unavailable">The glossary is not connected to the core yet.</string>
+    <string name="plat_glossary_source">Source: %1$s, %2$s</string>
+    <string name="plat_index_not_installed">The index is not installed.</string>
+    <string name="plat_index_installed">Installed: %1$d shards, %2$d records, %3$s.</string>
+    <string name="plat_index_generated">Updated: %1$s</string>
+    <string name="plat_index_unavailable">Index status is not connected to the core yet.</string>
+    <string name="plat_index_update">Update index</string>
+    <string name="plat_index_update_queued">Update scheduled over Wi-Fi download.</string>
+    <string name="plat_index_update_unavailable">Installing over Wi-Fi download is not connected to the core yet.</string>
+    <string name="plat_index_remove">Remove index</string>
+    <string name="plat_index_removed">Index removed.</string>
 </resources>
