@@ -2,7 +2,7 @@
 //! Seluruh operasi di sini lokal (tanpa jaringan). Unduhan indeks dijalankan WorkManager lewat antrean F45.
 
 use cendekia_net::HttpClient;
-use cendekia_platform::export::{self, WIPE_CONFIRMATION};
+use cendekia_platform::export;
 use cendekia_platform::glossary::CsvGlossary;
 use cendekia_platform::index_install::IndexInstaller;
 use cendekia_platform::keys_probe::{self, ProbeOutcome};
@@ -323,7 +323,8 @@ mod tests {
         assert!(export.zip_bytes > 0);
         assert!(std::path::Path::new(&export.path).exists());
         assert!(core.wipe_all("salah".into()).is_err());
-        let report = core.wipe_all(WIPE_CONFIRMATION.into()).expect("wipe");
+        let confirm = cendekia_platform::export::WIPE_CONFIRMATION;
+        let report = core.wipe_all(confirm.into()).expect("wipe");
         assert!(report.failed.is_empty());
         assert!(!report.wiped.is_empty());
         let _ = std::fs::remove_dir_all(dir);
