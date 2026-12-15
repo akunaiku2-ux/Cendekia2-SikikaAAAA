@@ -191,6 +191,18 @@ impl IndexInstaller {
         Ok(gone.len())
     }
 
+    /// Menghapus seluruh indeks terpasang dari disk. Mengembalikan jumlah shard yang dihapus.
+    pub fn remove_all(&self) -> Result<usize> {
+        let state = self.state()?;
+        let count = state.installed.len();
+        for shard in &state.installed {
+            let _ =
+                std::fs::remove_file(self.shards_dir().join(shard.name.trim_end_matches(".zst")));
+        }
+        self.write_state(&State::default())?;
+        Ok(count)
+    }
+
     /// `ShardIndex` dari shard terpasang; `None` bila belum ada shard.
     pub fn open(&self) -> Result<Option<ShardIndex>> {
         let state = self.state()?;
@@ -340,6 +352,18 @@ mod tests {
         );
         let reqs = download_requests(&[b]).expect("reqs");
         assert!(reqs[0].url.starts_with("https://"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn remove_all_clears_everything() {
+        let dir = tmp("removeall");
+        let (a, zst_a) = make_shard(&dir, "a-1", "aceh", "A");
+        let inst = IndexInstaller::new(dir.join("index"));
+        inst.install_bytes(&a, &zst_a).expect("install");
+        assert_eq!(inst.remove_all().expect("remove"), 1);
+        assert!(inst.open().expect("open").is_none());
+        assert_eq!(inst.remove_all().expect("again"), 0);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
