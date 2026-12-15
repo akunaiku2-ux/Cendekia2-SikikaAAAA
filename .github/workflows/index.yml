@@ -1,0 +1,61 @@
+name: index
+
+# F56: panen OAI-PMH inkremental -> shard FTS5 (.sqlite.zst) + manifest.json -> GitHub Release `index-latest`.
+# Dijadwalkan mingguan dan bisa dijalankan manual. Tidak berjalan pada push/PR.
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Panen yang sedang berjalan tidak dibatalkan agar Release tidak setengah jadi.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CENDEKIA_CONTACT_EMAIL: ${{ vars.CENDEKIA_CONTACT_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: workspace
+          save-if: false
+      - name: Unduh indeks sebelumnya (untuk panen inkremental)
+        run: |
+          mkdir -p prev
+          if gh release download index-latest --dir prev --pattern '*' ; then
+            echo "indeks sebelumnya diunduh"
+          else
+            echo "belum ada index-latest; panen penuh"
+            rm -rf prev
+          fi
+      - name: Panen dan bangun shard
+        run: |
+          cargo run --release -p harvest -- \
+            --repos data/oai_repositories.json \
+            --out dist \
+            --prev prev
+      - name: Periksa manifest
+        run: |
+          test -s dist/manifest.json
+          python3 -c "import json,sys; m=json.load(open('dist/manifest.json')); print(m['total_records'], 'rekaman,', len(m['shards']), 'shard')"
+      - name: Terbitkan index-latest dan arsip bertanggal
+        run: |
+          tag_date="$(date -u +%Y-%m-%d)"
+          if ! gh release view index-latest >/dev/null 2>&1; then
+            gh release create index-latest --title "Indeks statis (bergulir)" \
+              --notes "Hasil panen OAI-PMH terbaru. Gunakan manifest.json untuk memverifikasi sha256 tiap shard." \
+              --latest=false
+          fi
+          gh release upload index-latest dist/* --clobber
+          gh release create "index-${tag_date}" dist/* --title "Indeks ${tag_date}" \
+            --notes "Arsip indeks statis tanggal ${tag_date}." --latest=false || true

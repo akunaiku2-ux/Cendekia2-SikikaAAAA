@@ -7,6 +7,7 @@ members = [
     "core/cendekia-graphlayout",
     "core/cendekia-index",
     "core/cendekia-platform",
+    "tools/harvest",
     "core/cendekia-ffi",
     "core/cendekia-sources",
     "core/cendekia-search",
@@ -43,6 +44,7 @@ sha2 = "0.10"
 quick-xml = "0.37"
 zip = { version = "2.2", default-features = false, features = ["deflate"] }
 rusqlite = { version = "0.32", features = ["bundled"] }
+zstd = "0.13"
 uniffi = "0.28"
 
 [profile.release]
