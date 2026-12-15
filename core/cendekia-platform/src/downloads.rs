@@ -22,6 +22,17 @@ pub fn in_window(hour: u32, start: u32, end: u32) -> bool {
     }
 }
 
+/// Baris antrean untuk layar unduhan (F45).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DownloadRow {
+    pub id: String,
+    pub dest_name: String,
+    pub state: String,
+    pub bytes_done: u64,
+    pub bytes_total: Option<u64>,
+    pub reason: Option<String>,
+}
+
 pub struct StoreDownloads {
     store: Arc<Store>,
     dir: PathBuf,
@@ -66,6 +77,29 @@ impl StoreDownloads {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
             Err(e) => Err(storage(e)),
         }
+    }
+
+    /// Antrean terbaru lebih dulu (maksimum 200 baris).
+    pub fn list(&self) -> Result<Vec<DownloadRow>> {
+        self.store.with_conn(|c| {
+            let mut stmt = c.prepare(
+                "SELECT id, dest_name, state, bytes_done, bytes_total, reason
+                 FROM plat_download_queue ORDER BY created_at DESC, id DESC LIMIT 200",
+            )?;
+            let rows: rusqlite::Result<Vec<DownloadRow>> = stmt
+                .query_map([], |r| {
+                    Ok(DownloadRow {
+                        id: r.get(0)?,
+                        dest_name: r.get(1)?,
+                        state: r.get(2)?,
+                        bytes_done: r.get::<_, Option<i64>>(3)?.unwrap_or(0) as u64,
+                        bytes_total: r.get::<_, Option<i64>>(4)?.map(|v| v as u64),
+                        reason: r.get(5)?,
+                    })
+                })?
+                .collect();
+            rows
+        })
     }
 
     pub fn set_paused(&self, id: &str, paused: bool) -> Result<()> {

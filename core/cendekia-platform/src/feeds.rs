@@ -288,6 +288,17 @@ impl OpportunityFeeds {
         })
     }
 
+    /// URL peluang yang sedang diikuti.
+    pub fn followed(&self) -> Result<Vec<String>> {
+        self.store.with_conn(|c| {
+            let mut stmt =
+                c.prepare("SELECT item_url FROM plat_opportunities WHERE followed = 1")?;
+            let rows: rusqlite::Result<Vec<String>> =
+                stmt.query_map([], |r| r.get::<_, String>(0))?.collect();
+            rows
+        })
+    }
+
     pub fn set_followed(&self, item_url: &str, followed: bool) -> Result<()> {
         self.store.with_conn(|c| {
             c.execute(
