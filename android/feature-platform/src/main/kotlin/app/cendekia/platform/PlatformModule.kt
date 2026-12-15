@@ -17,9 +17,12 @@ import app.cendekia.contracts.HubEntry
 import app.cendekia.contracts.PrimaryTab
 import app.cendekia.contracts.SettingsSection
 import app.cendekia.contracts.ServiceBundle
+import app.cendekia.contracts.TaskConstraints
 import app.cendekia.platform.glossary.GlossaryContent
 import app.cendekia.platform.index.IndexContent
+import app.cendekia.platform.download.DOWNLOAD_WORK_ID
 import app.cendekia.platform.download.DownloadContent
+import app.cendekia.platform.download.DownloadWorker
 import app.cendekia.platform.keys.KeysContent
 import app.cendekia.platform.opportunity.OpportunityContent
 import app.cendekia.platform.privacy.PrivacyContent
@@ -102,7 +105,14 @@ class PlatformModule : FeatureModule {
         SettingsSection(title = R.string.plat_privacy_title, order = 30) { PrivacyContent() },
     )
 
-    override fun registerTasks(tasks: BackgroundTasks) = Unit
+    override fun registerTasks(tasks: BackgroundTasks) {
+        tasks.periodic(
+            id = DOWNLOAD_WORK_ID,
+            everyHours = 6,
+            constraints = TaskConstraints(wifiOnly = true, requiresCharging = true),
+            worker = DownloadWorker::class.java,
+        )
+    }
 
     override fun services(): ServiceBundle = ServiceBundle()
 
