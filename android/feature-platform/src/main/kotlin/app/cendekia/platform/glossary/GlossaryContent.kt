@@ -1,5 +1,6 @@
 package app.cendekia.platform.glossary
 
+import app.cendekia.platform.core.ffiGlossaryRepository
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,7 +43,7 @@ object UnwiredGlossaryRepository : GlossaryRepository {
 }
 
 @Composable
-fun GlossaryContent(repo: GlossaryRepository = UnwiredGlossaryRepository) {
+fun GlossaryContent(repo: GlossaryRepository = ffiGlossaryRepository()) {
     val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var hits by remember { mutableStateOf<List<GlossaryHit>>(emptyList()) }

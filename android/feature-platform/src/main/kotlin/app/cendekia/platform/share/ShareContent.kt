@@ -3,6 +3,7 @@ package app.cendekia.platform.share
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import app.cendekia.platform.core.ffiShareRepository
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,7 +50,7 @@ object UnwiredShareRepository : ShareRepository {
 }
 
 @Composable
-fun ShareContent(repo: ShareRepository = UnwiredShareRepository) {
+fun ShareContent(repo: ShareRepository = ffiShareRepository()) {
     val context: Context = LocalContext.current
     val scope = rememberCoroutineScope()
     var export by remember { mutableStateOf<ShareExport?>(null) }

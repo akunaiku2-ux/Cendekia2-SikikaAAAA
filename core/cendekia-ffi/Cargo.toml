@@ -13,4 +13,8 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 cendekia-platform = { path = "../cendekia-platform" }
 cendekia-types = { path = "../cendekia-types" }
-uniffi.workspace = true
+uniffi = { workspace = true, features = ["cli"] }
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"

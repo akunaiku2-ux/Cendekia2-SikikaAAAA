@@ -35,4 +35,35 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.zxing.core)
+    implementation(libs.kotlinx.coroutines.android)
+    // UniFFI memanggil pustaka native lewat JNA (dibutuhkan binding yang dibangkitkan).
+    implementation(libs.jna) { artifact { type = "aar" } }
 }
+
+// Pustaka Rust (cendekia-ffi) dan binding Kotlin dibangun saat Gradle berjalan, tidak di-commit.
+val ffiKotlinDir = layout.buildDirectory.dir("generated/uniffi/kotlin")
+val ffiJniDir = layout.buildDirectory.dir("generated/uniffi/jniLibs")
+
+val buildCoreFfi by tasks.registering(Exec::class) {
+    workingDir = rootProject.projectDir.parentFile
+    commandLine(
+        "bash",
+        "tools/ffi/build_android.sh",
+        ffiJniDir.get().asFile.absolutePath,
+        ffiKotlinDir.get().asFile.absolutePath,
+    )
+    outputs.dir(ffiJniDir)
+    outputs.dir(ffiKotlinDir)
+    // Input: sumber Rust. Tanpa ini Gradle tidak tahu kapan binding harus dibangun ulang.
+    inputs.dir(rootProject.projectDir.parentFile.resolve("core"))
+    inputs.file(rootProject.projectDir.parentFile.resolve("Cargo.toml"))
+    inputs.file(rootProject.projectDir.parentFile.resolve("tools/ffi/build_android.sh"))
+}
+
+android.sourceSets.getByName("main") {
+    kotlin.srcDir(ffiKotlinDir)
+    jniLibs.srcDir(ffiJniDir)
+}
+
+tasks.matching { it.name.matches(Regex("(compile|merge|generate|pre).*(Kotlin|JniLib|Build|Sources).*")) }
+    .configureEach { dependsOn(buildCoreFfi) }
