@@ -274,6 +274,9 @@ fn base64_decode(s: &str) -> Result<Vec<u8>> {
                 pad += 1;
                 0
             } else {
+                if pad > 0 {
+                    return Err(invalid("padding base64 tidak valid"));
+                }
                 B64.iter()
                     .position(|&x| x == ch)
                     .ok_or_else(|| invalid("karakter base64 tidak valid"))? as u32
