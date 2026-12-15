@@ -9,5 +9,6 @@
 - **Geometri**: `data/geoBoundaries-IDN-ADM2_simplified.geojson` (geoBoundaries, lisensi ODbL, HDX).
 - **Cara cocok**: nama yang dinormalisasi, lalu bila ada kembar dipilih poligon dengan IoU terbesar; alias untuk nama yang berbeda (lihat kolom `catatan`).
 - **status**: `ok` = jarak pusat poligon <= 0,3 derajat dan IoU >= 0,05; `tinjau` = perlu dicek manual; `bukan_wilayah` = danau/hutan/waduk, tidak diwarnai.
-- Hasil: 519 fitur; 493 `ok`, 21 `tinjau`, 5 `bukan_wilayah`; 514 kabupaten/kota tercakup tanpa duplikat.
+- Hasil: 519 fitur; 502 `ok`, 12 `tinjau`, 5 `bukan_wilayah`; 514 kabupaten/kota tercakup tanpa duplikat.
+- Naik ke `ok` lewat verifikasi titik perwakilan (`tools/geo/verifikasi_titik.py`): titik perwakilan poligon geoBoundaries berada di dalam kabupaten/kota, dan IoU >= 0,3 atau sebaliknya.
 - Kode BPS belum dipakai: daftar kode BPS (SIG BPS 2026, Kaggle) tidak bisa diunduh dari sandbox. Kolom `kode_kemendagri` harus dipetakan ke kode BPS sebelum angka BPS dipakai.
