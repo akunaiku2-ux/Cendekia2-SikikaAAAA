@@ -1,0 +1,4 @@
+# Binding Kotlin untuk minSdk 26. Dengan `android = true`, pembangkit memeriksa Build.VERSION.SDK_INT
+# dan memakai cleaner JNA di bawah API 34, sehingga tidak memanggil java.lang.ref.Cleaner (API 33) di API 26–32.
+[bindings.kotlin]
+android = true

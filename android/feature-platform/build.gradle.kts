@@ -19,7 +19,7 @@ android {
     }
 
     lint {
-        // Binding UniFFI yang dibangkitkan memakai java.lang.ref.Cleaner (API 33); hanya berkas itu yang diabaikan.
+        // Binding UniFFI dibangkitkan dengan android = true (core/cendekia-ffi/uniffi.toml); tanpa pengabaian NewApi.
         lintConfig = file("lint.xml")
     }
 

@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <lint>
-    <!-- Berkas binding UniFFI yang dibangkitkan (build/generated/uniffi) memakai java.lang.ref.Cleaner.
-         Galat NewApi hanya diabaikan untuk berkas itu. Di API 26-32, pembukaan CendekiaCore gagal dan
-         repositori Android menangkapnya (runCatching), jadi aplikasi tidak crash; lihat docs/limits/A1.md. -->
-    <issue id="NewApi">
-        <ignore path="build/generated/uniffi/**" />
-        <ignore path="**/uniffi/**" />
-    </issue>
+    <!-- Binding UniFFI dibangkitkan dengan `android = true` (core/cendekia-ffi/uniffi.toml), sehingga
+         tidak ada pengabaian NewApi. CI yang membuktikan lint tetap bersih untuk minSdk 26. -->
 </lint>
