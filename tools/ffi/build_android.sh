@@ -21,3 +21,12 @@ cargo run -q -p cendekia-ffi --bin uniffi-bindgen -- generate \
   --language kotlin \
   --no-format \
   --out-dir "$kt_out"
+
+# Galat jelas bila pembangkit tidak menulis berkas Kotlin (jalur keluaran berbeda dari yang diharapkan).
+kt_files="$(find "$kt_out" -name '*.kt' -print)"
+if [[ -z "$kt_files" ]]; then
+  echo "galat: binding Kotlin tidak dihasilkan di $kt_out" >&2
+  exit 1
+fi
+echo "Binding Kotlin:"
+echo "$kt_files"
