@@ -105,8 +105,44 @@ pub fn merge_similar(
             .unwrap_or(std::cmp::Ordering::Equal)
             .then_with(|| a.title.cmp(&b.title))
     });
-    out.dedup_by(|a, b| normalize::fold_title(&a.title) == normalize::fold_title(&b.title));
+    out = dedup_by_tokens(out);
     out.truncate(25);
+    out
+}
+
+/// Sidik jari judul: token konten unik terurut (tanpa stopword) sehingga judul yang hanya
+/// berbeda kata fungsi ("di", kapitalisasi) dianggap satu entri.
+fn title_fingerprint(title: &str) -> String {
+    let mut toks = title_tokens(title);
+    toks.sort();
+    toks.dedup();
+    toks.join(" ")
+}
+
+fn metadata_richness(s: &SimilarTitle) -> u8 {
+    u8::from(s.doi.is_some())
+        + u8::from(s.campus.is_some())
+        + u8::from(s.repo.is_some())
+        + u8::from(s.url.is_some())
+}
+
+/// Menggabungkan entri berjudul sepadan: metadata paling lengkap dipertahankan (DOI/menara),
+/// kemiripan diambil yang tertinggi.
+fn dedup_by_tokens(entries: Vec<SimilarTitle>) -> Vec<SimilarTitle> {
+    let mut out: Vec<SimilarTitle> = Vec::new();
+    for e in entries {
+        let fp = title_fingerprint(&e.title);
+        if let Some(existing) = out.iter_mut().find(|x| title_fingerprint(&x.title) == fp) {
+            existing.similarity = existing.similarity.max(e.similarity);
+            if metadata_richness(&e) > metadata_richness(existing) {
+                let sim = existing.similarity;
+                *existing = e;
+                existing.similarity = sim;
+            }
+        } else {
+            out.push(e);
+        }
+    }
     out
 }
 

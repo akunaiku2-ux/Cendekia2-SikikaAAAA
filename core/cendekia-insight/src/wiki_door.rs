@@ -115,7 +115,7 @@ pub fn find_doi(text: &str) -> Option<String> {
         .take_while(|c| !c.is_whitespace() && !matches!(c, '|' | '}' | ']' | '<' | '"' | ',' | ';'))
         .collect();
     let candidate = candidate.trim_end_matches('.');
-    if candidate.contains('/') && candidate.len() >= 7 {
+    if candidate.contains('/') && candidate.len() >= 6 {
         Some(util::norm_doi(candidate))
     } else {
         None
@@ -162,8 +162,12 @@ pub fn find_url(text: &str) -> Option<String> {
     for token in text.split(|c: char| c.is_whitespace() || matches!(c, '|' | '}' | ']' | '<' | '>'))
     {
         let t = token.trim_matches(['[', ']', '"', '\'']);
-        if t.starts_with("http://") || t.starts_with("https://") {
-            return Some(t.trim_end_matches('.').to_string());
+        let Some(start) = t.find("https://").or_else(|| t.find("http://")) else {
+            continue;
+        };
+        let url = t[start..].trim_end_matches(['.', ',', ';']);
+        if url.len() > 8 {
+            return Some(url.to_string());
         }
     }
     None
