@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+  <responseDate>2026-12-14T00:00:00Z</responseDate>
+  <ListRecords>
+    <record>
+      <header>
+        <identifier>oai:repo.example.ac.id:1001</identifier>
+        <datestamp>2026-11-02</datestamp>
+      </header>
+      <metadata>
+        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+          <dc:title>Analisis Kredit Mikro di Aceh</dc:title>
+          <dc:creator>Siti Aminah</dc:creator>
+          <dc:date>2021-08-17</dc:date>
+          <dc:type>Thesis</dc:type>
+          <dc:identifier>https://repo.example.ac.id/1001</dc:identifier>
+          <dc:identifier>doi:10.1234/abc.2021.001</dc:identifier>
+          <dc:description>Penelitian tentang kredit mikro &amp; UMKM.</dc:description>
+          <dc:subject>ekonomi</dc:subject>
+          <dc:subject>keuangan</dc:subject>
+          <dc:language>id</dc:language>
+        </oai_dc:dc>
+      </metadata>
+    </record>
+    <record>
+      <header status="deleted">
+        <identifier>oai:repo.example.ac.id:1002</identifier>
+        <datestamp>2026-11-05</datestamp>
+      </header>
+    </record>
+    <resumptionToken>TOKEN-ABC-2</resumptionToken>
+  </ListRecords>
+</OAI-PMH>
