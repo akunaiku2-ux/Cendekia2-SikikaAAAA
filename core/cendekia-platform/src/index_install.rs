@@ -7,7 +7,7 @@
 
 use cendekia_index::manifest::{self, Manifest, ShardEntry};
 use cendekia_index::ShardIndex;
-use cendekia_types::{DownloadRequest, Error, Result};
+use cendekia_types::{DownloadRequest, Error, IndexApi, Result};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -225,7 +225,6 @@ impl IndexInstaller {
 mod tests {
     use super::*;
     use cendekia_index::shard::{ShardRow, ShardWriter};
-    use cendekia_types::IndexApi;
 
     fn tmp(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("cendekia-idx-{name}-{}", std::process::id()));
