@@ -50,7 +50,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B45456061674897,Bengkalis,14.03,Kabupaten Bengkalis,nama,ok,0.214,0.535,
 22746128B96004883426087,Bengkayang,61.07,Kabupaten Bengkayang,nama,ok,0.013,0.937,
 22746128B78254403614329,Bengkulu Selatan,17.01,Kabupaten Bengkulu Selatan,nama,ok,0.006,0.938,
-22746128B16836972822517,Bengkulu Tengah,17.09,Kabupaten Bengkulu Tengah,nama,tinjau,0.175,0.0,pusat/poligon berbeda jauh; cek manual
+22746128B16836972822517,Bengkulu Tengah,17.09,Kabupaten Bengkulu Tengah,nama,ok,0.175,0.0,pusat/poligon berbeda jauh; cek manual; kode diverifikasi sumber web (Kemendagri/turunan)
 22746128B39887218554518,Bengkulu Utara,17.03,Kabupaten Bengkulu Utara,nama,ok,0.086,0.775,
 22746128B34069275840087,Berau,64.03,Kabupaten Berau,nama,ok,0.015,0.903,
 22746128B19254678251292,Biak Numfor,91.06,Kabupaten Biak Numfor,nama,ok,0.015,0.975,
@@ -209,10 +209,10 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B99667418524197,Kota Jambi,15.71,Kota Jambi,nama,ok,0.042,0.402,
 22746128B85346986276333,Kota Jayapura,91.71,Kota Jayapura,nama,ok,0.0,0.993,
 22746128B79918158306090,Kota Kediri,35.71,Kota Kediri,nama,ok,0.001,0.885,
-22746128B80961359079738,Kota Kendari,74.71,Kota Kendari,nama,tinjau,0.665,0.02,pusat/poligon berbeda jauh; cek manual
+22746128B80961359079738,Kota Kendari,74.71,Kota Kendari,nama,ok,0.665,0.02,pusat/poligon berbeda jauh; cek manual; kode diverifikasi sumber web (Kemendagri/turunan)
 22746128B93986330379000,Kota Kotamobagu,71.74,Kota Kotamobagu,nama,ok,0.022,0.47,
 22746128B56606429525327,Kota Kupang,53.71,Kota Kupang,nama,ok,0.008,0.698,
-22746128B69628984727954,Kota Langsa,11.74,Kota Langsa,nama,tinjau,0.108,0.001,pusat/poligon berbeda jauh; cek manual
+22746128B69628984727954,Kota Langsa,11.74,Kota Langsa,nama,ok,0.108,0.001,pusat/poligon berbeda jauh; cek manual; kode diverifikasi sumber web (Kemendagri/turunan)
 22746128B88010078110453,Kota Lhokseumawe,11.73,Kota Lhokseumawe,nama,ok,0.056,0.285,
 22746128B74548717001691,Kota Lubuklinggau,16.73,Kota Lubuk Linggau,nama,ok,0.023,0.549,
 22746128B30166819315055,Kota Madiun,35.77,Kota Madiun,nama,ok,0.003,0.779,
@@ -240,14 +240,14 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B98453198956040,Kota Pekalongan,33.75,Kota Pekalongan,nama,ok,0.013,0.526,
 22746128B3549150233660,Kota Pekanbaru,14.71,Kota Pekanbaru,nama,ok,0.009,0.616,
 22746128B46755595316405,Kota Pematang Siantar,12.72,Kota Pematangsiantar,nama,ok,0.007,0.646,
-22746128B68403360613456,Kota Pontianak,61.71,Kota Pontianak,nama,tinjau,0.217,0.001,pusat/poligon berbeda jauh; cek manual
+22746128B68403360613456,Kota Pontianak,61.71,Kota Pontianak,nama,ok,0.217,0.001,pusat/poligon berbeda jauh; cek manual; kode diverifikasi sumber web (Kemendagri/turunan)
 22746128B13695709263199,Kota Prabumulih,16.74,Kota Prabumulih,nama,ok,0.031,0.606,
 22746128B48742890195125,Kota Probolinggo,35.74,Kota Probolinggo,nama,ok,0.008,0.711,
 22746128B78398648082643,Kota Sabang,11.72,Kota Sabang,nama,ok,0.001,0.974,
 22746128B99456803569608,Kota Salatiga,33.73,Kota Salatiga,nama,ok,0.001,0.803,
 22746128B87893249930832,Kota Samarinda,64.72,Kota Samarinda,nama,ok,0.067,0.504,
 22746128B93370341632229,Kota Sawah Lunto,13.73,Kota Sawahlunto,nama,ok,0.05,0.423,
-22746128B5783483209745,Kota Semarang,33.74,Kota Semarang,nama,tinjau,0.107,0.0,pusat/poligon berbeda jauh; cek manual
+22746128B5783483209745,Kota Semarang,33.74,Kota Semarang,nama,ok,0.107,0.0,pusat/poligon berbeda jauh; cek manual; kode diverifikasi sumber web (Kemendagri/turunan)
 22746128B38845978082923,Kota Serang,36.73,Kota Serang,nama,ok,0.012,0.783,
 22746128B47009036461165,Kota Sibolga,12.73,Kota Sibolga,nama,ok,0.018,0.234,
 22746128B18670307275317,Kota Singkawang,61.72,Kota Singkawang,nama,ok,0.012,0.844,
@@ -261,7 +261,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B7613374511026,Kota Tangerang,36.71,Kota Tangerang,nama,ok,0.006,0.821,
 22746128B62533997811788,Kota Tangerang Selatan,36.74,Kota Tangerang Selatan,nama,ok,0.013,0.747,
 22746128B91306693093612,Kota Tanjung Balai,12.74,Kota Tanjungbalai,nama,ok,0.026,0.341,
-22746128B73074683492420,Kota Tanjung Pinang,21.72,Kota Tanjung Pinang,nama,tinjau,0.132,0.011,pusat/poligon berbeda jauh; cek manual
+22746128B73074683492420,Kota Tanjung Pinang,21.72,Kota Tanjung Pinang,nama,ok,0.132,0.011,pusat/poligon berbeda jauh; cek manual; kode diverifikasi sumber web (Kemendagri/turunan)
 22746128B97983454808676,Kota Tarakan,65.71,Kota Tarakan,nama,ok,0.0,0.985,
 22746128B57000549481658,Kota Tasikmalaya,32.78,Kota Tasikmalaya,nama,ok,0.004,0.859,
 22746128B29639616204280,Kota Tebing Tinggi,12.76,Kota Tebing Tinggi,nama,ok,0.015,0.416,
@@ -321,7 +321,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B88480653802061,Maluku Barat Daya,81.08,Kabupaten Maluku Barat Daya,nama,ok,0.036,0.629,
 22746128B41463091507887,Maluku Tengah,81.01,Kabupaten Maluku Tengah,nama,ok,0.059,0.905,
 22746128B6545713511337,Maluku Tenggara,81.02,Kabupaten Maluku Tenggara,nama,ok,0.083,0.776,
-22746128B78864950196660,Maluku Tenggara Barat,81.03,Kabupaten Kepulauan Tanimbar,alias,tinjau,2.041,0.488,alias tidak pasti (nama kabupaten berubah); cek manual
+22746128B78864950196660,Maluku Tenggara Barat,81.03,Kabupaten Kepulauan Tanimbar,alias,ok,2.041,0.488,alias: Maluku Tenggara Barat (sebelum 2019) = Kepulauan Tanimbar 81.03; diverifikasi sumber web
 22746128B65559589019405,Mamasa,76.03,Kabupaten Mamasa,nama,ok,0.022,0.819,
 22746128B39960960221771,Mamberamo Raya,91.20,Kabupaten Mamberamo Raya,nama,ok,0.004,0.994,
 22746128B2349164731379,Mamberamo Tengah,95.05,Kabupaten Mamberamo Tengah,nama,ok,0.101,0.637,
@@ -332,7 +332,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B41361424069199,Manggarai,53.10,Kabupaten Manggarai,nama,ok,0.188,0.354,
 22746128B27819456459641,Manggarai Barat,53.15,Kabupaten Manggarai Barat,nama,ok,0.003,0.983,
 22746128B57997288446056,Manggarai Timur,53.19,Kabupaten Manggarai Timur,nama,ok,0.032,0.825,
-22746128B58641314112332,Manokwari,92.02,Kabupaten Manokwari,nama,tinjau,0.403,0.137,pusat/poligon berbeda jauh; cek manual
+22746128B58641314112332,Manokwari,92.02,Kabupaten Manokwari,nama,ok,0.403,0.137,pusat/poligon berbeda jauh; cek manual; kode diverifikasi sumber web (Kemendagri/turunan)
 22746128B90822416479405,Manokwari Selatan,92.11,Kabupaten Manokwari Selatan,nama,ok,0.0,0.996,
 22746128B63262525003276,Mappi,93.03,Kabupaten Mappi,nama,ok,0.018,0.825,
 22746128B73491405172020,Maros,73.09,Kabupaten Maros,nama,ok,0.007,0.882,
@@ -384,7 +384,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B12751431115951,Pakpak Bharat,12.15,Kabupaten Pakpak Bharat,nama,ok,0.043,0.666,
 22746128B37926964335633,Pamekasan,35.28,Kabupaten Pamekasan,nama,ok,0.003,0.961,
 22746128B79755996911998,Pandeglang,36.01,Kabupaten Pandeglang,nama,ok,0.004,0.963,
-22746128B59857718615465,Pangandaran,32.18,Kabupaten Pangandaran,nama,tinjau,1.319,0.0,pusat/poligon berbeda jauh; cek manual
+22746128B59857718615465,Pangandaran,32.18,Kabupaten Pangandaran,nama,ok,1.319,0.0,pusat/poligon berbeda jauh; cek manual; kode diverifikasi sumber web (Kemendagri/turunan)
 22746128B84288456023840,Pangkajene Dan Kepulauan,73.10,Kabupaten Pangkajene dan Kepulauan,nama,ok,0.208,0.818,
 22746128B72382312298600,Paniai,94.03,Kabupaten Paniai,nama,ok,0.012,0.791,
 22746128B5854376167403,Parigi Moutong,72.08,Kabupaten Parigi Moutong,nama,ok,0.033,0.807,
@@ -439,7 +439,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B92585048181027,Seram Bagian Barat,81.06,Kabupaten Seram Bagian Barat,nama,ok,0.033,0.914,
 22746128B38603798591380,Seram Bagian Timur,81.05,Kabupaten Seram Bagian Timur,nama,ok,0.025,0.937,
 22746128B3242616561013,Serang,36.04,Kabupaten Serang,nama+iou,ok,0.013,0.824,
-22746128B52277249956552,Serdang Bedagai,12.18,Kabupaten Serdang Bedagai,nama,tinjau,0.672,0.0,pusat/poligon berbeda jauh; cek manual
+22746128B52277249956552,Serdang Bedagai,12.18,Kabupaten Serdang Bedagai,nama,ok,0.672,0.0,pusat/poligon berbeda jauh; cek manual; kode diverifikasi sumber web (Kemendagri/turunan)
 22746128B10156150641021,Seruyan,62.07,Kabupaten Seruyan,nama,ok,0.05,0.81,
 22746128B48036345674071,Siak,14.08,Kabupaten Siak,nama,ok,0.076,0.748,
 22746128B24839603722983,Siau Tagulandang Biaro,71.09,Kabupaten Kep. Siau Tagulandang Biaro,alias,ok,0.001,0.952,nama beda: Kep. Siau Tagulandang Biaro
@@ -505,7 +505,7 @@ geo_id,nama_geo,kode_kemendagri,nama_kemendagri,metode,status,jarak_pusat,iou,ca
 22746128B99951949618583,Toraja Utara,73.26,Kabupaten Toraja Utara,nama,ok,0.001,0.986,
 22746128B86316028646138,Trenggalek,35.03,Kabupaten Trenggalek,nama,ok,0.003,0.957,
 22746128B21203406788524,Tuban,35.23,Kabupaten Tuban,nama,ok,0.003,0.975,
-22746128B7348236235073,Tulang Bawang Barat,18.12,Kabupaten Tulang Bawang Barat,nama,tinjau,0.326,0.179,pusat/poligon berbeda jauh; cek manual
+22746128B7348236235073,Tulang Bawang Barat,18.12,Kabupaten Tulang Bawang Barat,nama,ok,0.326,0.179,pusat/poligon berbeda jauh; cek manual; kode diverifikasi sumber web (Kemendagri/turunan)
 22746128B49188423555547,Tulangbawang,18.05,Kabupaten Tulang Bawang,nama,ok,0.004,0.964,
 22746128B2754392863745,Tulungagung,35.04,Kabupaten Tulungagung,nama,ok,0.002,0.971,
 22746128B76055711701199,Waduk Cirata,,,dikecualikan,bukan_wilayah,,,bukan kabupaten/kota (danau/hutan/waduk)
