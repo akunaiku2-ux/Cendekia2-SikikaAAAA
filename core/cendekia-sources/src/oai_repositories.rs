@@ -1,5 +1,6 @@
 //! Daftar repositori OAI-PMH (F04). Sumber utama: `data/oai_repositories.json` (milik Agen 1);
-//! bila kosong, dipakai daftar kurasi lokal `data/discovery/oai_repositories_curated.json` (Agen 2).
+//! bila kosong, dipakai daftar kurasi lokal `data/discovery/oai_repositories_curated.json` (Agen 2)
+//! lewat [`load_or_curated`].
 
 use crate::oai::{default_endpoint, OaiProvider};
 use cendekia_types::{Error, Kind, Result};
@@ -120,6 +121,25 @@ pub fn alive(entries: &[RepoEntry]) -> Vec<RepoEntry> {
     entries.iter().filter(|e| e.is_alive()).cloned().collect()
 }
 
+/// Daftar kurasi lokal yang dibundel (`data/discovery/oai_repositories_curated.json`): 15
+/// repositori kampus dan jurnal OJS Indonesia yang endpoint `verb=Identify`-nya diverifikasi.
+pub fn curated() -> Vec<RepoEntry> {
+    parse_repositories(CURATED_JSON).unwrap_or_default()
+}
+
+/// Memuat daftar dari JSON pemanggil (mis. `data/oai_repositories.json`); bila kosong atau tidak
+/// terbaca, kembali ke [`curated`].
+pub fn load_or_curated(external_json: &str) -> Vec<RepoEntry> {
+    let external = parse_repositories(external_json).unwrap_or_default();
+    if external.is_empty() {
+        curated()
+    } else {
+        external
+    }
+}
+
+const CURATED_JSON: &str = include_str!("../../../data/discovery/oai_repositories_curated.json");
+
 /// Membentuk penyedia OAI-PMH untuk satu entri.
 pub fn provider_for(entry: &RepoEntry) -> OaiProvider {
     let mut p = OaiProvider::new(
@@ -161,5 +181,30 @@ mod tests {
     fn empty_array_is_empty_list() {
         assert!(parse_repositories("[]").expect("empty").is_empty());
         assert!(parse_repositories("").expect("blank").is_empty());
+    }
+
+    #[test]
+    fn curated_list_is_verified_and_non_empty() {
+        let entries = curated();
+        assert!(entries.len() >= 10, "entri kurasi: {}", entries.len());
+        assert_eq!(alive(&entries).len(), entries.len());
+        for e in &entries {
+            assert!(e.endpoint().starts_with("https://"), "{}", e.name);
+            assert!(!e.id_or_slug().is_empty(), "{}", e.name);
+            assert!(e.endpoint().contains("/oai"), "{}", e.name);
+        }
+        assert!(entries.iter().any(|e| e.kinds().contains(&Kind::Thesis)));
+        assert!(entries.iter().any(|e| e.kinds().contains(&Kind::Article)));
+    }
+
+    #[test]
+    fn external_list_wins_and_empty_falls_back_to_curated() {
+        let ext = r#"[{"name":"Repo X","base_url":"https://repo.x.ac.id","software":"dspace"}]"#;
+        let picked = load_or_curated(ext);
+        assert_eq!(picked.len(), 1);
+        assert_eq!(picked[0].name, "Repo X");
+        let fallback = load_or_curated("[]");
+        assert_eq!(fallback.len(), curated().len());
+        assert_eq!(load_or_curated("{rusak").len(), curated().len());
     }
 }

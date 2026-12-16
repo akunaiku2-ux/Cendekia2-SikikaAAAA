@@ -1,6 +1,6 @@
-//! Lencana SINTA (F14/F05) dari berkas statis opsional `data/sinta_journals.json`.
-//! Berkas hanya boleh diisi dari sumber yang lisensi/syaratnya mengizinkan penggunaan ulang
-//! (dokumen 5.6); bila kosong, lencana tidak ditampilkan.
+//! Lencana SINTA (F14/F05) dari berkas statis opsional `data/sinta_journals.json`, dibundel lewat
+//! [`SintaIndex::bundled`]. Berkas hanya boleh diisi dari sumber yang lisensi/syaratnya mengizinkan
+//! penggunaan ulang (dokumen 5.6); bila kosong (`[]`), lencana tidak ditampilkan.
 
 use cendekia_types::{Badge, Error, Result};
 use serde::Deserialize;
@@ -76,7 +76,24 @@ pub fn issn_is_valid(raw: &str) -> bool {
     rem == check_val
 }
 
+/// Berkas data statis SINTA yang dibundel (lihat `data/discovery/sinta_journals.source.md`).
+pub const BUNDLED_JSON: &str = include_str!("../../../data/sinta_journals.json");
+
 impl SintaIndex {
+    /// Indeks dari berkas statis yang dibundel; kosong bila berkas `[]`.
+    pub fn bundled() -> Self {
+        Self::parse(BUNDLED_JSON).unwrap_or_default()
+    }
+
+    /// Jumlah jurnal dalam indeks.
+    pub fn len(&self) -> usize {
+        self.by_issn.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.by_issn.is_empty()
+    }
+
     pub fn parse(json: &str) -> Result<Self> {
         let trimmed = json.trim();
         if trimmed.is_empty() {
@@ -135,6 +152,13 @@ mod tests {
         assert!(!issn_is_valid("1234"));
         assert_eq!(norm_issn("03785955").as_deref(), Some("0378-5955"));
         assert_eq!(norm_issn("2049-363x").as_deref(), Some("2049-363X"));
+    }
+
+    #[test]
+    fn bundled_file_is_empty_and_shows_no_badges() {
+        let idx = SintaIndex::bundled();
+        assert!(idx.is_empty());
+        assert!(idx.badge_for_issn("0378-5955").is_none());
     }
 
     #[test]

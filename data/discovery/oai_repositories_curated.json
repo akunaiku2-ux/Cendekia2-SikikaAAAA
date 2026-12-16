@@ -1,0 +1,171 @@
+[
+  {
+    "id": "uny",
+    "name": "Lumbung Pustaka UNY",
+    "base_url": "https://eprints.uny.ac.id",
+    "oai_endpoint": "https://eprints.uny.ac.id/cgi/oai2",
+    "software": "eprints",
+    "provinsi": "Daerah Istimewa Yogyakarta",
+    "jenis": "thesis",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "uii-dspace",
+    "name": "DSpace UII",
+    "base_url": "https://dspace.uii.ac.id",
+    "oai_endpoint": "https://dspace.uii.ac.id/oai/request",
+    "software": "dspace",
+    "provinsi": "Daerah Istimewa Yogyakarta",
+    "jenis": "thesis",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "uin-suka",
+    "name": "Institutional Repository UIN Sunan Kalijaga Yogyakarta",
+    "base_url": "https://digilib.uin-suka.ac.id",
+    "oai_endpoint": "https://digilib.uin-suka.ac.id/cgi/oai2",
+    "software": "eprints",
+    "provinsi": "Daerah Istimewa Yogyakarta",
+    "jenis": "thesis",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "ar-raniry",
+    "name": "Repository Universitas Islam Negeri Ar-Raniry Banda Aceh",
+    "base_url": "https://repository.ar-raniry.ac.id",
+    "oai_endpoint": "https://repository.ar-raniry.ac.id/cgi/oai2",
+    "software": "eprints",
+    "provinsi": "Aceh",
+    "jenis": "thesis",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "upertis",
+    "name": "Repository Universitas Perintis Indonesia",
+    "base_url": "https://repo.upertis.ac.id",
+    "oai_endpoint": "https://repo.upertis.ac.id/cgi/oai2",
+    "software": "eprints",
+    "provinsi": "Sumatera Barat",
+    "jenis": "thesis",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "um-palembang",
+    "name": "Repository Universitas Muhammadiyah Palembang",
+    "base_url": "https://repository.um-palembang.ac.id",
+    "oai_endpoint": "https://repository.um-palembang.ac.id/cgi/oai2",
+    "software": "eprints",
+    "provinsi": "Sumatera Selatan",
+    "jenis": "thesis",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "uin-suska",
+    "name": "Universitas Islam Negeri Sultan Syarif Kasim Riau Repository",
+    "base_url": "https://repository.uin-suska.ac.id",
+    "oai_endpoint": "https://repository.uin-suska.ac.id/cgi/oai2",
+    "software": "eprints",
+    "provinsi": "Riau",
+    "jenis": "thesis",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "umm",
+    "name": "UMM Institutional Repository",
+    "base_url": "https://eprints.umm.ac.id",
+    "oai_endpoint": "https://eprints.umm.ac.id/cgi/oai2",
+    "software": "eprints",
+    "provinsi": "Jawa Timur",
+    "jenis": "thesis",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "ums",
+    "name": "UMS ETD-db",
+    "base_url": "https://eprints.ums.ac.id",
+    "oai_endpoint": "https://eprints.ums.ac.id/cgi/oai2",
+    "software": "eprints",
+    "provinsi": "Jawa Tengah",
+    "jenis": "thesis",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "ipb",
+    "name": "IPB Scientific Repository",
+    "base_url": "https://repository.ipb.ac.id",
+    "oai_endpoint": "https://repository.ipb.ac.id/oai/request",
+    "software": "dspace",
+    "provinsi": "Jawa Barat",
+    "jenis": "thesis",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "ut",
+    "name": "Universitas Terbuka Repository",
+    "base_url": "https://repository.ut.ac.id",
+    "oai_endpoint": "https://repository.ut.ac.id/cgi/oai2",
+    "software": "eprints",
+    "provinsi": "Banten",
+    "jenis": "thesis",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "uii-ajie",
+    "name": "Asian Journal of Innovation and Entrepreneurship (AJIE)",
+    "base_url": "https://journal.uii.ac.id/ajie",
+    "oai_endpoint": "https://journal.uii.ac.id/ajie/oai",
+    "software": "ojs",
+    "ojs_journal": "ajie",
+    "provinsi": "Daerah Istimewa Yogyakarta",
+    "jenis": "journal",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "ugm-jsp",
+    "name": "Jurnal Ilmu Sosial dan Ilmu Politik",
+    "base_url": "https://journal.ugm.ac.id/jsp",
+    "oai_endpoint": "https://journal.ugm.ac.id/jsp/oai",
+    "software": "ojs",
+    "ojs_journal": "jsp",
+    "provinsi": "Daerah Istimewa Yogyakarta",
+    "jenis": "journal",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "upi-ijpe",
+    "name": "Indonesian Journal of Primary Education",
+    "base_url": "https://ejournal.upi.edu/index.php/IJPE",
+    "oai_endpoint": "https://ejournal.upi.edu/index.php/IJPE/oai",
+    "software": "ojs",
+    "ojs_journal": "IJPE",
+    "provinsi": "Jawa Barat",
+    "jenis": "journal",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  },
+  {
+    "id": "unair-jaki",
+    "name": "Indonesian Journal of Health Administration (Jurnal Administrasi Kesehatan Indonesia)",
+    "base_url": "https://e-journal.unair.ac.id/JAKI",
+    "oai_endpoint": "https://e-journal.unair.ac.id/JAKI/oai",
+    "software": "ojs",
+    "ojs_journal": "JAKI",
+    "provinsi": "Jawa Timur",
+    "jenis": "journal",
+    "status": "sehat",
+    "last_checked": "2026-12-16"
+  }
+]
