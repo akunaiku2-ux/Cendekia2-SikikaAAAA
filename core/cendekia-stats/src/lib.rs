@@ -2,9 +2,15 @@ use cendekia_types::{Error, Result};
 use std::collections::BTreeMap;
 
 const MAX_CSV_BYTES: usize = 20 * 1024 * 1024;
+const MIN_POWER_ALPHA: f64 = 0.0001;
+const MAX_POWER_ALPHA: f64 = 0.2;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct SampleEstimate { pub n: f64, pub formula: &'static str, pub assumptions: Vec<String> }
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TTestDesign { Independent, Paired }
+#[derive(Debug, Clone, PartialEq)]
+pub struct TTestPowerEstimate { pub design: TTestDesign, pub sample_size: u32, pub degrees_freedom: u32, pub effect_size: f64, pub alpha: f64, pub target_power: f64, pub achieved_power: f64, pub formula: &'static str, pub assumptions: Vec<String> }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ResearchGoal { Difference, Association, Prediction }
@@ -48,6 +54,109 @@ pub fn krejcie_morgan(population:u64,chi_square:f64,proportion:f64,margin:f64)->
     let p=proportion;let n=chi_square*population as f64*p*(1.0-p)/(margin.powi(2)*(population as f64-1.0)+chi_square*p*(1.0-p));
     Ok(SampleEstimate{n:n.ceil(),formula:"s = χ² N P(1-P) / [d²(N-1) + χ²P(1-P)]",assumptions:vec!["Tabel/kuantil χ² dan margin harus dipilih sesuai tingkat keyakinan".into()]})
 }
+/// Menghitung power dua sisi untuk uji-t satu sampel berpasangan atau dua kelompok independen.
+/// Uji independen mengasumsikan ukuran kelompok sama dan ragam gabungan.
+pub fn t_test_power(design:TTestDesign,sample_size:u32,effect_size:f64,alpha:f64)->Result<f64>{
+    validate_power_inputs(sample_size,effect_size,alpha)?;
+    let degrees_freedom=match design{TTestDesign::Independent=>2.0*(sample_size as f64)-2.0,TTestDesign::Paired=>sample_size as f64-1.0};
+    let noncentrality=match design{TTestDesign::Independent=>effect_size*(sample_size as f64/2.0).sqrt(),TTestDesign::Paired=>effect_size*(sample_size as f64).sqrt()};
+    let critical=student_t_quantile(1.0-alpha/2.0,degrees_freedom);
+    Ok(noncentral_t_two_sided_power(critical,degrees_freedom,noncentrality))
+}
+
+/// Mencari ukuran sampel minimum sampai `max_sample_size`; untuk dua kelompok,
+/// ukuran ini berlaku per kelompok. Mengembalikan galat bila batas tidak mencukupi.
+pub fn solve_t_test_sample_size(design:TTestDesign,effect_size:f64,alpha:f64,target_power:f64,max_sample_size:u32)->Result<TTestPowerEstimate>{
+    if !effect_size.is_finite()||effect_size<=0.0||!alpha.is_finite()||alpha<MIN_POWER_ALPHA||alpha>MAX_POWER_ALPHA||!target_power.is_finite()||target_power<=alpha||target_power>=1.0||max_sample_size<2||max_sample_size>100_000{
+        return Err(Error::Invalid("parameter analisis daya uji-t tidak valid".into()));
+    }
+    let mut low=1u32;
+    let mut high=2u32.min(max_sample_size);
+    while t_test_power(design,high,effect_size,alpha)?<target_power&&high<max_sample_size{
+        low=high;
+        high=high.saturating_mul(2).min(max_sample_size);
+    }
+    let high_power=t_test_power(design,high,effect_size,alpha)?;
+    if high_power<target_power{return Err(Error::Invalid("batas ukuran sampel tidak mencapai power target".into()));}
+    while low+1<high{
+        let mid=low+(high-low)/2;
+        if t_test_power(design,mid,effect_size,alpha)? >= target_power{high=mid;}else{low=mid;}
+    }
+    let degrees_freedom=match design{TTestDesign::Independent=>2*high-2,TTestDesign::Paired=>high-1};
+    let (formula,assumptions)=match design{
+        TTestDesign::Independent=>("δ = d√(n/2), df = 2n−2; power dua sisi dari distribusi t non-sentral",vec!["Ukuran kelompok sama dan observasi independen".into(),"Ragam gabungan; ukuran efek Cohen d".into(),"Data tiap kelompok mendekati normal atau sampel cukup besar".into()]),
+        TTestDesign::Paired=>("δ = d√n, df = n−1; power dua sisi dari distribusi t non-sentral",vec!["Pasangan observasi cocok dan independen antar-pasangan".into(),"Selisih dalam pasangan mendekati normal".into(),"Ukuran efek Cohen d atas skor selisih".into()]),
+    };
+    Ok(TTestPowerEstimate{design,sample_size:high,degrees_freedom,effect_size,alpha,target_power,achieved_power:t_test_power(design,high,effect_size,alpha)?,formula,assumptions})
+}
+
+fn validate_power_inputs(sample_size:u32,effect_size:f64,alpha:f64)->Result<()>{
+    if sample_size<2||!effect_size.is_finite()||effect_size<=0.0||!alpha.is_finite()||alpha<MIN_POWER_ALPHA||alpha>MAX_POWER_ALPHA{return Err(Error::Invalid("parameter analisis daya uji-t tidak valid (alpha harus 0,0001–0,2)".into()));}
+    Ok(())
+}
+
+fn noncentral_t_two_sided_power(critical:f64,df:f64,delta:f64)->f64{
+    let upper=(1.0+12.0/(2.0*df).sqrt()).min(8.0);
+    let steps=4096usize;
+    let width=upper/steps as f64;
+    let density_constant=((1.0-df/2.0)*std::f64::consts::LN_2+(df/2.0)*df.ln()-ln_gamma(df/2.0)).exp();
+    let integrand=|z:f64|{
+        let density=if z==0.0{if (df-1.0).abs()<f64::EPSILON{density_constant}else{0.0}}else{(density_constant.ln()+(df-1.0)*z.ln()-df*z*z/2.0).exp()};
+        let lower=normal_cdf(-critical*z-delta);
+        let upper_tail=1.0-normal_cdf(critical*z-delta);
+        density*(lower+upper_tail)
+    };
+    let mut sum=integrand(0.0)+integrand(upper);
+    for index in 1..steps{
+        sum+=if index%2==0{2.0}else{4.0}*integrand(index as f64*width);
+    }
+    (sum*width/3.0).clamp(0.0,1.0)
+}
+
+fn student_t_quantile(probability:f64,df:f64)->f64{
+    let mut low=0.0;let mut high=1.0;
+    while student_t_cdf(high,df)<probability&&high<1.0e6{high*=2.0;}
+    for _ in 0..80{let mid=(low+high)/2.0;if student_t_cdf(mid,df)<probability{low=mid;}else{high=mid;}}
+    (low+high)/2.0
+}
+
+fn student_t_cdf(t:f64,df:f64)->f64{
+    let x=df/(df+t*t);
+    let tail=0.5*regularized_beta(x,df/2.0,0.5);
+    if t>=0.0{1.0-tail}else{tail}
+}
+
+fn normal_cdf(value:f64)->f64{0.5*(1.0+erf_approx(value/std::f64::consts::SQRT_2))}
+fn erf_approx(value:f64)->f64{
+    let sign=if value<0.0{-1.0}else{1.0};let x=value.abs();let t=1.0/(1.0+0.3275911*x);
+    let polynomial=(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t;
+    sign*(1.0-polynomial*(-x*x).exp())
+}
+fn regularized_beta(x:f64,a:f64,b:f64)->f64{
+    if x<=0.0{return 0.0;}if x>=1.0{return 1.0;}
+    let factor=(ln_gamma(a+b)-ln_gamma(a)-ln_gamma(b)+a*x.ln()+b*(1.0-x).ln()).exp();
+    if x<(a+1.0)/(a+b+2.0){factor*beta_fraction(x,a,b)/a}else{1.0-factor*beta_fraction(1.0-x,b,a)/b}
+}
+fn beta_fraction(x:f64,a:f64,b:f64)->f64{
+    let qab=a+b;let qap=a+1.0;let qam=a-1.0;let mut c=1.0;let mut d=1.0-qab*x/qap;
+    if d.abs()<1.0e-30{d=1.0e-30;}d=1.0/d;let mut h=d;
+    for m in 1..=200{
+        let m_f=m as f64;let m2=2.0*m_f;
+        let mut aa=m_f*(b-m_f)*x/((qam+m2)*(a+m2));
+        d=1.0+aa*d;if d.abs()<1.0e-30{d=1.0e-30;}c=1.0+aa/c;if c.abs()<1.0e-30{c=1.0e-30;}d=1.0/d;h*=d*c;
+        aa=-(a+m_f)*(qab+m_f)*x/((a+m2)*(qap+m2));
+        d=1.0+aa*d;if d.abs()<1.0e-30{d=1.0e-30;}c=1.0+aa/c;if c.abs()<1.0e-30{c=1.0e-30;}d=1.0/d;
+        let delta=d*c;h*=delta;if(delta-1.0).abs()<3.0e-14{break;}
+    }
+    h
+}
+fn ln_gamma(z:f64)->f64{
+    const COEFFICIENTS:[f64;9]=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+    let shifted=z-1.0;let mut sum=COEFFICIENTS[0];
+    for(index,coefficient)in COEFFICIENTS.iter().enumerate().skip(1){sum+=coefficient/(shifted+index as f64);}
+    let t=shifted+7.5;0.5*(2.0*std::f64::consts::PI).ln()+(shifted+0.5)*t.ln()-t+sum.ln()
+}
+
 fn valid_margin(e:f64)->bool{e.is_finite()&&e>0.0&&e<1.0}
 
 pub fn recommend_test(q:TestQuestion)->TestRecommendation{
@@ -128,6 +237,8 @@ pub fn ols(x:&[f64],y:&[f64])->Result<LinearRegression>{if x.len()!=y.len()||x.l
 fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mut row=Vec::new();let mut cell=String::new();let mut chars=text.chars().peekable();let mut quoted=false;while let Some(c)=chars.next(){match c{'"' if quoted&&chars.peek()==Some(&'"')=>{cell.push('"');chars.next();},'"'=>quoted=!quoted,',' if !quoted=>{row.push(std::mem::take(&mut cell));},'\n' if !quoted=>{row.push(std::mem::take(&mut cell));if row.iter().any(|v|!v.is_empty()){rows.push(std::mem::take(&mut row));}},'\r' if !quoted=>{},_=>cell.push(c)}}if quoted{return Err(Error::Invalid("kutip CSV tidak berpasangan".into()));}if !cell.is_empty()||!row.is_empty(){row.push(cell);rows.push(row);}Ok(rows)}
 
 #[cfg(test)]mod tests{use super::*;
+#[test]fn t_test_power_and_minimum_n_are_consistent(){let independent=t_test_power(TTestDesign::Independent,64,0.5,0.05).unwrap();assert!((independent-0.80145956).abs()<1e-6);let paired=t_test_power(TTestDesign::Paired,34,0.5,0.05).unwrap();assert!((paired-0.80777750).abs()<1e-6);let estimate=solve_t_test_sample_size(TTestDesign::Independent,0.5,0.05,0.8,500).unwrap();assert!(estimate.achieved_power>=0.8);assert!(t_test_power(TTestDesign::Independent,estimate.sample_size-1,0.5,0.05).unwrap()<0.8);}
+#[test]fn power_rejects_invalid_inputs_and_insufficient_limit(){assert!(t_test_power(TTestDesign::Paired,1,0.5,0.05).is_err());assert!(solve_t_test_sample_size(TTestDesign::Independent,0.5,0.05,0.8,2).is_err());}
 #[test]fn sample_estimators_are_positive_and_rounded(){let s=cochran_proportion(0.05,1.96,0.5,None).unwrap();assert_eq!(s.n,385.0);assert!(slovin(1000,0.05).unwrap().n>0.0);assert_eq!(yamane(1000,0.05).unwrap().n,slovin(1000,0.05).unwrap().n);assert!(krejcie_morgan(1000,3.841,0.5,0.05).unwrap().n>0.0);}
 #[test]fn csv_summary_and_linear_fit(){let report=analyze_csv(b"x,y\n1,2\n2,4\n3,6\n").unwrap();assert_eq!(report.rows,3);assert_eq!(report.numeric[0].mean,2.0);let fit=ols(&[1.0,2.0,3.0],&[2.0,4.0,6.0]).unwrap();assert!((fit.slope-2.0).abs()<1e-12);assert!((fit.r_squared-1.0).abs()<1e-12);}
 #[test]fn categorical_csv_reports_missing_and_ranked_frequencies(){let report=analyze_csv(b"score,group\n1,A\n2,B\n, A\n").unwrap();assert_eq!(report.numeric[0].missing,1);let group=&report.categorical[0];assert_eq!(group.column,"group");assert_eq!(group.missing,0);assert_eq!(group.categories[0],CategoryFrequency{value:"A".into(),count:2});assert_eq!(group.categories[1].count,1);}
