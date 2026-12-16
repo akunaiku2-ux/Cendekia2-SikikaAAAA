@@ -40,7 +40,7 @@ pub struct CategoricalSummary { pub column: String, pub count: usize, pub missin
 #[derive(Debug, Clone, PartialEq)]
 pub struct DatasetReport { pub headers: Vec<String>, pub rows: usize, pub numeric: Vec<NumericSummary>, pub categorical: Vec<CategoricalSummary> }
 #[derive(Debug, Clone, PartialEq)]
-pub struct LinearRegression { pub intercept: f64, pub slope: f64, pub r_squared: f64, pub standard_error_slope: f64, pub n: usize }
+pub struct LinearRegression { pub intercept: f64, pub slope: f64, pub r_squared: f64, pub standard_error_slope: f64, pub degrees_freedom: usize, pub p_value_slope: f64, pub n: usize }
 
 pub fn slovin(population:u64,margin:f64)->Result<SampleEstimate>{
     if population==0||!valid_margin(margin){return Err(Error::Invalid("populasi dan margin galat harus positif".into()));}
@@ -520,7 +520,25 @@ fn average_ranks(values:&[f64])->Result<Vec<f64>>{
     Ok(ranks)
 }
 
-pub fn ols(x:&[f64],y:&[f64])->Result<LinearRegression>{if x.len()!=y.len()||x.len()<3{return Err(Error::Invalid("OLS memerlukan minimal tiga pasangan".into()));}let mx=x.iter().sum::<f64>()/x.len() as f64;let my=y.iter().sum::<f64>()/y.len() as f64;let sxx=x.iter().map(|v|(v-mx).powi(2)).sum::<f64>();if sxx==0.0{return Err(Error::Invalid("prediktor konstan".into()));}let slope=x.iter().zip(y).map(|(a,b)|(a-mx)*(b-my)).sum::<f64>()/sxx;let intercept=my-slope*mx;let residual=y.iter().zip(x).map(|(b,a)|(b-(intercept+slope*a)).powi(2)).sum::<f64>();let total=y.iter().map(|b|(b-my).powi(2)).sum::<f64>();let r_squared=if total==0.0{1.0}else{1.0-residual/total};let standard_error_slope=(residual/(x.len()-2) as f64/sxx).sqrt();Ok(LinearRegression{intercept,slope,r_squared,standard_error_slope,n:x.len()})}
+pub fn ols(x:&[f64],y:&[f64])->Result<LinearRegression>{
+    if x.len()!=y.len()||x.len()<3{return Err(Error::Invalid("OLS memerlukan minimal tiga pasangan".into()));}
+    if x.iter().chain(y).any(|value|!value.is_finite()){return Err(Error::Invalid("OLS hanya menerima nilai hingga".into()));}
+    let mean_x=x.iter().sum::<f64>()/x.len() as f64;let mean_y=y.iter().sum::<f64>()/y.len() as f64;
+    let sum_squares_x=x.iter().map(|value|(value-mean_x).powi(2)).sum::<f64>();
+    if !sum_squares_x.is_finite()||sum_squares_x==0.0{return Err(Error::Invalid("prediktor OLS konstan atau di luar rentang numerik".into()));}
+    let slope=x.iter().zip(y).map(|(a,b)|(a-mean_x)*(b-mean_y)).sum::<f64>()/sum_squares_x;
+    let intercept=mean_y-slope*mean_x;
+    let residual=y.iter().zip(x).map(|(observed,predictor)|(observed-(intercept+slope*predictor)).powi(2)).sum::<f64>();
+    let total=y.iter().map(|observed|(observed-mean_y).powi(2)).sum::<f64>();
+    if !residual.is_finite()||!total.is_finite()||total==0.0{return Err(Error::Invalid("variansi residual atau luaran OLS tidak dapat dihitung".into()));}
+    let r_squared=(1.0-residual/total).clamp(0.0,1.0);
+    let degrees_freedom=x.len()-2;
+    let standard_error_slope=(residual/degrees_freedom as f64/sum_squares_x).sqrt();
+    let t_statistic=if standard_error_slope==0.0{f64::INFINITY}else{slope/standard_error_slope};
+    let p_value_slope=(2.0*(1.0-student_t_cdf(t_statistic.abs(),degrees_freedom as f64))).clamp(0.0,1.0);
+    if !intercept.is_finite()||!slope.is_finite()||!standard_error_slope.is_finite(){return Err(Error::Invalid("hasil regresi OLS di luar rentang numerik".into()));}
+    Ok(LinearRegression{intercept,slope,r_squared,standard_error_slope,degrees_freedom,p_value_slope,n:x.len()})
+}
 
 fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mut row=Vec::new();let mut cell=String::new();let mut chars=text.chars().peekable();let mut quoted=false;while let Some(c)=chars.next(){match c{'"' if quoted&&chars.peek()==Some(&'"')=>{cell.push('"');chars.next();},'"'=>quoted=!quoted,',' if !quoted=>{row.push(std::mem::take(&mut cell));},'\n' if !quoted=>{row.push(std::mem::take(&mut cell));if row.iter().any(|v|!v.is_empty()){rows.push(std::mem::take(&mut row));}},'\r' if !quoted=>{},_=>cell.push(c)}}if quoted{return Err(Error::Invalid("kutip CSV tidak berpasangan".into()));}if !cell.is_empty()||!row.is_empty(){row.push(cell);rows.push(row);}Ok(rows)}
 
@@ -533,7 +551,8 @@ fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mu
 #[test]fn power_rejects_invalid_inputs_and_insufficient_limit(){assert!(t_test_power(TTestDesign::Paired,1,0.5,0.05).is_err());assert!(solve_t_test_sample_size(TTestDesign::Independent,0.5,0.05,0.8,2).is_err());}
 #[test]fn anova_power_matches_independent_noncentral_f_reference(){let power=one_way_anova_power(3,53,0.25,0.05).unwrap();assert!((power-0.80488729).abs()<1e-6);let estimate=solve_one_way_anova_sample_size(3,0.25,0.05,0.8,500).unwrap();assert_eq!(estimate.sample_size_per_group,53);assert!(one_way_anova_power(3,52,0.25,0.05).unwrap()<0.8);assert!(estimate.achieved_power>=0.8);}
 #[test]fn sample_estimators_are_positive_and_rounded(){let s=cochran_proportion(0.05,1.96,0.5,None).unwrap();assert_eq!(s.n,385.0);assert!(slovin(1000,0.05).unwrap().n>0.0);assert_eq!(yamane(1000,0.05).unwrap().n,slovin(1000,0.05).unwrap().n);assert!(krejcie_morgan(1000,3.841,0.5,0.05).unwrap().n>0.0);}
-#[test]fn csv_summary_and_linear_fit(){let report=analyze_csv(b"x,y\n1,2\n2,4\n3,6\n").unwrap();assert_eq!(report.rows,3);assert_eq!(report.numeric[0].mean,2.0);let fit=ols(&[1.0,2.0,3.0],&[2.0,4.0,6.0]).unwrap();assert!((fit.slope-2.0).abs()<1e-12);assert!((fit.r_squared-1.0).abs()<1e-12);}
+#[test]fn csv_summary_and_linear_fit(){let report=analyze_csv(b"x,y\n1,2\n2,4\n3,6\n").unwrap();assert_eq!(report.rows,3);assert_eq!(report.numeric[0].mean,2.0);let fit=ols(&[1.0,2.0,3.0],&[2.0,4.0,6.0]).unwrap();assert!((fit.slope-2.0).abs()<1e-12);assert!((fit.r_squared-1.0).abs()<1e-12);assert_eq!(fit.degrees_freedom,1);assert_eq!(fit.p_value_slope,0.0);}
+#[test]fn ols_reports_t_test_p_value_and_rejects_undefined_input(){let fit=ols(&[1.0,2.0,3.0,4.0],&[1.0,2.0,2.0,4.0]).unwrap();assert!(fit.standard_error_slope>0.0);assert!((fit.p_value_slope-0.0766194831).abs()<1e-6);assert_eq!(fit.degrees_freedom,2);assert!(ols(&[1.0,2.0,3.0],&[4.0,4.0,4.0]).is_err());assert!(ols(&[1.0,f64::NAN,3.0],&[1.0,2.0,3.0]).is_err());}
 #[test]fn categorical_csv_reports_missing_and_ranked_frequencies(){let report=analyze_csv(b"score,group\n1,A\n2,B\n, A\n").unwrap();assert_eq!(report.numeric[0].missing,1);let group=&report.categorical[0];assert_eq!(group.column,"group");assert_eq!(group.missing,0);assert_eq!(group.categories[0],CategoryFrequency{value:"A".into(),count:2});assert_eq!(group.categories[1].count,1);}
 #[test]fn categorical_output_caps_long_tail(){let mut csv=String::from("label\n");for index in 0..25{csv.push_str(&format!("category-{index:02}\n"));}let report=analyze_csv(csv.as_bytes()).unwrap();assert_eq!(report.categorical[0].categories.len(),20);assert_eq!(report.categorical[0].other_count,5);}
 #[test]fn spearman_uses_average_ranks_for_ties(){assert!((spearman(&[1.0,1.0,2.0,2.0],&[10.0,10.0,20.0,20.0]).unwrap()-1.0).abs()<1e-12);assert_eq!(spearman(&[1.0,2.0,3.0],&[3.0,2.0,1.0]).unwrap(),-1.0);assert!(spearman(&[1.0,f64::NAN],&[1.0,2.0]).is_err());}
