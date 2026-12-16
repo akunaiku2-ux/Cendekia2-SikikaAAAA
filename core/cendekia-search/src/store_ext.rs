@@ -480,6 +480,86 @@ pub fn get_pref(store: &Store, key: &str) -> Result<Option<String>> {
     })
 }
 
+/// Kunci preferensi untuk urutan prioritas sumber (daftar ID dipisah koma).
+pub const PREF_SOURCE_ORDER: &str = "discovery_source_order";
+/// Kunci preferensi untuk sumber yang dinonaktifkan (daftar ID dipisah koma).
+pub const PREF_SOURCES_DISABLED: &str = "discovery_sources_disabled";
+/// Kunci preferensi untuk batas waktu per penyedia (detik).
+pub const PREF_SOURCE_TIMEOUT: &str = "discovery_source_timeout";
+/// Batas waktu penyedia bawaan (detik) sama dengan `engine::PROVIDER_TIMEOUT_SECS`.
+pub const DEFAULT_SOURCE_TIMEOUT_SECS: u64 = 20;
+/// Rentang batas waktu yang diterima (detik).
+pub const MIN_SOURCE_TIMEOUT_SECS: u64 = 5;
+pub const MAX_SOURCE_TIMEOUT_SECS: u64 = 60;
+
+/// Daftar ID dari preferensi dipisah koma (tanpa entri kosong/duplikat).
+fn csv_pref(store: &Store, key: &str) -> Result<Vec<String>> {
+    let raw = get_pref(store, key)?.unwrap_or_default();
+    let mut out: Vec<String> = Vec::new();
+    for part in raw.split(',') {
+        let id = part.trim().to_string();
+        if !id.is_empty() && !out.contains(&id) {
+            out.push(id);
+        }
+    }
+    Ok(out)
+}
+
+fn write_csv_pref(store: &Store, key: &str, ids: &[String]) -> Result<()> {
+    let mut clean: Vec<&str> = Vec::new();
+    for id in ids {
+        let t = id.trim();
+        if !t.is_empty() && !clean.contains(&t) {
+            clean.push(t);
+        }
+    }
+    set_pref(store, key, &clean.join(","))
+}
+
+/// Urutan prioritas sumber yang disimpan pengguna (indeks 0 = paling diutamakan).
+pub fn source_order(store: &Store) -> Result<Vec<String>> {
+    csv_pref(store, PREF_SOURCE_ORDER)
+}
+
+/// Menyimpan urutan prioritas sumber; urutan ini dipakai fan-out `engine`.
+pub fn set_source_order(store: &Store, ids: &[String]) -> Result<()> {
+    write_csv_pref(store, PREF_SOURCE_ORDER, ids)
+}
+
+/// Sumber yang dinonaktifkan pengguna lewat Pengaturan → Sumber aktif.
+pub fn disabled_sources(store: &Store) -> Result<Vec<String>> {
+    csv_pref(store, PREF_SOURCES_DISABLED)
+}
+
+/// Menyalakan/mematikan satu sumber di preferensi (id disimpan dalam huruf kecil).
+pub fn set_source_enabled(store: &Store, id: &str, enabled: bool) -> Result<()> {
+    let id = id.trim().to_ascii_lowercase();
+    if id.is_empty() {
+        return Err(Error::Invalid("id sumber kosong".into()));
+    }
+    let mut ids = disabled_sources(store)?;
+    ids.retain(|x| x != &id);
+    if !enabled {
+        ids.push(id);
+    }
+    write_csv_pref(store, PREF_SOURCES_DISABLED, &ids)
+}
+
+/// Batas waktu per penyedia (detik) dari preferensi; default 20, dijepit 5–60.
+pub fn source_timeout(store: &Store) -> Result<u64> {
+    Ok(get_pref(store, PREF_SOURCE_TIMEOUT)?
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .map(|v| v.clamp(MIN_SOURCE_TIMEOUT_SECS, MAX_SOURCE_TIMEOUT_SECS))
+        .unwrap_or(DEFAULT_SOURCE_TIMEOUT_SECS))
+}
+
+/// Menyimpan batas waktu per penyedia (detik, dijepit 5–60).
+pub fn set_source_timeout(store: &Store, seconds: u64) -> Result<u64> {
+    let secs = seconds.clamp(MIN_SOURCE_TIMEOUT_SECS, MAX_SOURCE_TIMEOUT_SECS);
+    set_pref(store, PREF_SOURCE_TIMEOUT, &secs.to_string())?;
+    Ok(secs)
+}
+
 /// Menghapus seluruh data domain penemuan (dipakai `DataPorter::wipe`).
 pub fn wipe_all(store: &Store) -> Result<()> {
     store.with_conn(|conn| {
@@ -679,6 +759,42 @@ mod tests {
         delete_saved_search(&store, &s.id).unwrap();
         assert!(saved_searches(&store).unwrap().is_empty());
         assert!(alerts(&store).unwrap().is_empty());
+    }
+
+    #[test]
+    fn source_prefs_order_enabled_and_timeout() {
+        let store = memory_store();
+        // Bawaan: urutan kosong, semua aktif, timeout 20 detik.
+        assert!(source_order(&store).unwrap().is_empty());
+        assert!(disabled_sources(&store).unwrap().is_empty());
+        assert_eq!(source_timeout(&store).unwrap(), DEFAULT_SOURCE_TIMEOUT_SECS);
+        // Urutan prioritas: trim, buang kosong & duplikat.
+        let raw_ids: Vec<String> = vec![
+            " crossref ".into(),
+            "".into(),
+            "openalex".into(),
+            "crossref".into(),
+        ];
+        set_source_order(&store, &raw_ids).unwrap();
+        assert_eq!(source_order(&store).unwrap(), vec!["crossref", "openalex"]);
+        // Sakelar sumber: nonaktifkan lalu aktifkan lagi.
+        set_source_enabled(&store, "DOAJ", false).unwrap();
+        set_source_enabled(&store, "openalex", false).unwrap();
+        assert_eq!(disabled_sources(&store).unwrap(), vec!["doaj", "openalex"]);
+        set_source_enabled(&store, "doaj", true).unwrap();
+        assert_eq!(disabled_sources(&store).unwrap(), vec!["openalex"]);
+        assert!(set_source_enabled(&store, "  ", false).is_err());
+        // Timeout dijepit 5–60 detik.
+        assert_eq!(set_source_timeout(&store, 1).unwrap(), MIN_SOURCE_TIMEOUT_SECS);
+        assert_eq!(source_timeout(&store).unwrap(), MIN_SOURCE_TIMEOUT_SECS);
+        assert_eq!(set_source_timeout(&store, 999).unwrap(), MAX_SOURCE_TIMEOUT_SECS);
+        set_pref(&store, PREF_SOURCE_TIMEOUT, "bukan-angka").unwrap();
+        assert_ne!(source_timeout(&store).unwrap(), 0);
+        assert_eq!(source_timeout(&store).unwrap(), DEFAULT_SOURCE_TIMEOUT_SECS);
+        // Wipe menghapus semuanya.
+        wipe_all(&store).unwrap();
+        assert!(source_order(&store).unwrap().is_empty());
+        assert!(disabled_sources(&store).unwrap().is_empty());
     }
 
     #[test]

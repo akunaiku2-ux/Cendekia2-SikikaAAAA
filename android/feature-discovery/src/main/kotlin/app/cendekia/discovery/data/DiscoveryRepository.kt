@@ -63,6 +63,11 @@ interface DiscoveryRepository {
 
     suspend fun sources(): Result<List<SourceInfoUi>>
     suspend fun setSourceEnabled(id: String, enabled: Boolean): Result<Unit>
+    /** Urutan prioritas sumber (indeks 0 = paling diutamakan); disimpan di `disc_prefs`. */
+    suspend fun setSourceOrder(ids: List<String>): Result<Unit>
+    /** Batas waktu per penyedia (detik, 5–60). */
+    suspend fun sourceTimeout(): Result<Int>
+    suspend fun setSourceTimeout(seconds: Int): Result<Unit>
     suspend fun campusProxy(): Result<String?>
     suspend fun setCampusProxy(prefix: String): Result<Unit>
     suspend fun alertHours(): Result<Long>
@@ -124,6 +129,9 @@ object UnwiredDiscoveryRepository : DiscoveryRepository {
 
     override suspend fun sources(): Result<List<SourceInfoUi>> = unavailable()
     override suspend fun setSourceEnabled(id: String, enabled: Boolean): Result<Unit> = unavailable()
+    override suspend fun setSourceOrder(ids: List<String>): Result<Unit> = unavailable()
+    override suspend fun sourceTimeout(): Result<Int> = unavailable()
+    override suspend fun setSourceTimeout(seconds: Int): Result<Unit> = unavailable()
     override suspend fun campusProxy(): Result<String?> = unavailable()
     override suspend fun setCampusProxy(prefix: String): Result<Unit> = unavailable()
     override suspend fun alertHours(): Result<Long> = unavailable()

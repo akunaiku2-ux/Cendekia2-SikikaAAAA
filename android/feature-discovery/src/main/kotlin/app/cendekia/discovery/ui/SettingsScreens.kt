@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,22 +26,44 @@ import app.cendekia.discovery.data.DiscoveryRepository
 import app.cendekia.discovery.data.SourceInfoUi
 import kotlinx.coroutines.launch
 
-/** Bagian Pengaturan → Sumber aktif (toggle per sumber + status butuh kunci). */
+/**
+ * Bagian Pengaturan → Sumber aktif: sakelar per sumber, tombol naik/turun untuk urutan prioritas
+ * (disimpan lewat `setSourceOrder`), dan batas waktu per penyedia (detik, 5–60).
+ */
 @Composable
 fun SourcesSettings(repo: DiscoveryRepository) {
     val scope = rememberCoroutineScope()
     var sources by remember { mutableStateOf<List<SourceInfoUi>>(emptyList()) }
+    var timeout by remember { mutableStateOf("20") }
     var errorText by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val savedText = stringResource(R.string.disc_saved_ok)
 
     fun reload() {
         scope.launch {
             repo.sources().fold(
-                onSuccess = { sources = it },
+                onSuccess = { sources = it.sortedBy { s -> s.priority } },
+                onFailure = { errorText = it.message },
+            )
+            repo.sourceTimeout().onSuccess { timeout = it.toString() }
+        }
+    }
+    LaunchedEffect(Unit) { reload() }
+
+    fun move(index: Int, delta: Int) {
+        val target = index + delta
+        if (target !in sources.indices) return
+        val reordered = sources.toMutableList()
+        val moved = reordered.removeAt(index)
+        reordered.add(target, moved)
+        sources = reordered
+        scope.launch {
+            repo.setSourceOrder(reordered.map { it.id }).fold(
+                onSuccess = { errorText = null },
                 onFailure = { errorText = it.message },
             )
         }
     }
-    LaunchedEffect(Unit) { reload() }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.disc_settings_sources_title), style = MaterialTheme.typography.titleSmall)
@@ -51,18 +74,46 @@ fun SourcesSettings(repo: DiscoveryRepository) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = timeout,
+                onValueChange = { timeout = it.filter(Char::isDigit).take(2) },
+                modifier = Modifier.weight(1f),
+                label = { Text(stringResource(R.string.disc_settings_timeout_hint)) },
+                singleLine = true,
+            )
+            Button(
+                enabled = (timeout.toIntOrNull() ?: 0) in 5..60,
+                onClick = {
+                    val secs = timeout.toIntOrNull() ?: return@Button
+                    scope.launch {
+                        repo.setSourceTimeout(secs).fold(
+                            onSuccess = { message = savedText },
+                            onFailure = { message = it.message },
+                        )
+                    }
+                },
+            ) { Text(stringResource(R.string.disc_save)) }
+        }
+        message?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }
         if (sources.isEmpty() && errorText == null) {
             Text(stringResource(R.string.disc_sources_empty), style = MaterialTheme.typography.bodySmall)
         }
-        sources.forEach { src ->
+        sources.forEachIndexed { index, src ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = src.title, style = MaterialTheme.typography.bodyMedium)
+                    Text(text = "${index + 1}. ${src.title}", style = MaterialTheme.typography.bodyMedium)
                     Text(text = src.note, style = MaterialTheme.typography.bodySmall)
+                }
+                TextButton(enabled = index > 0, onClick = { move(index, -1) }) {
+                    Text(stringResource(R.string.disc_move_up))
+                }
+                TextButton(enabled = index < sources.lastIndex, onClick = { move(index, 1) }) {
+                    Text(stringResource(R.string.disc_move_down))
                 }
                 OutlinedButton(onClick = {
                     scope.launch {
