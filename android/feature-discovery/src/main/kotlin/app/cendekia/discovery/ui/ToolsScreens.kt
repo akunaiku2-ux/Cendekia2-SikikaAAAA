@@ -15,7 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
+import app.cendekia.discovery.DiscoveryRoutes
 import app.cendekia.discovery.R
+import app.cendekia.discovery.data.AlertRunUi
 import app.cendekia.discovery.data.AlertUi
 import app.cendekia.discovery.data.DiscoveryRepository
 import app.cendekia.discovery.data.JournalCheckUi
@@ -57,6 +59,23 @@ fun JournalScreen(repo: DiscoveryRepository, nav: NavController) {
     ) {
         val r = result
         if (r != null) {
+            r.issn?.takeIf { it.isNotBlank() }?.let { issn ->
+                item { LabelValue(stringResource(R.string.disc_journal_issn), issn) }
+            }
+            r.publisher?.takeIf { it.isNotBlank() }?.let { pub ->
+                item { LabelValue(stringResource(R.string.disc_journal_publisher), pub) }
+            }
+            r.isDoaj?.let { inDoaj ->
+                item {
+                    LabelValue(
+                        stringResource(R.string.disc_journal_doaj),
+                        stringResource(if (inDoaj) R.string.disc_journal_doaj_yes else R.string.disc_journal_doaj_no),
+                    )
+                }
+            }
+            r.sintaBadge?.takeIf { it.isNotBlank() }?.let { badge ->
+                item { LabelValue(stringResource(R.string.disc_journal_sinta), badge) }
+            }
             items(r.indicators.size) { i ->
                 val ind = r.indicators[i]
                 LabelValue(ind.label, ind.value)
@@ -76,7 +95,9 @@ fun JournalScreen(repo: DiscoveryRepository, nav: NavController) {
 fun AlertsScreen(repo: DiscoveryRepository, nav: NavController) {
     val scope = rememberCoroutineScope()
     var alerts by remember { mutableStateOf<List<AlertUi>>(emptyList()) }
+    var runs by remember { mutableStateOf<List<AlertRunUi>>(emptyList()) }
     var errorText by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
 
     fun reload() {
         scope.launch {
@@ -89,13 +110,52 @@ fun AlertsScreen(repo: DiscoveryRepository, nav: NavController) {
             )
         }
     }
-    LaunchedEffect(Unit) { reload() }
+    LaunchedEffect(Unit) {
+        reload()
+        scope.launch {
+            repo.runAlerts().onSuccess { runs = it }
+        }
+    }
 
     ToolScreen(
         title = stringResource(R.string.disc_hub_alerts_title),
         nav = nav,
         errorText = errorText,
+        runEnabled = !busy,
+        runLabel = R.string.disc_alerts_run,
+        onRun = {
+            busy = true
+            scope.launch {
+                repo.runAlerts().fold(
+                    onSuccess = {
+                        runs = it
+                        errorText = null
+                    },
+                    onFailure = { errorText = it.message },
+                )
+                busy = false
+            }
+        },
     ) {
+        val fresh = runs.filter { it.fresh.isNotEmpty() }
+        if (fresh.isNotEmpty()) {
+            item { Text(stringResource(R.string.disc_alerts_fresh), style = MaterialTheme.typography.titleSmall) }
+            items(fresh.size) { i ->
+                val run = fresh[i]
+                Column {
+                    Text(text = run.alert.query, style = MaterialTheme.typography.labelMedium)
+                    run.fresh.forEach { rec ->
+                        TextButton(onClick = { nav.navigate(DiscoveryRoutes.record(rec.id)) }) {
+                            Text(text = rec.title, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        val meta = listOfNotNull(rec.year?.toString(), rec.venue).joinToString(" · ")
+                        if (meta.isNotBlank()) Text(text = meta, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        } else if (runs.isNotEmpty()) {
+            item { ToolNote(stringResource(R.string.disc_alerts_none)) }
+        }
         if (alerts.isEmpty()) {
             item { ToolNote(stringResource(R.string.disc_alerts_empty)) }
         }

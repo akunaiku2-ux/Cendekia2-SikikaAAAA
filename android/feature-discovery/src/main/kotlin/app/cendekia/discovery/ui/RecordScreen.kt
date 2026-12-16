@@ -36,6 +36,7 @@ import app.cendekia.coreui.components.discovery.CredibilityBadges
 import app.cendekia.coreui.components.discovery.RetractionBanner
 import app.cendekia.coreui.components.discovery.RetractionLevel
 import app.cendekia.discovery.DiscoveryRoutes
+import app.cendekia.discovery.DiscoveryRuntime
 import app.cendekia.discovery.R
 import app.cendekia.discovery.data.AccessOptionUi
 import app.cendekia.discovery.data.DiscoveryRepository
@@ -114,7 +115,14 @@ fun RecordScreen(
                         RetractionLevel.ExpressionOfConcern
                     else -> RetractionLevel.Retracted
                 }
-                RetractionBanner(level = level, title = label)
+                val notice = d.retractionNoticeUrl?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+                RetractionBanner(
+                    level = level,
+                    title = label,
+                    noticeUrl = notice,
+                    openLabel = if (notice != null) stringResource(R.string.disc_retraction_notice) else null,
+                    onOpenNotice = { url -> uriHandler.openUri(url) },
+                )
             }
         }
         item {
@@ -171,6 +179,22 @@ fun RecordScreen(
             citeText?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }
         }
         item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { nav.navigate(DiscoveryRoutes.citationMap(rec.id)) }) {
+                    Text(stringResource(R.string.disc_hub_citation_map_title))
+                }
+                OutlinedButton(onClick = { nav.navigate(DiscoveryRoutes.citationContext(rec.id)) }) {
+                    Text(stringResource(R.string.disc_hub_citation_context_title))
+                }
+                if (!rec.doi.isNullOrBlank()) {
+                    OutlinedButton(onClick = {
+                        DiscoveryRuntime.requestTrace(rec.doi.orEmpty())
+                        nav.navigate(DiscoveryRoutes.TRACE)
+                    }) { Text(stringResource(R.string.disc_record_trace)) }
+                }
+            }
+        }
+        item {
             Text(stringResource(R.string.disc_record_abstract), style = MaterialTheme.typography.titleMedium)
             val abstract = translated ?: d.abstract
             if (abstract.isNullOrBlank()) {
@@ -198,13 +222,59 @@ fun RecordScreen(
                 Text(stringResource(R.string.disc_record_no_access), style = MaterialTheme.typography.bodySmall)
             }
         }
-        items(d.access) { opt ->
-            AccessRow(opt, onOpen = { url -> uriHandler.openUri(url) })
+        items(d.access.size) { i ->
+            AccessRow(d.access[i], onOpen = { url -> uriHandler.openUri(url) })
+        }
+        item {
+            val proxy = d.campusProxyUrl?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+            val draft = d.emailDraft
+            if (proxy != null || draft != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.disc_record_legal_routes),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    if (proxy != null) {
+                        TextButton(onClick = { uriHandler.openUri(proxy) }) {
+                            Text(stringResource(R.string.disc_record_campus_proxy))
+                        }
+                    }
+                    if (draft != null) {
+                        val mailtoSafe = draft.mailto.takeIf { it.startsWith("mailto:") }
+                        if (mailtoSafe != null) {
+                            TextButton(onClick = { uriHandler.openUri(mailtoSafe) }) {
+                                Text(stringResource(R.string.disc_record_email_draft))
+                            }
+                        }
+                        val address = draft.to ?: stringResource(R.string.disc_record_email_unknown)
+                        ToolNote(stringResource(R.string.disc_record_email_to, address))
+                        ToolNote(stringResource(R.string.disc_record_email_source, draft.addressSource))
+                        ToolNote(draft.subject)
+                        ToolNote(draft.body)
+                    }
+                }
+                if (proxy == null || draft == null) {
+                    Text(
+                        text = stringResource(R.string.disc_record_legal_partial),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
         item {
             d.license?.let { lic ->
                 Text(stringResource(R.string.disc_record_license), style = MaterialTheme.typography.titleMedium)
                 Text(text = lic, style = MaterialTheme.typography.bodyMedium)
+                d.licenseGuidance?.takeIf { it.isNotBlank() }?.let { g ->
+                    Text(text = g, style = MaterialTheme.typography.bodySmall)
+                }
+                d.attribution?.takeIf { it.isNotBlank() }?.let { line ->
+                    Text(
+                        text = stringResource(R.string.disc_record_attribution, line),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
                 Text(
                     text = stringResource(R.string.disc_record_license_note),
                     style = MaterialTheme.typography.bodySmall,
@@ -212,11 +282,50 @@ fun RecordScreen(
                 )
             }
         }
-        if (d.funders.isNotEmpty()) {
+        if (d.subjects.isNotEmpty() || !d.lang.isNullOrBlank() || d.sourceIds.isNotEmpty() || d.urls.isNotEmpty()) {
+            item {
+                Text(stringResource(R.string.disc_record_metadata), style = MaterialTheme.typography.titleMedium)
+                if (!d.lang.isNullOrBlank()) {
+                    LabelValue(stringResource(R.string.disc_record_lang), d.lang.orEmpty())
+                }
+                if (d.subjects.isNotEmpty()) {
+                    LabelValue(stringResource(R.string.disc_record_subjects), d.subjects.joinToString(", "))
+                }
+                d.urls.take(5).forEach { url ->
+                    val safe = url.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+                    if (safe != null) {
+                        TextButton(onClick = { uriHandler.openUri(safe) }) { Text(safe) }
+                    }
+                }
+                d.sourceIds.forEach { (source, id) ->
+                    LabelValue(source, id)
+                }
+            }
+        }
+        if (d.funders.isNotEmpty() || d.fundingQuote != null || d.conflictQuote != null) {
             item {
                 Text(stringResource(R.string.disc_record_funders), style = MaterialTheme.typography.titleMedium)
             }
             items(d.funders) { funder -> Text(text = funder, style = MaterialTheme.typography.bodyMedium) }
+            d.fundingQuote?.takeIf { it.isNotBlank() }?.let { quote ->
+                item {
+                    Text(
+                        text = stringResource(R.string.disc_record_funding_quote),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                    Text(text = quote, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            d.conflictQuote?.takeIf { it.isNotBlank() }?.let { quote ->
+                item {
+                    Text(
+                        text = stringResource(R.string.disc_record_conflict_quote),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                    Text(text = quote, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            item { ToolNote(stringResource(R.string.disc_record_funders_note)) }
         }
         item {
             Text(stringResource(R.string.disc_record_reviews), style = MaterialTheme.typography.titleMedium)

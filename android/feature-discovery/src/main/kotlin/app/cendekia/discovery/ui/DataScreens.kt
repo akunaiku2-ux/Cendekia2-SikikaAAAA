@@ -1,8 +1,10 @@
 package app.cendekia.discovery.ui
 
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import app.cendekia.coreui.chart.ChartPoint
 import app.cendekia.coreui.chart.LineChart
+import app.cendekia.discovery.DiscoveryRuntime
 import app.cendekia.discovery.R
 import app.cendekia.discovery.data.ClaimCheckUi
 import app.cendekia.discovery.data.DatasetTraceUi
@@ -24,6 +27,9 @@ import app.cendekia.discovery.data.DiscoveryRepository
 import app.cendekia.discovery.data.IndicatorCandidateUi
 import app.cendekia.discovery.data.SeriesUi
 import kotlinx.coroutines.launch
+
+/** Batas CSV yang ditawarkan ke Analisis CSV lewat rute (7.6): berkas kecil saja. */
+private const val MAX_ANALYZE_CSV = 200_000
 
 /** F08 — Pencari data terpadu (entri Hub Data): kandidat indikator → pilih → deret + grafik. */
 @Composable
@@ -99,6 +105,26 @@ fun DataSearchScreen(repo: DiscoveryRepository, nav: NavController) {
                 val meta = listOfNotNull(s.unit, s.license, s.fetchedAt).joinToString(" · ")
                 if (meta.isNotBlank()) ToolNote(meta)
             }
+            item {
+                val canAnalyze = s.csv.isNotBlank() && s.csv.length <= MAX_ANALYZE_CSV
+                OutlinedButton(
+                    enabled = canAnalyze && !busy,
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            repo.exportSeriesCsv(s).fold(
+                                onSuccess = { fileRef ->
+                                    errorText = null
+                                    nav.navigate("library/stats/analyze?file=${Uri.encode(fileRef)}")
+                                },
+                                onFailure = { errorText = it.message },
+                            )
+                            busy = false
+                        }
+                    },
+                ) { Text(stringResource(R.string.disc_data_analyze)) }
+                if (!canAnalyze) ToolNote(stringResource(R.string.disc_data_analyze_unavailable))
+            }
             items(s.points.size) { i ->
                 val p = s.points[i]
                 Text(text = "${p.x}: ${p.y}", style = MaterialTheme.typography.bodySmall)
@@ -164,7 +190,7 @@ fun ClaimScreen(repo: DiscoveryRepository, nav: NavController) {
 fun TraceScreen(repo: DiscoveryRepository, nav: NavController) {
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
-    var doi by remember { mutableStateOf("") }
+    var doi by remember { mutableStateOf(DiscoveryRuntime.takePendingTrace().orEmpty()) }
     var rows by remember { mutableStateOf<List<DatasetTraceUi>>(emptyList()) }
     var errorText by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }

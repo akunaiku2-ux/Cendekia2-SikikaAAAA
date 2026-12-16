@@ -1,5 +1,6 @@
 package app.cendekia.discovery.ui
 
+import android.net.Uri
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import app.cendekia.discovery.data.DiscoveryRecordUi
 import app.cendekia.discovery.data.DiscoveryRepository
 import app.cendekia.discovery.data.SearchMode
 import app.cendekia.discovery.data.SearchResultUi
+import app.cendekia.discovery.data.SearchSort
 import app.cendekia.discovery.data.SourceStatusUi
 import kotlinx.coroutines.launch
 
@@ -57,6 +59,14 @@ private val MODE_TABS = listOf(
     ModeTab(SearchMode.Regulation, R.string.disc_mode_regulation),
 )
 
+private data class SortTab(val sort: SearchSort, val label: Int)
+
+private val SORT_TABS = listOf(
+    SortTab(SearchSort.Relevance, R.string.disc_sort_relevance),
+    SortTab(SearchSort.Newest, R.string.disc_sort_newest),
+    SortTab(SearchSort.MostCited, R.string.disc_sort_cited),
+)
+
 /** Tab Cari (F01–F09, F14, F43): kotak kueri, sub-mode, filter, hasil, simpan cari. */
 @Composable
 fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
@@ -64,6 +74,7 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
     val uriHandler = LocalUriHandler.current
     var query by remember { mutableStateOf("") }
     var mode by remember { mutableStateOf(SearchMode.All.name) }
+    var sort by remember { mutableStateOf(SearchSort.Relevance.name) }
     var oaOnly by remember { mutableStateOf(false) }
     var yearFrom by remember { mutableStateOf("") }
     var yearTo by remember { mutableStateOf("") }
@@ -72,7 +83,15 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
     var saved by remember { mutableStateOf(listOf<String>()) }
     var errorText by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var thesisIndex by remember { mutableStateOf<Boolean?>(null) }
     val selectedMode = SearchMode.valueOf(mode)
+
+    LaunchedEffect(selectedMode) {
+        if (selectedMode == SearchMode.Thesis) {
+            repo.thesisIndexInstalled().onSuccess { thesisIndex = it }
+        }
+    }
+    val selectedSort = SearchSort.valueOf(sort)
 
     fun runSearch(text: String) {
         val trimmed = text.trim()
@@ -85,6 +104,7 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
                 oaOnly = oaOnly,
                 yearFrom = yearFrom.toIntOrNull(),
                 yearTo = yearTo.toIntOrNull(),
+                sort = selectedSort,
                 page = 0,
             ).fold(
                 onSuccess = {
@@ -161,6 +181,21 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
             }
         }
         item {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SORT_TABS.forEach { tab ->
+                    val label = stringResource(tab.label)
+                    if (tab.sort == selectedSort) {
+                        Button(onClick = { sort = tab.sort.name }) { Text(label) }
+                    } else {
+                        OutlinedButton(onClick = { sort = tab.sort.name }) { Text(label) }
+                    }
+                }
+            }
+        }
+        item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(enabled = query.isNotBlank() && !busy, onClick = { runSearch(query) }) {
                     Text(stringResource(R.string.disc_action_search))
@@ -177,6 +212,11 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
                         }
                     },
                 ) { Text(stringResource(R.string.disc_save_search)) }
+            }
+        }
+        if (selectedMode == SearchMode.Thesis && thesisIndex == false) {
+            item {
+                ToolNote(stringResource(R.string.disc_thesis_index_missing))
             }
         }
         errorText?.let { msg ->
@@ -199,6 +239,20 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
                 }
             }
             item { SourceStatusRow(current.statuses) }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val q = Uri.encode(query.trim())
+                    OutlinedButton(onClick = {
+                        uriHandler.openUri("https://sinta.kemdiktisaintek.go.id/journals?q=$q")
+                    }) { Text(stringResource(R.string.disc_link_sinta)) }
+                    OutlinedButton(onClick = {
+                        uriHandler.openUri("https://garuda.kemdiktisaintek.go.id/documents?q=$q")
+                    }) { Text(stringResource(R.string.disc_link_garuda)) }
+                }
+            }
             if (current.records.isEmpty()) {
                 item { EmptyState(stringResource(R.string.disc_no_results)) }
             }
