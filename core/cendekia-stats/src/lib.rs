@@ -1,4 +1,5 @@
 use cendekia_types::{Error, Result};
+use std::collections::BTreeMap;
 
 const MAX_CSV_BYTES: usize = 20 * 1024 * 1024;
 
@@ -17,7 +18,11 @@ pub struct TestRecommendation { pub name: &'static str, pub alternative: &'stati
 #[derive(Debug, Clone, PartialEq)]
 pub struct NumericSummary { pub column: String, pub count: usize, pub missing: usize, pub mean: f64, pub standard_deviation: f64, pub minimum: f64, pub median: f64, pub maximum: f64 }
 #[derive(Debug, Clone, PartialEq)]
-pub struct DatasetReport { pub headers: Vec<String>, pub rows: usize, pub numeric: Vec<NumericSummary> }
+pub struct CategoryFrequency { pub value: String, pub count: usize }
+#[derive(Debug, Clone, PartialEq)]
+pub struct CategoricalSummary { pub column: String, pub count: usize, pub missing: usize, pub categories: Vec<CategoryFrequency>, pub other_count: usize }
+#[derive(Debug, Clone, PartialEq)]
+pub struct DatasetReport { pub headers: Vec<String>, pub rows: usize, pub numeric: Vec<NumericSummary>, pub categorical: Vec<CategoricalSummary> }
 #[derive(Debug, Clone, PartialEq)]
 pub struct LinearRegression { pub intercept: f64, pub slope: f64, pub r_squared: f64, pub standard_error_slope: f64, pub n: usize }
 
@@ -65,21 +70,59 @@ pub fn analyze_csv(bytes:&[u8])->Result<DatasetReport>{
     let data=&rows[1..];
     if data.iter().any(|r|r.len()!=width){return Err(Error::Invalid("jumlah kolom antarbaris tidak konsisten".into()));}
     let mut numeric=Vec::new();
+    let mut categorical=Vec::new();
     for col in 0..width{
         let values=data.iter().map(|r|r[col].trim().parse::<f64>().ok().filter(|v|v.is_finite())).collect::<Vec<_>>();
         let present=values.iter().filter(|v|v.is_some()).count();
-        if present==0||present*2<data.len().max(1){continue;}
-        let nums=values.iter().filter_map(|v|*v).collect::<Vec<_>>();
-        let mean=nums.iter().sum::<f64>()/nums.len() as f64;
-        let variance=if nums.len()>1{nums.iter().map(|v|(v-mean).powi(2)).sum::<f64>()/(nums.len()-1) as f64}else{0.0};
-        let mut ordered=nums.clone();ordered.sort_by(f64::total_cmp);
-        let median=if ordered.len()%2==0{(ordered[ordered.len()/2-1]+ordered[ordered.len()/2])/2.0}else{ordered[ordered.len()/2]};
-        numeric.push(NumericSummary{column:headers[col].clone(),count:nums.len(),missing:data.len()-nums.len(),mean,standard_deviation:variance.sqrt(),minimum:ordered[0],median,maximum:*ordered.last().unwrap_or(&ordered[0])});
+        if present>0&&present*2>=data.len().max(1){
+            let nums=values.iter().filter_map(|v|*v).collect::<Vec<_>>();
+            let mean=nums.iter().sum::<f64>()/nums.len() as f64;
+            let variance=if nums.len()>1{nums.iter().map(|v|(v-mean).powi(2)).sum::<f64>()/(nums.len()-1) as f64}else{0.0};
+            let mut ordered=nums.clone();ordered.sort_by(f64::total_cmp);
+            let median=if ordered.len()%2==0{(ordered[ordered.len()/2-1]+ordered[ordered.len()/2])/2.0}else{ordered[ordered.len()/2]};
+            numeric.push(NumericSummary{column:headers[col].clone(),count:nums.len(),missing:data.len()-nums.len(),mean,standard_deviation:variance.sqrt(),minimum:ordered[0],median,maximum:*ordered.last().unwrap_or(&ordered[0])});
+        }else{
+            let mut counts=BTreeMap::<String,usize>::new();
+            let mut missing=0;
+            for row in data{
+                let value=row[col].trim();
+                if value.is_empty(){missing+=1;}else{*counts.entry(value.to_string()).or_default()+=1;}
+            }
+            if !counts.is_empty(){
+                let mut ranked=counts.into_iter().collect::<Vec<_>>();
+                ranked.sort_by(|a,b|b.1.cmp(&a.1).then_with(||a.0.cmp(&b.0)));
+                let other_count=ranked.iter().skip(20).map(|(_,count)|*count).sum();
+                let categories=ranked.into_iter().take(20).map(|(value,count)|CategoryFrequency{value,count}).collect();
+                categorical.push(CategoricalSummary{column:headers[col].clone(),count:data.len()-missing,missing,categories,other_count});
+            }
+        }
     }
-    Ok(DatasetReport{headers,rows:data.len(),numeric})
+    Ok(DatasetReport{headers,rows:data.len(),numeric,categorical})
 }
 
 pub fn pearson(x:&[f64],y:&[f64])->Result<f64>{if x.len()!=y.len()||x.len()<2{return Err(Error::Invalid("dua kolom harus memiliki sedikitnya dua pasangan".into()));}let mx=x.iter().sum::<f64>()/x.len() as f64;let my=y.iter().sum::<f64>()/y.len() as f64;let cov=x.iter().zip(y).map(|(a,b)|(a-mx)*(b-my)).sum::<f64>();let sx=x.iter().map(|a|(a-mx).powi(2)).sum::<f64>();let sy=y.iter().map(|b|(b-my).powi(2)).sum::<f64>();if sx==0.0||sy==0.0{return Err(Error::Invalid("korelasi tidak terdefinisi untuk kolom konstan".into()));}Ok(cov/(sx*sy).sqrt())}
+
+pub fn spearman(x:&[f64],y:&[f64])->Result<f64>{
+    if x.len()!=y.len()||x.len()<2{return Err(Error::Invalid("dua kolom harus memiliki sedikitnya dua pasangan".into()));}
+    pearson(&average_ranks(x)?,&average_ranks(y)?)
+}
+
+fn average_ranks(values:&[f64])->Result<Vec<f64>>{
+    if values.iter().any(|value|!value.is_finite()){return Err(Error::Invalid("korelasi peringkat hanya menerima nilai hingga".into()));}
+    let mut order=(0..values.len()).collect::<Vec<_>>();
+    order.sort_by(|a,b|values[*a].total_cmp(&values[*b]));
+    let mut ranks=vec![0.0;values.len()];
+    let mut start=0;
+    while start<order.len(){
+        let mut end=start+1;
+        while end<order.len()&&values[order[start]]==values[order[end]]{end+=1;}
+        let average=((start+1+end) as f64)/2.0;
+        for position in start..end{ranks[order[position]]=average;}
+        start=end;
+    }
+    Ok(ranks)
+}
+
 pub fn ols(x:&[f64],y:&[f64])->Result<LinearRegression>{if x.len()!=y.len()||x.len()<3{return Err(Error::Invalid("OLS memerlukan minimal tiga pasangan".into()));}let mx=x.iter().sum::<f64>()/x.len() as f64;let my=y.iter().sum::<f64>()/y.len() as f64;let sxx=x.iter().map(|v|(v-mx).powi(2)).sum::<f64>();if sxx==0.0{return Err(Error::Invalid("prediktor konstan".into()));}let slope=x.iter().zip(y).map(|(a,b)|(a-mx)*(b-my)).sum::<f64>()/sxx;let intercept=my-slope*mx;let residual=y.iter().zip(x).map(|(b,a)|(b-(intercept+slope*a)).powi(2)).sum::<f64>();let total=y.iter().map(|b|(b-my).powi(2)).sum::<f64>();let r_squared=if total==0.0{1.0}else{1.0-residual/total};let standard_error_slope=(residual/(x.len()-2) as f64/sxx).sqrt();Ok(LinearRegression{intercept,slope,r_squared,standard_error_slope,n:x.len()})}
 
 fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mut row=Vec::new();let mut cell=String::new();let mut chars=text.chars().peekable();let mut quoted=false;while let Some(c)=chars.next(){match c{'"' if quoted&&chars.peek()==Some(&'"')=>{cell.push('"');chars.next();},'"'=>quoted=!quoted,',' if !quoted=>{row.push(std::mem::take(&mut cell));},'\n' if !quoted=>{row.push(std::mem::take(&mut cell));if row.iter().any(|v|!v.is_empty()){rows.push(std::mem::take(&mut row));}},'\r' if !quoted=>{},_=>cell.push(c)}}if quoted{return Err(Error::Invalid("kutip CSV tidak berpasangan".into()));}if !cell.is_empty()||!row.is_empty(){row.push(cell);rows.push(row);}Ok(rows)}
@@ -87,5 +130,8 @@ fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mu
 #[cfg(test)]mod tests{use super::*;
 #[test]fn sample_estimators_are_positive_and_rounded(){let s=cochran_proportion(0.05,1.96,0.5,None).unwrap();assert_eq!(s.n,385.0);assert!(slovin(1000,0.05).unwrap().n>0.0);assert_eq!(yamane(1000,0.05).unwrap().n,slovin(1000,0.05).unwrap().n);assert!(krejcie_morgan(1000,3.841,0.5,0.05).unwrap().n>0.0);}
 #[test]fn csv_summary_and_linear_fit(){let report=analyze_csv(b"x,y\n1,2\n2,4\n3,6\n").unwrap();assert_eq!(report.rows,3);assert_eq!(report.numeric[0].mean,2.0);let fit=ols(&[1.0,2.0,3.0],&[2.0,4.0,6.0]).unwrap();assert!((fit.slope-2.0).abs()<1e-12);assert!((fit.r_squared-1.0).abs()<1e-12);}
+#[test]fn categorical_csv_reports_missing_and_ranked_frequencies(){let report=analyze_csv(b"score,group\n1,A\n2,B\n, A\n").unwrap();assert_eq!(report.numeric[0].missing,1);let group=&report.categorical[0];assert_eq!(group.column,"group");assert_eq!(group.missing,0);assert_eq!(group.categories[0],CategoryFrequency{value:"A".into(),count:2});assert_eq!(group.categories[1].count,1);}
+#[test]fn categorical_output_caps_long_tail(){let mut csv=String::from("label\n");for index in 0..25{csv.push_str(&format!("category-{index:02}\n"));}let report=analyze_csv(csv.as_bytes()).unwrap();assert_eq!(report.categorical[0].categories.len(),20);assert_eq!(report.categorical[0].other_count,5);}
+#[test]fn spearman_uses_average_ranks_for_ties(){assert!((spearman(&[1.0,1.0,2.0,2.0],&[10.0,10.0,20.0,20.0]).unwrap()-1.0).abs()<1e-12);assert_eq!(spearman(&[1.0,2.0,3.0],&[3.0,2.0,1.0]).unwrap(),-1.0);assert!(spearman(&[1.0,f64::NAN],&[1.0,2.0]).is_err());}
 #[test]fn recommends_nonparametric_option_when_requested(){let rec=recommend_test(TestQuestion{goal:ResearchGoal::Difference,measurement:Measurement::Ordinal,groups:2,paired:false,normal:false,n_per_group:20});assert_eq!(rec.name,"Mann-Whitney U");}
 }
