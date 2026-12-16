@@ -55,13 +55,13 @@ pub fn issn_is_valid(raw: &str) -> bool {
     };
     let digits: Vec<u32> = norm
         .chars()
-        .take(7)
         .filter_map(|c| c.to_digit(10))
+        .take(7)
         .collect();
     if digits.len() != 7 {
         return false;
     }
-    let check = norm.chars().nth(8).unwrap_or('0');
+    let check = norm.chars().last().unwrap_or('0');
     let check_val = if check == 'X' {
         10
     } else {
