@@ -1,6 +1,8 @@
 package app.cendekia.discovery.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,6 +20,7 @@ import app.cendekia.discovery.data.AuthorCandidateUi
 import app.cendekia.discovery.data.DiscoveryRepository
 import app.cendekia.discovery.data.GapCellUi
 import app.cendekia.discovery.data.SimilarTitleUi
+import app.cendekia.discovery.data.TopicDensityUi
 import kotlinx.coroutines.launch
 
 /** F28 — Pencari celah penelitian (entri Hub Tulis): grid topik × dimensi, sel nol ditandai. */
@@ -26,6 +29,7 @@ fun GapScreen(repo: DiscoveryRepository, nav: NavController) {
     val scope = rememberCoroutineScope()
     var topic by remember { mutableStateOf("") }
     var cells by remember { mutableStateOf<List<GapCellUi>>(emptyList()) }
+    var selected by remember { mutableStateOf<GapCellUi?>(null) }
     var errorText by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
 
@@ -51,13 +55,23 @@ fun GapScreen(repo: DiscoveryRepository, nav: NavController) {
             }
         },
     ) {
+        item { ToolNote(stringResource(R.string.disc_gap_method)) }
         items(cells.size) { i ->
             val c = cells[i]
-            Column {
+            Column(modifier = Modifier.fillMaxWidth().clickable {
+                selected = if (selected == c) null else c
+            }) {
                 Text(text = "${c.row} × ${c.col}", style = MaterialTheme.typography.bodyMedium)
                 val countText = c.count.toString()
                 val suffix = if (c.gap) " · " + stringResource(R.string.disc_gap_note) else ""
                 Text(text = countText + suffix, style = MaterialTheme.typography.bodySmall)
+                if (selected == c && c.studies.isNotEmpty()) {
+                    c.studies.forEach { st ->
+                        val meta = listOfNotNull(st.year?.toString(), st.doi).joinToString(" · ")
+                        Text(text = "• " + st.title, style = MaterialTheme.typography.bodySmall)
+                        if (meta.isNotBlank()) Text(text = meta, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
             }
         }
     }
@@ -69,6 +83,7 @@ fun NoveltyScreen(repo: DiscoveryRepository, nav: NavController) {
     val scope = rememberCoroutineScope()
     var input by remember { mutableStateOf("") }
     var rows by remember { mutableStateOf<List<SimilarTitleUi>>(emptyList()) }
+    var density by remember { mutableStateOf<List<TopicDensityUi>>(emptyList()) }
     var errorText by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
 
@@ -90,10 +105,18 @@ fun NoveltyScreen(repo: DiscoveryRepository, nav: NavController) {
                     },
                     onFailure = { errorText = it.message },
                 )
+                repo.topicDensity(input.trim()).onSuccess { density = it }
                 busy = false
             }
         },
     ) {
+        if (density.isNotEmpty()) {
+            item { Text(stringResource(R.string.disc_novelty_density), style = MaterialTheme.typography.titleSmall) }
+            items(density.size) { i ->
+                val d = density[i]
+                Text(text = "${d.keyword}: ${d.count}", style = MaterialTheme.typography.bodySmall)
+            }
+        }
         if (rows.isNotEmpty()) {
             item { Text(stringResource(R.string.disc_novelty_similar), style = MaterialTheme.typography.titleSmall) }
         }

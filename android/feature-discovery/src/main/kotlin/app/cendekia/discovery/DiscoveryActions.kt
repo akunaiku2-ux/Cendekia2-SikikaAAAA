@@ -24,8 +24,12 @@ object DiscoveryRoutes {
     const val DEADLINKS = "discovery/tools/deadlinks"
     const val WIKI = "discovery/tools/wiki"
     const val REGULATION = "discovery/tools/regulation"
+    const val CITATION_MAP = "discovery/citation-map/{id}"
+    const val CITATION_CONTEXT = "discovery/citation-context/{id}"
 
     fun record(id: String): String = "discovery/record/${Uri.encode(id)}"
+    fun citationMap(id: String): String = "discovery/citation-map/${Uri.encode(id)}"
+    fun citationContext(id: String): String = "discovery/citation-context/${Uri.encode(id)}"
 }
 
 /** `DiscoveryActions` nyata: membuka detail rekaman dan memindahkan kueri ke tab Cari. */

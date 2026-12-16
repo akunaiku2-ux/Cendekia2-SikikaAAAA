@@ -10,6 +10,13 @@ enum class SearchMode {
     Regulation,
 }
 
+/** Urutan hasil (7.3 langkah 6: Relevansi, Terbaru, Paling banyak dikutip). */
+enum class SearchSort {
+    Relevance,
+    Newest,
+    MostCited,
+}
+
 /** Status satu penyedia setelah fan-out, untuk chip status di atas daftar hasil. */
 data class SourceStatusUi(val source: String, val label: String, val ok: Boolean, val count: Int?, val reason: String?)
 
@@ -43,13 +50,77 @@ data class RecordDetailUi(
     val record: DiscoveryRecordUi,
     val abstract: String?,
     val license: String?,
+    val licenseGuidance: String?,
+    val attribution: String?,
     val funders: List<String>,
+    val fundingQuote: String?,
+    val conflictQuote: String?,
     val provenance: List<String>,
     val retraction: String?,
+    val retractionNoticeUrl: String?,
     val access: List<AccessOptionUi>,
+    val emailDraft: EmailDraftUi?,
+    val campusProxyUrl: String?,
     val reviews: List<ReviewUi>,
     val similarOpen: List<DiscoveryRecordUi>,
+    val urls: List<String>,
+    val sourceIds: List<Pair<String, String>>,
+    val subjects: List<String>,
+    val lang: String?,
 )
+
+/** Draf surel ke penulis korespondensi (F10 jalur a). */
+data class EmailDraftUi(
+    val to: String?,
+    val subject: String,
+    val body: String,
+    val addressSource: String,
+    val mailto: String,
+)
+
+/** Satu node peta sitasi (F22). */
+data class CitationNodeUi(
+    val id: String,
+    val title: String,
+    val year: Int?,
+    val citations: Int?,
+    val isOpen: Boolean,
+    val isRetracted: Boolean,
+    val doi: String?,
+    val role: String,
+    val x: Float,
+    val y: Float,
+    val foundation: Boolean,
+    val connector: Boolean,
+)
+
+/** Peta sitasi (F22): seed + node + sisi + catatan batas. */
+data class CitationMapUi(
+    val seedId: String,
+    val seedTitle: String,
+    val nodes: List<CitationNodeUi>,
+    val edges: List<Pair<String, String>>,
+    val note: String,
+)
+
+/** Satu kutipan konteks sitasi dengan intent (F23). */
+data class CitationContextUi(
+    val citingTitle: String,
+    val citingDoi: String?,
+    val citingYear: Int?,
+    val intents: List<String>,
+    val quotes: List<String>,
+    val influential: Boolean,
+)
+
+/** Hasil F23 untuk satu artikel; `message` terisi bila data tidak tersedia. */
+data class CitationContextReportUi(
+    val contexts: List<CitationContextUi>,
+    val message: String?,
+)
+
+/** Satu sel grid celah (F28) beserta contoh studi terdekat. */
+data class GapStudyUi(val title: String, val year: Int?, val doi: String?)
 
 data class AccessOptionUi(val label: String, val url: String?, val version: String?, val license: String?)
 
@@ -86,7 +157,18 @@ data class ClaimCheckUi(
 
 data class JournalIndicatorUi(val label: String, val value: String)
 
-data class JournalCheckUi(val query: String, val indicators: List<JournalIndicatorUi>, val notes: List<String>)
+data class JournalCheckUi(
+    val query: String,
+    val indicators: List<JournalIndicatorUi>,
+    val notes: List<String>,
+    val issn: String? = null,
+    val publisher: String? = null,
+    val isDoaj: Boolean? = null,
+    val sintaBadge: String? = null,
+)
+
+/** Skor kemiripan judul (F29) — istilah "kemiripan", bukan plagiat. */
+data class TopicDensityUi(val keyword: String, val count: Int)
 
 data class AlertUi(val id: String, val query: String, val hours: Long, val enabled: Boolean)
 
@@ -99,7 +181,13 @@ data class SavedSearchUi(val id: String, val query: String)
 
 data class SourceInfoUi(val id: String, val title: String, val note: String, val requiresKey: Boolean, val enabled: Boolean)
 
-data class GapCellUi(val row: String, val col: String, val count: Int, val gap: Boolean)
+data class GapCellUi(
+    val row: String,
+    val col: String,
+    val count: Int,
+    val gap: Boolean,
+    val studies: List<GapStudyUi> = emptyList(),
+)
 
 data class SimilarTitleUi(val title: String, val campus: String?, val year: Int?, val similarity: Double)
 

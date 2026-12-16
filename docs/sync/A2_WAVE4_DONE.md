@@ -1,6 +1,8 @@
 # Gelombang 4 selesai (Agen 2) — UI modul penemuan
 
-- SHA commit: belum (menunggu commit/PR; basis `b14cc63` di atas `main` `8278391`).
+- SHA commit: `5b0e635` (di-merge ke `main` lewat PR #34 → `b171031`, 2026-12-16). CI run
+  `49708326509`: workflow-lint, ownership, rust, **android** (assembleDebug + lintDebug) semuanya
+  hijau — kompilasi Kotlin pertama untuk seluruh `feature-discovery` lolos.
 - F-ID yang mendapat UI (belum tersambung Rust, memakai `UnwiredDiscoveryRepository`): F01–F12,
   F13–F15, F17, F18, F21, F28–F32, F43; F09 mode deep-link + `RegulationScreen`; F22/F23 belum
   punya layar (`ForceGraph` belum ada di `core-ui`).

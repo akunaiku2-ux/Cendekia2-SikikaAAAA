@@ -30,4 +30,18 @@ object DiscoveryRuntime {
         pendingQuery = null
         return q
     }
+
+    /** DOI yang diteruskan detail rekaman ke layar Jejak dataset (F31). */
+    @Volatile
+    private var pendingTraceDoi: String? = null
+
+    fun requestTrace(doi: String) {
+        pendingTraceDoi = doi
+    }
+
+    fun takePendingTrace(): String? {
+        val d = pendingTraceDoi
+        pendingTraceDoi = null
+        return d
+    }
 }

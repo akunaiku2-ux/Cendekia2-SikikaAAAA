@@ -24,6 +24,8 @@ import app.cendekia.discovery.data.UnwiredDiscoveryRepository
 import app.cendekia.discovery.ui.AlertSettings
 import app.cendekia.discovery.ui.AlertsScreen
 import app.cendekia.discovery.ui.CampusSettings
+import app.cendekia.discovery.ui.CitationContextScreen
+import app.cendekia.discovery.ui.CitationMapScreen
 import app.cendekia.discovery.ui.ClaimScreen
 import app.cendekia.discovery.ui.DataSearchScreen
 import app.cendekia.discovery.ui.DeadLinksScreen
@@ -71,6 +73,18 @@ class DiscoveryModule(
                 nav = nav,
                 services = externalServices,
             )
+        }
+        builder.composable(
+            route = DiscoveryRoutes.CITATION_MAP,
+            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+        ) { entry ->
+            CitationMapScreen(repo, nav, entry.arguments?.getString("id").orEmpty())
+        }
+        builder.composable(
+            route = DiscoveryRoutes.CITATION_CONTEXT,
+            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+        ) { entry ->
+            CitationContextScreen(repo, nav, entry.arguments?.getString("id").orEmpty())
         }
         builder.composable(DiscoveryRoutes.DATA_SEARCH) { DataSearchScreen(repo, nav) }
         builder.composable(DiscoveryRoutes.CLAIM) { ClaimScreen(repo, nav) }
