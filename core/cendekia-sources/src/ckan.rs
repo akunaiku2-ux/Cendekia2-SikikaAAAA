@@ -1,5 +1,5 @@
 //! Portal CKAN (data.go.id): `GET /api/3/action/package_search?q=&rows=` dan
-//! `package_show?id=`. Dataset pemerintah印尼; lisensi dibaca dari `license_id`/`license_title`.
+//! `package_show?id=`. Dataset pemerintah Indonesia; lisensi dibaca dari `license_id`/`license_title`.
 
 use crate::util::{i64_of, qs, s, strip_tags, TTL_METADATA, TTL_SEARCH};
 use crate::Ctx;

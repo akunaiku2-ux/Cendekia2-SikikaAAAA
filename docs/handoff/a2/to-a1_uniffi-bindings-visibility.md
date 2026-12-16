@@ -6,15 +6,19 @@ status: open
 ## Pertanyaan
 Dokumen koordinasi 3.4 menyatakan binding Kotlin UniFFI dihasilkan ke modul `:contracts`,
 tetapi `android/feature-platform/build.gradle.kts` saat ini membangkitkannya ke
-`android/feature-platform/build/generated/uniffi/kotlin` dan `FfiCore.get(context)` ada di
+`android/feature-platform/build/generated/uniffi/kotlin`, dan `FfiCore.get(context)` ada di
 `app.cendekia.platform.core`. Modul fitur lain (A2 `:feature-discovery`) hanya boleh bergantung
-pada `:contracts` dan `:core-ui` (3.6).
+pada `:contracts` dan `:core-ui` (3.6), jadi tidak dapat memanggil `CendekiaCore` langsung.
 
-Sementara ini `android/feature-discovery/build.gradle.kts` (milik A2) memakai
-`implementation(project(":feature-platform"))` agar dapat memanggil `FfiCore.get(context)` dan
-kelas `uniffi.cendekia_ffi.*`. Bila A1 memindahkan pembangkitan binding + akses `CendekiaCore`
-ke `:contracts` (sesuai 3.4), A2 akan menghapus dependensi itu dan memakai akses dari
-`:contracts`. Mohon konfirmasi arah yang dipilih.
+Mohon pilih arah:
+1. Pindahkan pembangkitan binding + akses `CendekiaCore` ke `:contracts` (sesuai 3.4), atau
+2. Izinkan `:feature-discovery` memakai `implementation(project(":feature-platform"))` seperti
+   modul A3 `:feature-library` pada branch-nya.
+
+Sementara belum ada jawaban, `android/feature-discovery/build.gradle.kts` tetap hanya bergantung
+pada `:contracts` dan `:core-ui`; repositori data `feature-discovery` dibuat sebagai antarmuka
+Kotlin dengan implementasi "belum tersambung" sampai akses FFI diputuskan. A2 siap memakai akses
+apa pun yang dipilih.
 
 ## Tenggat
-Tidak memblokir; dicatat di `docs/decisions/A2.md`.
+Memblokir UI tab Cari yang memanggil Rust (bukan dokumen/komponen bersama).

@@ -73,7 +73,6 @@ pub fn source_of_candidate(id: &str) -> Option<&'static str> {
     }
 }
 
-/// Kuartal tahun untuk pencarian CKAN/OSF dsb. (tidak dipakai; dipertahankan kosong).
 #[cfg(test)]
 mod tests {
     use super::*;
