@@ -5,3 +5,8 @@
 - **Pemetaan kode**: kode BPS ke kode Kemendagri lewat `data/sumber_eksternal/penduduk_kabkota_sp2020_kode2025.csv` (kode BPS 2025 dari DzakaAl/data-wilayah-indonesia, CC0; data wilayah mengikuti BPS). 26 kab/kota Papua dan Papua Barat dipetakan lewat nama, karena kode SP2020 lama.
 - **Batasan**: angka ini sensus 2020, bukan proyeksi 2025. Proyeksi BPS 2025 per kab/kota belum tersedia di repo (lihat `data/sumber_eksternal/SUMBER.md`).
 - **Pembangun**: `tools/geo/build_nilai_peta.py` → `data/nilai_peta_penduduk.csv`.
+
+## Kode BPS ↔ geoBoundaries (`kode_bps_geo.csv`)
+
+- 514 baris, satu per kab/kota `ok`. Dibangun oleh `tools/geo/build_kode_bps_geo.py` dari `wilayah_geo_kemendagri.csv` dan `sumber_eksternal/penduduk_kabkota_sp2020_kode2025.csv`.
+- `kode_wilayah_override.csv` kosong: tidak ada wilayah yang perlu pengecualian, karena pemetaan kode BPS ↔ Kemendagri satu-satu untuk 514 wilayah.
