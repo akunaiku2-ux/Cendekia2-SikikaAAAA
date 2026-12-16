@@ -11,6 +11,8 @@ pub struct SampleEstimate { pub n: f64, pub formula: &'static str, pub assumptio
 pub enum TTestDesign { Independent, Paired }
 #[derive(Debug, Clone, PartialEq)]
 pub struct TTestPowerEstimate { pub design: TTestDesign, pub sample_size: u32, pub degrees_freedom: u32, pub effect_size: f64, pub alpha: f64, pub target_power: f64, pub achieved_power: f64, pub formula: &'static str, pub assumptions: Vec<String> }
+#[derive(Debug, Clone, PartialEq)]
+pub struct AnovaPowerEstimate { pub groups: u32, pub sample_size_per_group: u32, pub degrees_freedom_between: u32, pub degrees_freedom_within: u32, pub effect_f: f64, pub alpha: f64, pub target_power: f64, pub achieved_power: f64, pub formula: &'static str, pub assumptions: Vec<String> }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ResearchGoal { Difference, Association, Prediction }
@@ -88,6 +90,75 @@ pub fn solve_t_test_sample_size(design:TTestDesign,effect_size:f64,alpha:f64,tar
         TTestDesign::Paired=>("δ = d√n, df = n−1; power dua sisi dari distribusi t non-sentral",vec!["Pasangan observasi cocok dan independen antar-pasangan".into(),"Selisih dalam pasangan mendekati normal".into(),"Ukuran efek Cohen d atas skor selisih".into()]),
     };
     Ok(TTestPowerEstimate{design,sample_size:high,degrees_freedom,effect_size,alpha,target_power,achieved_power:t_test_power(design,high,effect_size,alpha)?,formula,assumptions})
+}
+
+/// Power dan ukuran sampel untuk ANOVA satu arah seimbang dengan distribusi F non-sentral.
+pub fn one_way_anova_power(groups:u32,sample_size_per_group:u32,effect_f:f64,alpha:f64)->Result<f64>{
+    validate_anova_inputs(groups,sample_size_per_group,effect_f,alpha)?;
+    let df_between=groups-1;
+    let df_within=groups.checked_mul(sample_size_per_group-1).ok_or_else(||Error::Invalid("derajat kebebasan ANOVA melampaui batas".into()))?;
+    let noncentrality=groups as f64*sample_size_per_group as f64*effect_f.powi(2);
+    let critical=f_critical_value(1.0-alpha,df_between as f64,df_within as f64);
+    Ok(1.0-noncentral_f_cdf(critical,df_between as f64,df_within as f64,noncentrality))
+}
+
+pub fn solve_one_way_anova_sample_size(groups:u32,effect_f:f64,alpha:f64,target_power:f64,max_sample_size_per_group:u32)->Result<AnovaPowerEstimate>{
+    if !target_power.is_finite()||target_power<=alpha||target_power>=1.0||max_sample_size_per_group<2||max_sample_size_per_group>100_000{
+        return Err(Error::Invalid("target power atau batas ukuran sampel ANOVA tidak valid".into()));
+    }
+    validate_anova_inputs(groups,2,effect_f,alpha)?;
+    let mut low=1u32;let mut high=2u32.min(max_sample_size_per_group);
+    while one_way_anova_power(groups,high,effect_f,alpha)?<target_power&&high<max_sample_size_per_group{
+        low=high;high=high.saturating_mul(2).min(max_sample_size_per_group);
+    }
+    if one_way_anova_power(groups,high,effect_f,alpha)?<target_power{return Err(Error::Invalid("batas ukuran sampel tidak mencapai power target".into()));}
+    while low+1<high{
+        let mid=low+(high-low)/2;
+        if one_way_anova_power(groups,mid,effect_f,alpha)? >= target_power{high=mid;}else{low=mid;}
+    }
+    let df_between=groups-1;let df_within=groups*(high-1);
+    Ok(AnovaPowerEstimate{groups,sample_size_per_group:high,degrees_freedom_between:df_between,degrees_freedom_within:df_within,effect_f,alpha,target_power,achieved_power:one_way_anova_power(groups,high,effect_f,alpha)?,formula:"λ = N f²; F distribution non-sentral, df₁ = k−1, df₂ = N−k",assumptions:vec!["ANOVA satu arah dengan kelompok seimbang".into(),"Observasi independen dan ragam populasi setara".into(),"Efek dinyatakan sebagai Cohen f".into()]})
+}
+
+fn validate_anova_inputs(groups:u32,sample_size_per_group:u32,effect_f:f64,alpha:f64)->Result<()>{
+    if !(2..=1_000).contains(&groups)||!(2..=100_000).contains(&sample_size_per_group)||!effect_f.is_finite()||effect_f<=0.0||effect_f>10.0||!alpha.is_finite()||alpha<MIN_POWER_ALPHA||alpha>MAX_POWER_ALPHA{
+        return Err(Error::Invalid("parameter ANOVA harus: 2–1000 kelompok, n 2–100000, f (0,10], α 0,0001–0,2".into()));
+    }
+    if groups.checked_mul(sample_size_per_group-1).is_none(){return Err(Error::Invalid("derajat kebebasan ANOVA melampaui batas".into()));}
+    Ok(())
+}
+
+fn f_critical_value(probability:f64,df1:f64,df2:f64)->f64{
+    let mut low=0.0;let mut high=1.0;
+    while regularized_beta(df1*high/(df1*high+df2),df1/2.0,df2/2.0)<probability&&high<1.0e12{high*=2.0;}
+    for _ in 0..80{let mid=(low+high)/2.0;let cdf=regularized_beta(df1*mid/(df1*mid+df2),df1/2.0,df2/2.0);if cdf<probability{low=mid;}else{high=mid;}}
+    (low+high)/2.0
+}
+
+fn noncentral_f_cdf(value:f64,df1:f64,df2:f64,noncentrality:f64)->f64{
+    if noncentrality<=1.0e-12{return regularized_beta(df1*value/(df1*value+df2),df1/2.0,df2/2.0);}
+    let mean=noncentrality/2.0;
+    // Large noncentrality is far beyond the critical region for the supported ANOVA bounds.
+    if mean>100_000.0{return 0.0;}
+    // The omitted Poisson tails beyond twelve standard deviations are negligible for this screening estimate.
+    let radius=(12.0*(mean+1.0).sqrt()).ceil() as usize;
+    let start=(mean.floor() as usize).saturating_sub(radius);
+    let end=mean.ceil() as usize+radius;
+    let log_mean=mean.ln();
+    let mut terms=Vec::with_capacity(end-start+1);
+    let mut max_log=f64::NEG_INFINITY;
+    for index in start..=end{
+        let log_weight=if index==0{-mean}else{-mean+index as f64*log_mean-ln_gamma(index as f64+1.0)};
+        max_log=max_log.max(log_weight);terms.push((index,log_weight));
+    }
+    let x=df1*value/(df1*value+df2);
+    let mut weight_sum=0.0;let mut cdf_sum=0.0;
+    for (index,log_weight) in terms{
+        let weight=(log_weight-max_log).exp();
+        weight_sum+=weight;
+        cdf_sum+=weight*regularized_beta(x,df1/2.0+index as f64,df2/2.0);
+    }
+    if weight_sum==0.0{1.0}else{(cdf_sum/weight_sum).clamp(0.0,1.0)}
 }
 
 fn validate_power_inputs(sample_size:u32,effect_size:f64,alpha:f64)->Result<()>{
@@ -239,6 +310,7 @@ fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mu
 #[cfg(test)]mod tests{use super::*;
 #[test]fn t_test_power_and_minimum_n_are_consistent(){let independent=t_test_power(TTestDesign::Independent,64,0.5,0.05).unwrap();assert!((independent-0.80145956).abs()<1e-6);let paired=t_test_power(TTestDesign::Paired,34,0.5,0.05).unwrap();assert!((paired-0.80777750).abs()<1e-6);let estimate=solve_t_test_sample_size(TTestDesign::Independent,0.5,0.05,0.8,500).unwrap();assert!(estimate.achieved_power>=0.8);assert!(t_test_power(TTestDesign::Independent,estimate.sample_size-1,0.5,0.05).unwrap()<0.8);}
 #[test]fn power_rejects_invalid_inputs_and_insufficient_limit(){assert!(t_test_power(TTestDesign::Paired,1,0.5,0.05).is_err());assert!(solve_t_test_sample_size(TTestDesign::Independent,0.5,0.05,0.8,2).is_err());}
+#[test]fn anova_power_matches_independent_noncentral_f_reference(){let power=one_way_anova_power(3,53,0.25,0.05).unwrap();assert!((power-0.80488729).abs()<1e-6);let estimate=solve_one_way_anova_sample_size(3,0.25,0.05,0.8,500).unwrap();assert_eq!(estimate.sample_size_per_group,53);assert!(one_way_anova_power(3,52,0.25,0.05).unwrap()<0.8);assert!(estimate.achieved_power>=0.8);}
 #[test]fn sample_estimators_are_positive_and_rounded(){let s=cochran_proportion(0.05,1.96,0.5,None).unwrap();assert_eq!(s.n,385.0);assert!(slovin(1000,0.05).unwrap().n>0.0);assert_eq!(yamane(1000,0.05).unwrap().n,slovin(1000,0.05).unwrap().n);assert!(krejcie_morgan(1000,3.841,0.5,0.05).unwrap().n>0.0);}
 #[test]fn csv_summary_and_linear_fit(){let report=analyze_csv(b"x,y\n1,2\n2,4\n3,6\n").unwrap();assert_eq!(report.rows,3);assert_eq!(report.numeric[0].mean,2.0);let fit=ols(&[1.0,2.0,3.0],&[2.0,4.0,6.0]).unwrap();assert!((fit.slope-2.0).abs()<1e-12);assert!((fit.r_squared-1.0).abs()<1e-12);}
 #[test]fn categorical_csv_reports_missing_and_ranked_frequencies(){let report=analyze_csv(b"score,group\n1,A\n2,B\n, A\n").unwrap();assert_eq!(report.numeric[0].missing,1);let group=&report.categorical[0];assert_eq!(group.column,"group");assert_eq!(group.missing,0);assert_eq!(group.categories[0],CategoryFrequency{value:"A".into(),count:2});assert_eq!(group.categories[1].count,1);}
