@@ -179,7 +179,14 @@ data class LinkCheckUi(val url: String, val alive: Boolean, val status: Int?, va
 
 data class SavedSearchUi(val id: String, val query: String)
 
-data class SourceInfoUi(val id: String, val title: String, val note: String, val requiresKey: Boolean, val enabled: Boolean)
+data class SourceInfoUi(
+    val id: String,
+    val title: String,
+    val note: String,
+    val requiresKey: Boolean,
+    val enabled: Boolean,
+    val priority: Int = 0,
+)
 
 data class GapCellUi(
     val row: String,

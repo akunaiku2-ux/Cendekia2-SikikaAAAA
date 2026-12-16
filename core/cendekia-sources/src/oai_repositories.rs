@@ -121,8 +121,9 @@ pub fn alive(entries: &[RepoEntry]) -> Vec<RepoEntry> {
     entries.iter().filter(|e| e.is_alive()).cloned().collect()
 }
 
-/// Daftar kurasi lokal yang dibundel (`data/discovery/oai_repositories_curated.json`): 15
-/// repositori kampus dan jurnal OJS Indonesia yang endpoint `verb=Identify`-nya diverifikasi.
+/// Daftar kurasi lokal yang dibundel (`data/discovery/oai_repositories_curated.json`): 5
+/// repositori kampus dan jurnal OJS Indonesia yang endpoint `verb=Identify`-nya diverifikasi
+/// DAN kebijakan metadatanya terbuka (aturan `data/sumber_eksternal/OAI_VERIFIKASI.md`).
 pub fn curated() -> Vec<RepoEntry> {
     parse_repositories(CURATED_JSON).unwrap_or_default()
 }
@@ -186,7 +187,7 @@ mod tests {
     #[test]
     fn curated_list_is_verified_and_non_empty() {
         let entries = curated();
-        assert!(entries.len() >= 10, "entri kurasi: {}", entries.len());
+        assert!(entries.len() >= 5, "entri kurasi: {}", entries.len());
         assert_eq!(alive(&entries).len(), entries.len());
         for e in &entries {
             assert!(e.endpoint().starts_with("https://"), "{}", e.name);

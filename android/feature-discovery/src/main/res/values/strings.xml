@@ -167,4 +167,7 @@
     <string name="disc_expand_on">Aktifkan perluasan kueri</string>
     <string name="disc_deadlink_archive_now">Arsipkan sekarang</string>
     <string name="disc_deadlink_archived">Arsip tersimpan: %1$s</string>
+    <string name="disc_settings_timeout_hint">Batas waktu penyedia (detik, 5–60)</string>
+    <string name="disc_move_up">Naik</string>
+    <string name="disc_move_down">Turun</string>
 </resources>

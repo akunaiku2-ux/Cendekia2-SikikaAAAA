@@ -61,6 +61,14 @@ impl SearchEngine {
         self
     }
 
+    /// Batas waktu per penyedia (detik) dari preferensi `disc_prefs`, default 20.
+    pub fn provider_timeout_secs(&self) -> u64 {
+        self.store
+            .as_ref()
+            .and_then(|st| store_ext::source_timeout(st).ok())
+            .unwrap_or(PROVIDER_TIMEOUT_SECS)
+    }
+
     fn active_providers(&self, q: &Query) -> Vec<Arc<dyn Provider>> {
         let all: Vec<Arc<dyn Provider>> = self
             .providers
@@ -68,7 +76,12 @@ impl SearchEngine {
             .chain(self.extra.iter())
             .cloned()
             .collect();
-        match &q.providers {
+        let disabled: Vec<String> = self
+            .store
+            .as_ref()
+            .and_then(|st| store_ext::disabled_sources(st).ok())
+            .unwrap_or_default();
+        let mut selected: Vec<Arc<dyn Provider>> = match &q.providers {
             Some(ids) if !ids.is_empty() => {
                 let want: Vec<String> = ids.iter().map(|s| s.trim().to_ascii_lowercase()).collect();
                 all.into_iter()
@@ -89,7 +102,27 @@ impl SearchEngine {
                     })
                     .collect()
             }
+        };
+        // Sakelar Pengaturan → Sumber aktif selalu berlaku (nonaktif tidak ikut fan-out).
+        if !disabled.is_empty() {
+            selected.retain(|p| !disabled.iter().any(|d| d.as_str() == p.id()));
         }
+        // Urutan prioritas pengguna: sumber yang disebut lebih dulu tampil lebih dulu.
+        let order: Vec<String> = self
+            .store
+            .as_ref()
+            .and_then(|st| store_ext::source_order(st).ok())
+            .unwrap_or_default();
+        if !order.is_empty() {
+            let rank = |id: &str| -> usize {
+                order
+                    .iter()
+                    .position(|o| o.as_str() == id)
+                    .unwrap_or(order.len())
+            };
+            selected.sort_by_key(|p| rank(p.id()));
+        }
+        selected
     }
 
     fn status_for_error(provider: &dyn Provider, err: &Error) -> SourceStatus {
@@ -152,6 +185,7 @@ impl SearchEngine {
             .map(|t| plan.provider_query(t, provider_ids.clone()));
 
         let sem = Arc::new(Semaphore::new(MAX_CONCURRENCY));
+        let timeout_secs = self.provider_timeout_secs();
         let mut set = tokio::task::JoinSet::new();
         for provider in providers.clone() {
             let ctx = self.ctx.clone();
@@ -163,14 +197,14 @@ impl SearchEngine {
                 let id = provider.id().to_string();
                 let fut = async {
                     let mut recs = tokio::time::timeout(
-                        Duration::from_secs(PROVIDER_TIMEOUT_SECS),
+                        Duration::from_secs(timeout_secs),
                         provider.search(&base_q, &ctx),
                     )
                     .await
                     .map_err(|_| Error::Network("timeout".into()))??;
                     if let Some(eq) = &exp_q {
                         if let Ok(Ok(more)) = tokio::time::timeout(
-                            Duration::from_secs(PROVIDER_TIMEOUT_SECS),
+                            Duration::from_secs(timeout_secs),
                             provider.search(eq, &ctx),
                         )
                         .await
@@ -720,5 +754,93 @@ mod tests {
         assert!(has_polite_email(&with));
         let bad = MemorySettings::with_email("bukan-email");
         assert!(!has_polite_email(&bad));
+    }
+
+    fn store_ctx() -> (Arc<Ctx>, Arc<cendekia_store::Store>) {
+        let mut migrations: Vec<cendekia_store::Migration> = cendekia_store::MIGRATIONS
+            .iter()
+            .map(|x| cendekia_store::Migration {
+                agent: x.agent,
+                version: x.version,
+                name: x.name,
+                sql: x.sql,
+            })
+            .collect();
+        migrations.push(store_ext::a2_migration());
+        let store = Arc::new(cendekia_store::Store::open_in_memory(&migrations).expect("store"));
+        let http = Arc::new(
+            cendekia_net::HttpClient::new(
+                cendekia_net::NetConfig::new("Cendekia/test".into()),
+                None,
+            )
+            .expect("http"),
+        );
+        let ctx = Arc::new(Ctx::new(
+            http,
+            Some(store.clone()),
+            Arc::new(MemorySettings::default()),
+        ));
+        (ctx, store)
+    }
+
+    #[test]
+    fn pref_source_order_and_disabled_sources_shape_active_providers() {
+        let (ctx, store) = store_ctx();
+        let mk = |id: &'static str| -> Arc<dyn Provider> {
+            Arc::new(FixedProvider {
+                id,
+                recs: vec![],
+                fail: false,
+                delay_ms: 0,
+            })
+        };
+        // Tiga penyedia yang semuanya termasuk default untuk kueri tanpa `kinds`.
+        let engine = SearchEngine::new(vec![mk("openalex"), mk("crossref"), mk("doaj")], ctx);
+        let mut q = query("kredit mikro");
+        q.providers = None;
+        fn ids(eng: &SearchEngine, query: &Query) -> Vec<String> {
+            let ps = eng.active_providers(query);
+            ps.iter().map(|p| p.id().to_string()).collect()
+        }
+        assert_eq!(ids(&engine, &q), vec!["openalex", "crossref", "doaj"]);
+        // Nonaktifkan crossref + urutkan doaj sebelum openalex.
+        store_ext::set_source_enabled(&store, "crossref", false).unwrap();
+        store_ext::set_source_order(&store, &["doaj".into(), "openalex".into()]).unwrap();
+        assert_eq!(ids(&engine, &q), vec!["doaj", "openalex"]);
+        // Kueri eksplisit pun tetap menghormati sakelar nonaktif.
+        let mut explicit = q.clone();
+        explicit.providers = Some(vec!["openalex".into(), "crossref".into()]);
+        assert_eq!(ids(&engine, &explicit), vec!["openalex"]);
+        // Aktifkan kembali crossref → muncul lagi di akhir sesuai urutan tersimpan.
+        store_ext::set_source_enabled(&store, "crossref", true).unwrap();
+        assert_eq!(ids(&engine, &q), vec!["doaj", "openalex", "crossref"]);
+        // Semua sumber dimatikan → tidak ada penyedia aktif (pemanggil memberi galat jelas).
+        store_ext::set_source_enabled(&store, "openalex", false).unwrap();
+        store_ext::set_source_enabled(&store, "doaj", false).unwrap();
+        store_ext::set_source_enabled(&store, "crossref", false).unwrap();
+        assert!(ids(&engine, &q).is_empty());
+    }
+
+    #[test]
+    fn provider_timeout_secs_follows_preference_with_safe_default() {
+        // Tanpa store: konstanta bawaan 20 detik.
+        let bare = SearchEngine::new(vec![], ctx());
+        assert_eq!(bare.provider_timeout_secs(), PROVIDER_TIMEOUT_SECS);
+        let (ctx, store) = store_ctx();
+        let engine = SearchEngine::new(vec![], ctx);
+        assert_eq!(engine.provider_timeout_secs(), PROVIDER_TIMEOUT_SECS);
+        store_ext::set_source_timeout(&store, 35).unwrap();
+        assert_eq!(engine.provider_timeout_secs(), 35);
+        // Nilai di luar 5–60 dijepit oleh helper preferensi.
+        store_ext::set_source_timeout(&store, 1).unwrap();
+        assert_eq!(
+            engine.provider_timeout_secs(),
+            store_ext::MIN_SOURCE_TIMEOUT_SECS
+        );
+        store_ext::set_source_timeout(&store, 900).unwrap();
+        assert_eq!(
+            engine.provider_timeout_secs(),
+            store_ext::MAX_SOURCE_TIMEOUT_SECS
+        );
     }
 }

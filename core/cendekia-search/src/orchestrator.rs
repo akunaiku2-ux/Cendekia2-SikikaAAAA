@@ -129,6 +129,72 @@ impl DiscoveryEngine {
             })
             .collect())
     }
+
+    /// Urutan prioritas sumber tersimpan (indeks 0 = paling diutamakan); kosong = bawaan.
+    pub fn source_order(&self) -> Result<Vec<String>> {
+        match &self.ctx.store {
+            Some(store) => store_ext::source_order(store),
+            None => Ok(Vec::new()),
+        }
+    }
+
+    /// Menyimpan urutan prioritas sumber (dipakai fan-out pada pencarian berikutnya).
+    pub fn set_source_order(&self, ids: &[String]) -> Result<()> {
+        let Some(store) = &self.ctx.store else {
+            return Err(Error::Storage("penyimpanan belum tersedia".into()));
+        };
+        store_ext::set_source_order(store, ids)
+    }
+
+    /// Sumber yang dinonaktifkan pengguna.
+    pub fn disabled_sources(&self) -> Result<Vec<String>> {
+        match &self.ctx.store {
+            Some(store) => store_ext::disabled_sources(store),
+            None => Ok(Vec::new()),
+        }
+    }
+
+    /// Menyalakan/mematikan satu sumber di preferensi.
+    pub fn set_source_enabled(&self, id: &str, enabled: bool) -> Result<()> {
+        let Some(store) = &self.ctx.store else {
+            return Err(Error::Storage("penyimpanan belum tersedia".into()));
+        };
+        store_ext::set_source_enabled(store, id, enabled)
+    }
+
+    /// Batas waktu per penyedia (detik, 5–60; default 20).
+    pub fn source_timeout_secs(&self) -> Result<u64> {
+        match &self.ctx.store {
+            Some(store) => store_ext::source_timeout(store),
+            None => Ok(store_ext::DEFAULT_SOURCE_TIMEOUT_SECS),
+        }
+    }
+
+    /// Menyimpan batas waktu per penyedia (dijepit 5–60 detik).
+    pub fn set_source_timeout_secs(&self, seconds: u64) -> Result<u64> {
+        let Some(store) = &self.ctx.store else {
+            return Err(Error::Storage("penyimpanan belum tersedia".into()));
+        };
+        store_ext::set_source_timeout(store, seconds)
+    }
+
+    /// Daftar sumber terurut prioritas + penanda aktif untuk layar Pengaturan → Sumber.
+    pub fn ordered_source_infos(&self) -> Result<Vec<cendekia_sources::registry::SourceInfo>> {
+        let mut infos = registry::source_infos();
+        let order = self.source_order()?;
+        let disabled = self.disabled_sources()?;
+        if !order.is_empty() {
+            infos.sort_by_key(|s| {
+                order
+                    .iter()
+                    .position(|o| o.as_str() == s.id)
+                    .unwrap_or(order.len())
+            });
+        }
+        // Sumber nonaktif dipindahkan ke bawah tanpa mengubah urutan relatif.
+        infos.sort_by_key(|s| disabled.iter().any(|d| d.as_str() == s.id));
+        Ok(infos)
+    }
 }
 
 #[async_trait]
