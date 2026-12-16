@@ -212,8 +212,16 @@ pub async fn by_isbn(ctx: &Ctx, isbn: &str) -> Result<Option<Record>> {
 fn qs_multi(base: &str, params: &[(&str, &str)]) -> String {
     let mut out = String::from(base);
     for (i, (k, v)) in params.iter().enumerate() {
-        out.push(if i == 0 { '?' } else { '&' });
-        out.push_str(k);
+        out.push(if i == 0 {
+            if base.contains('?') {
+                '&'
+            } else {
+                '?'
+            }
+        } else {
+            '&'
+        });
+        out.push_str(&crate::util::enc(k));
         out.push('=');
         out.push_str(&crate::util::enc(v));
     }

@@ -685,7 +685,7 @@ mod tests {
           <dc:identifier>doi:10.1234/abc.EF</dc:identifier>
           <dc:description>Penelitian tentang kredit mikro.</dc:description>
           <dc:subject>ekonomi</dc:subject>
-          <dc:subject>keuangan</dc:language>
+          <dc:subject>keuangan</dc:subject>
           <dc:language>id</dc:language>
         </oai_dc:dc>
       </metadata>

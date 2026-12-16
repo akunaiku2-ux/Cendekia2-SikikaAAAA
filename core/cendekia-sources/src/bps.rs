@@ -138,7 +138,8 @@ pub fn parse_data(v: &Value) -> Vec<BpsPoint> {
             continue;
         }
         let parsed = split_key(key, &tahun_keys, &turtahun_keys, &turvar);
-        let (year_label, turvar_label) = parsed.unwrap_or_default();
+        let (year_code, turvar_label) = parsed.unwrap_or_default();
+        let year_label = tahun.get(&year_code).cloned().unwrap_or(year_code);
         if year_label.is_empty() && turtahun_keys.is_empty() && tahun_keys.is_empty() {
             // Tanpa peta label, pakai kunci apa adanya sebagai label tahun.
             out.push(BpsPoint {

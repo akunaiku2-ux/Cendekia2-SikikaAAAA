@@ -42,7 +42,9 @@ fn pick_lang(v: &Value) -> Option<String> {
 /// Mengubah satu work CORE menjadi `Record`.
 pub fn parse_work(w: &Value, fetched_at: i64) -> Option<Record> {
     let title = s(w, "title")?;
-    let core_id = s(w, "id").unwrap_or_default();
+    let core_id = s(w, "id")
+        .or_else(|| crate::util::i64_of(w, "id").map(|x| x.to_string()))
+        .unwrap_or_default();
     let doi = s(w, "doi")
         .map(|d| norm_doi(&d))
         .filter(|d| d.starts_with("10."));

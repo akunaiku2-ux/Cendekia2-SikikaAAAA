@@ -36,7 +36,12 @@ pub fn norm_issn(raw: &str) -> Option<String> {
         .filter(|c| c.is_ascii_alphanumeric())
         .map(|c| c.to_ascii_uppercase())
         .collect();
-    if clean.len() == 8 && clean[..7].chars().all(|c| c.is_ascii_digit()) {
+    let check_ok = clean
+        .as_bytes()
+        .get(7)
+        .map(|c| c.is_ascii_digit() || *c == b'X')
+        .unwrap_or(false);
+    if clean.len() == 8 && clean[..7].chars().all(|c| c.is_ascii_digit()) && check_ok {
         Some(format!("{}-{}", &clean[..4], &clean[4..]))
     } else {
         None
@@ -50,13 +55,13 @@ pub fn issn_is_valid(raw: &str) -> bool {
     };
     let digits: Vec<u32> = norm
         .chars()
-        .filter(|c| c.is_ascii_digit())
-        .map(|c| c.to_digit(10).unwrap_or(0))
+        .take(7)
+        .filter_map(|c| c.to_digit(10))
         .collect();
     if digits.len() != 7 {
         return false;
     }
-    let check = norm.chars().nth(7).unwrap_or('0');
+    let check = norm.chars().nth(8).unwrap_or('0');
     let check_val = if check == 'X' {
         10
     } else {

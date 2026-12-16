@@ -315,7 +315,7 @@ pub async fn search_works(ctx: &Ctx, q: &Query) -> Result<Vec<Record>> {
     ];
     let mut filters: Vec<String> = Vec::new();
     if let Some(t) = crossref_type_filter(&q.kinds) {
-        filters.push(format!("type:{t}"));
+        filters.push(t);
     }
     if let Some(yf) = q.year_from {
         filters.push(format!("from-pub-date:{yf}-01-01"));
@@ -344,6 +344,8 @@ fn map_params<'a>(params: &'a [(&'a str, String)]) -> Vec<(&'a str, &'a str)> {
     params.iter().map(|(k, v)| (*k, v.as_str())).collect()
 }
 
+/// Filter `type:` berganda untuk Crossref: beberapa nilai untuk filter yang sama ditulis
+/// berulang (`type:journal-article,type:dataset`), bukan dipisah `|`.
 fn crossref_type_filter(kinds: &[Kind]) -> Option<String> {
     if kinds.is_empty() {
         return None;
@@ -368,7 +370,13 @@ fn crossref_type_filter(kinds: &[Kind]) -> Option<String> {
     if types.is_empty() {
         None
     } else {
-        Some(types.join(","))
+        Some(
+            types
+                .iter()
+                .map(|t| format!("type:{t}"))
+                .collect::<Vec<_>>()
+                .join(","),
+        )
     }
 }
 
@@ -647,7 +655,7 @@ mod tests {
     fn type_filter_lists_crossref_types() {
         assert_eq!(
             crossref_type_filter(&[Kind::Article, Kind::Dataset]).as_deref(),
-            Some("journal-article|proceedings-article,dataset")
+            Some("type:journal-article,type:proceedings-article,type:dataset")
         );
     }
 }
