@@ -13,6 +13,8 @@ pub enum TTestDesign { Independent, Paired }
 pub struct TTestPowerEstimate { pub design: TTestDesign, pub sample_size: u32, pub degrees_freedom: u32, pub effect_size: f64, pub alpha: f64, pub target_power: f64, pub achieved_power: f64, pub formula: &'static str, pub assumptions: Vec<String> }
 #[derive(Debug, Clone, PartialEq)]
 pub struct AnovaPowerEstimate { pub groups: u32, pub sample_size_per_group: u32, pub degrees_freedom_between: u32, pub degrees_freedom_within: u32, pub effect_f: f64, pub alpha: f64, pub target_power: f64, pub achieved_power: f64, pub formula: &'static str, pub assumptions: Vec<String> }
+#[derive(Debug, Clone, PartialEq)]
+pub struct CorrelationPowerEstimate { pub sample_size:u32, pub degrees_freedom:u32, pub population_rho:f64, pub alpha:f64, pub target_power:f64, pub achieved_power:f64, pub formula:&'static str, pub assumptions:Vec<String> }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ResearchGoal { Difference, Association, Prediction }
@@ -118,6 +120,34 @@ pub fn solve_one_way_anova_sample_size(groups:u32,effect_f:f64,alpha:f64,target_
     }
     let df_between=groups-1;let df_within=groups*(high-1);
     Ok(AnovaPowerEstimate{groups,sample_size_per_group:high,degrees_freedom_between:df_between,degrees_freedom_within:df_within,effect_f,alpha,target_power,achieved_power:one_way_anova_power(groups,high,effect_f,alpha)?,formula:"λ = N f²; F distribution non-sentral, df₁ = k−1, df₂ = N−k",assumptions:vec!["ANOVA satu arah dengan kelompok seimbang".into(),"Observasi independen dan ragam populasi setara".into(),"Efek dinyatakan sebagai Cohen f".into()]})
+}
+
+/// Aproksimasi power uji korelasi Pearson melalui statistik t non-sentral.
+pub fn correlation_power(sample_size:u32,population_rho:f64,alpha:f64)->Result<f64>{
+    if !(4..=100_000).contains(&sample_size)||!population_rho.is_finite()||population_rho==0.0||population_rho.abs()>=1.0||!alpha.is_finite()||alpha<MIN_POWER_ALPHA||alpha>MAX_POWER_ALPHA{
+        return Err(Error::Invalid("parameter power korelasi tidak valid (n 4–100000, 0<|rho|<1, α 0,0001–0,2)".into()));
+    }
+    let df=(sample_size-2) as f64;
+    let noncentrality=population_rho*(df/(1.0-population_rho.powi(2))).sqrt();
+    let critical=student_t_quantile(1.0-alpha/2.0,df);
+    Ok(noncentral_t_two_sided_power(critical,df,noncentrality))
+}
+
+pub fn solve_correlation_sample_size(population_rho:f64,alpha:f64,target_power:f64,max_sample_size:u32)->Result<CorrelationPowerEstimate>{
+    if !target_power.is_finite()||target_power<=alpha||target_power>=1.0||max_sample_size<4||max_sample_size>100_000{
+        return Err(Error::Invalid("target power atau batas ukuran sampel korelasi tidak valid".into()));
+    }
+    let _=correlation_power(4,population_rho,alpha)?;
+    let mut low=3u32;let mut high=4u32;
+    while correlation_power(high,population_rho,alpha)?<target_power&&high<max_sample_size{
+        low=high;high=high.saturating_mul(2).min(max_sample_size);
+    }
+    if correlation_power(high,population_rho,alpha)?<target_power{return Err(Error::Invalid("batas ukuran sampel tidak mencapai power target".into()));}
+    while low+1<high{
+        let mid=low+(high-low)/2;
+        if correlation_power(mid,population_rho,alpha)? >= target_power{high=mid;}else{low=mid;}
+    }
+    Ok(CorrelationPowerEstimate{sample_size:high,degrees_freedom:high-2,population_rho,alpha,target_power,achieved_power:correlation_power(high,population_rho,alpha)?,formula:"δ ≈ ρ√((n−2)/(1−ρ²)); df = n−2; power dua sisi noncentral-t",assumptions:vec!["Aproksimasi statistik t untuk uji H₀: ρ = 0".into(),"Pasangan observasi independen dan hubungan linear".into(),"Tidak ada koreksi untuk ties atau data hilang".into()]})
 }
 
 fn validate_anova_inputs(groups:u32,sample_size_per_group:u32,effect_f:f64,alpha:f64)->Result<()>{
@@ -308,6 +338,7 @@ pub fn ols(x:&[f64],y:&[f64])->Result<LinearRegression>{if x.len()!=y.len()||x.l
 fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mut row=Vec::new();let mut cell=String::new();let mut chars=text.chars().peekable();let mut quoted=false;while let Some(c)=chars.next(){match c{'"' if quoted&&chars.peek()==Some(&'"')=>{cell.push('"');chars.next();},'"'=>quoted=!quoted,',' if !quoted=>{row.push(std::mem::take(&mut cell));},'\n' if !quoted=>{row.push(std::mem::take(&mut cell));if row.iter().any(|v|!v.is_empty()){rows.push(std::mem::take(&mut row));}},'\r' if !quoted=>{},_=>cell.push(c)}}if quoted{return Err(Error::Invalid("kutip CSV tidak berpasangan".into()));}if !cell.is_empty()||!row.is_empty(){row.push(cell);rows.push(row);}Ok(rows)}
 
 #[cfg(test)]mod tests{use super::*;
+#[test]fn correlation_power_approximation_and_minimum_n_match_reference(){let positive=correlation_power(84,0.3,0.05).unwrap();let negative=correlation_power(84,-0.3,0.05).unwrap();assert!((positive-0.80353758).abs()<1e-6);assert!((positive-negative).abs()<1e-12);let estimate=solve_correlation_sample_size(0.3,0.05,0.8,500).unwrap();assert_eq!(estimate.sample_size,84);assert!(correlation_power(83,0.3,0.05).unwrap()<0.8);assert!(estimate.achieved_power>=0.8);}
 #[test]fn t_test_power_and_minimum_n_are_consistent(){let independent=t_test_power(TTestDesign::Independent,64,0.5,0.05).unwrap();assert!((independent-0.80145956).abs()<1e-6);let paired=t_test_power(TTestDesign::Paired,34,0.5,0.05).unwrap();assert!((paired-0.80777750).abs()<1e-6);let estimate=solve_t_test_sample_size(TTestDesign::Independent,0.5,0.05,0.8,500).unwrap();assert!(estimate.achieved_power>=0.8);assert!(t_test_power(TTestDesign::Independent,estimate.sample_size-1,0.5,0.05).unwrap()<0.8);}
 #[test]fn power_rejects_invalid_inputs_and_insufficient_limit(){assert!(t_test_power(TTestDesign::Paired,1,0.5,0.05).is_err());assert!(solve_t_test_sample_size(TTestDesign::Independent,0.5,0.05,0.8,2).is_err());}
 #[test]fn anova_power_matches_independent_noncentral_f_reference(){let power=one_way_anova_power(3,53,0.25,0.05).unwrap();assert!((power-0.80488729).abs()<1e-6);let estimate=solve_one_way_anova_sample_size(3,0.25,0.05,0.8,500).unwrap();assert_eq!(estimate.sample_size_per_group,53);assert!(one_way_anova_power(3,52,0.25,0.05).unwrap()<0.8);assert!(estimate.achieved_power>=0.8);}
