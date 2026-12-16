@@ -162,4 +162,9 @@
     <string name="disc_record_funding_quote">Kutipan bagian pendanaan (JATS, apa adanya)</string>
     <string name="disc_record_conflict_quote">Kutipan bagian konflik kepentingan (JATS, apa adanya)</string>
     <string name="disc_record_funders_note">Fakta dari sumber, bukan kesimpulan adanya konflik.</string>
+    <string name="disc_load_more">Muat lagi</string>
+    <string name="disc_expand_off">Matikan perluasan kueri</string>
+    <string name="disc_expand_on">Aktifkan perluasan kueri</string>
+    <string name="disc_deadlink_archive_now">Arsipkan sekarang</string>
+    <string name="disc_deadlink_archived">Arsip tersimpan: %1$s</string>
 </resources>

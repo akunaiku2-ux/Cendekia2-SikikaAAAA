@@ -13,6 +13,7 @@ interface DiscoveryRepository {
         yearFrom: Int?,
         yearTo: Int?,
         sort: SearchSort,
+        expandCrossLang: Boolean,
         page: Int,
     ): Result<SearchResultUi>
 
@@ -34,6 +35,8 @@ interface DiscoveryRepository {
     suspend fun resolveAccess(recordId: String): Result<List<AccessOptionUi>>
     suspend fun checkLink(url: String): Result<LinkCheckUi>
     suspend fun archiveLookup(url: String): Result<String?>
+    /** F11 "arsipkan sekarang" (Save Page Now; butuh kunci SPN milik pengguna). */
+    suspend fun archiveNow(url: String): Result<String?>
     /** URL tautan perpustakaan yang perlu diperiksa ulang (dari `LibraryApi::all_links`). */
     suspend fun linksToCheck(): Result<List<String>>
 
@@ -83,6 +86,7 @@ object UnwiredDiscoveryRepository : DiscoveryRepository {
         yearFrom: Int?,
         yearTo: Int?,
         sort: SearchSort,
+        expandCrossLang: Boolean,
         page: Int,
     ): Result<SearchResultUi> = unavailable()
 
@@ -98,6 +102,7 @@ object UnwiredDiscoveryRepository : DiscoveryRepository {
     override suspend fun resolveAccess(recordId: String): Result<List<AccessOptionUi>> = unavailable()
     override suspend fun checkLink(url: String): Result<LinkCheckUi> = unavailable()
     override suspend fun archiveLookup(url: String): Result<String?> = unavailable()
+    override suspend fun archiveNow(url: String): Result<String?> = unavailable()
     override suspend fun linksToCheck(): Result<List<String>> = unavailable()
 
     override suspend fun findIndicators(text: String): Result<List<IndicatorCandidateUi>> = unavailable()

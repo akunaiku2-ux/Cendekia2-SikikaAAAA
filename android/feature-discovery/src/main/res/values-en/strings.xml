@@ -162,4 +162,9 @@
     <string name="disc_record_funding_quote">Funding section quote (JATS, verbatim)</string>
     <string name="disc_record_conflict_quote">Conflict of interest section quote (JATS, verbatim)</string>
     <string name="disc_record_funders_note">Facts from the source, not a conclusion of conflict.</string>
+    <string name="disc_load_more">Load more</string>
+    <string name="disc_expand_off">Turn off query expansion</string>
+    <string name="disc_expand_on">Turn on query expansion</string>
+    <string name="disc_deadlink_archive_now">Archive now</string>
+    <string name="disc_deadlink_archived">Archived at: %1$s</string>
 </resources>

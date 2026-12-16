@@ -76,6 +76,7 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
     var mode by remember { mutableStateOf(SearchMode.All.name) }
     var sort by remember { mutableStateOf(SearchSort.Relevance.name) }
     var oaOnly by remember { mutableStateOf(false) }
+    var expand by remember { mutableStateOf(true) }
     var yearFrom by remember { mutableStateOf("") }
     var yearTo by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<SearchResultUi?>(null) }
@@ -83,6 +84,7 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
     var saved by remember { mutableStateOf(listOf<String>()) }
     var errorText by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf(0) }
     var thesisIndex by remember { mutableStateOf<Boolean?>(null) }
     val selectedMode = SearchMode.valueOf(mode)
 
@@ -93,7 +95,7 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
     }
     val selectedSort = SearchSort.valueOf(sort)
 
-    fun runSearch(text: String) {
+    fun loadPage(text: String, pageNo: Int, append: Boolean) {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return
         busy = true
@@ -105,20 +107,32 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
                 yearFrom = yearFrom.toIntOrNull(),
                 yearTo = yearTo.toIntOrNull(),
                 sort = selectedSort,
-                page = 0,
+                expandCrossLang = expand,
+                page = pageNo,
             ).fold(
-                onSuccess = {
-                    result = it
+                onSuccess = { fresh ->
+                    val old = result
+                    result = if (append && old != null) {
+                        fresh.copy(records = old.records + fresh.records)
+                    } else {
+                        fresh
+                    }
+                    page = pageNo
                     errorText = null
                 },
                 onFailure = {
-                    result = null
+                    if (!append) result = null
                     errorText = it.message
                 },
             )
-            repo.history().onSuccess { history = it }
+            if (!append) repo.history().onSuccess { history = it }
             busy = false
         }
+    }
+
+    fun runSearch(text: String) {
+        page = 0
+        loadPage(text, 0, append = false)
     }
 
     LaunchedEffect(Unit) {
@@ -232,10 +246,18 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
         if (current != null) {
             current.expandedQuery?.let { expanded ->
                 item {
-                    Text(
-                        text = stringResource(R.string.disc_expanded, expanded),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = stringResource(R.string.disc_expanded, expanded),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        OutlinedButton(onClick = {
+                            expand = !expand
+                            runSearch(query)
+                        }) {
+                            Text(stringResource(if (expand) R.string.disc_expand_off else R.string.disc_expand_on))
+                        }
+                    }
                 }
             }
             item { SourceStatusRow(current.statuses) }
@@ -263,10 +285,16 @@ fun SearchScreen(repo: DiscoveryRepository, nav: NavController) {
             val rest = current.total - current.records.size
             if (rest > 0) {
                 item {
-                    Text(
-                        text = stringResource(R.string.disc_more_results, rest),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = stringResource(R.string.disc_more_results, rest),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        OutlinedButton(
+                            enabled = !busy,
+                            onClick = { loadPage(query, page + 1, append = true) },
+                        ) { Text(stringResource(R.string.disc_load_more)) }
+                    }
                 }
             }
         } else if (query.isBlank() && selectedMode == SearchMode.Regulation) {
