@@ -133,8 +133,8 @@
     <string name="plat_map_loading">Memuat batas wilayah…</string>
     <string name="plat_map_failed">Batas wilayah tidak bisa dimuat.</string>
     <string name="plat_map_count">%1$d batas wilayah kabupaten dan kota dimuat.</string>
-    <string name="plat_map_legend">Penduduk per kabupaten/kota (jiwa, 2025)</string>
+    <string name="plat_map_legend">Penduduk per kabupaten/kota (jiwa, SP2020)</string>
     <string name="plat_map_pending">%1$d wilayah belum dipastikan kodenya dan ditampilkan abu-abu.</string>
-    <string name="plat_map_values_source">Nilai penduduk: cahyadsn/wilayah (MIT), Kepmendagri 300.2.2-2138 Tahun 2025.</string>
+    <string name="plat_map_values_source">Nilai penduduk: Sensus Penduduk 2020, BPS (hasil SP2020 per kabupaten/kota). Kode BPS dipetakan ke kode Kemendagri lewat data Dzaka (CC0).</string>
     <string name="plat_map_attribution">Batas wilayah: geoBoundaries (wmgeolab), lisensi ODbL, dipublikasikan melalui HDX.</string>
 </resources>

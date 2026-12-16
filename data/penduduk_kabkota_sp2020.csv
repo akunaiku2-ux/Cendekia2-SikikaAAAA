@@ -1,0 +1,515 @@
+kode_bps,kode_kemendagri,nama,penduduk_sp2020
+1103,11.01,Kabupaten Aceh Selatan,232414
+1104,11.02,Kabupaten Aceh Tenggara,220860
+1105,11.03,Kabupaten Aceh Timur,422401
+1106,11.04,Kabupaten Aceh Tengah,215576
+1107,11.05,Kabupaten Aceh Barat,198736
+1108,11.06,Kabupaten Aceh Besar,405535
+1109,11.07,Kabupaten Pidie,435275
+1111,11.08,Kabupaten Aceh Utara,602793
+1101,11.09,Kabupaten Simeulue,92865
+1102,11.10,Kabupaten Aceh Singkil,126514
+1110,11.11,Kabupaten Bireuen,436418
+1112,11.12,Kabupaten Aceh Barat Daya,150775
+1113,11.13,Kabupaten Gayo Lues,99532
+1116,11.14,Kabupaten Aceh Jaya,93159
+1115,11.15,Kabupaten Nagan Raya,168392
+1114,11.16,Kabupaten Aceh Tamiang,294356
+1117,11.17,Kabupaten Bener Meriah,161342
+1118,11.18,Kabupaten Pidie Jaya,158397
+1171,11.71,Kota Banda Aceh,252899
+1172,11.72,Kota Sabang,41197
+1174,11.73,Kota Lhokseumawe,188713
+1173,11.74,Kota Langsa,185971
+1175,11.75,Kota Subulussalam,90751
+1204,12.01,Kabupaten Tapanuli Tengah,365177
+1205,12.02,Kabupaten Tapanuli Utara,312758
+1203,12.03,Kabupaten Tapanuli Selatan,300911
+1201,12.04,Kabupaten Nias,146672
+1213,12.05,Kabupaten Langkat,1030202
+1211,12.06,Kabupaten Karo,404998
+1212,12.07,Kabupaten Deli Serdang,1931441
+1209,12.08,Kabupaten Simalungun,990246
+1208,12.09,Kabupaten Asahan,769960
+1207,12.10,Kabupaten Labuhanbatu,493899
+1210,12.11,Kabupaten Dairi,308764
+1206,12.12,Kabupaten Toba,206199
+1202,12.13,Kabupaten Mandailing Natal,472886
+1214,12.14,Kabupaten Nias Selatan,360531
+1216,12.15,Kabupaten Pakpak Bharat,52351
+1215,12.16,Kabupaten Humbang Hasundutan,197751
+1217,12.17,Kabupaten Samosir,136441
+1218,12.18,Kabupaten Serdang Bedagai,657490
+1219,12.19,Kabupaten Batu Bara,410678
+1220,12.20,Kabupaten Padang Lawas Utara,260720
+1221,12.21,Kabupaten Padang Lawas,261011
+1222,12.22,Kabupaten Labuhanbatu Selatan,314094
+1223,12.23,Kabupaten Labuhanbatu Utara,381994
+1224,12.24,Kabupaten Nias Utara,147274
+1225,12.25,Kabupaten Nias Barat,89994
+1275,12.71,Kota Medan,2435252
+1273,12.72,Kota Pematangsiantar,268254
+1271,12.73,Kota Sibolga,89584
+1272,12.74,Kota Tanjungbalai,176027
+1276,12.75,Kota Binjai,291842
+1274,12.76,Kota Tebing Tinggi,172838
+1277,12.77,Kota Padangsidimpuan,225105
+1278,12.78,Kota Gunungsitoli,136017
+1302,13.01,Kabupaten Pesisir Selatan,504418
+1303,13.02,Kabupaten Solok,391497
+1304,13.03,Kabupaten Sijunjung,235045
+1305,13.04,Kabupaten Tanah Datar,371704
+1306,13.05,Kabupaten Padang Pariaman,430626
+1307,13.06,Kabupaten Agam,529138
+1308,13.07,Kabupaten Lima Puluh Kota,383525
+1309,13.08,Kabupaten Pasaman,299851
+1301,13.09,Kabupaten Kepulauan Mentawai,87623
+1311,13.10,Kabupaten Dharmasraya,228591
+1310,13.11,Kabupaten Solok Selatan,182027
+1312,13.12,Kabupaten Pasaman Barat,431672
+1371,13.71,Kota Padang,909040
+1372,13.72,Kota Solok,73438
+1373,13.73,Kota Sawahlunto,65138
+1374,13.74,Kota Padang Panjang,56311
+1375,13.75,Kota Bukittinggi,121028
+1376,13.76,Kota Payakumbuh,139576
+1377,13.77,Kota Pariaman,94224
+1406,14.01,Kabupaten Kampar,841332
+1402,14.02,Kabupaten Indragiri Hulu,444548
+1408,14.03,Kabupaten Bengkalis,565569
+1403,14.04,Kabupaten Indragiri Hilir,654909
+1404,14.05,Kabupaten Pelalawan,390046
+1407,14.06,Kabupaten Rokan Hulu,561385
+1409,14.07,Kabupaten Rokan Hilir,637161
+1405,14.08,Kabupaten Siak,457940
+1401,14.09,Kabupaten Kuantan Singingi,334943
+1410,14.10,Kabupaten Kepulauan Meranti,206116
+1471,14.71,Kota Pekanbaru,983356
+1473,14.72,Kota Dumai,316782
+1501,15.01,Kabupaten Kerinci,250259
+1502,15.02,Kabupaten Merangin,354052
+1503,15.03,Kabupaten Sarolangun,290047
+1504,15.04,Kabupaten Batanghari,301700
+1505,15.05,Kabupaten Muaro Jambi,402017
+1507,15.06,Kabupaten Tanjung Jabung Barat,317498
+1506,15.07,Kabupaten Tanjung Jabung Timur,229813
+1509,15.08,Kabupaten Bungo,362363
+1508,15.09,Kabupaten Tebo,337669
+1571,15.71,Kota Jambi,606200
+1572,15.72,Kota Sungai Penuh,96610
+1601,16.01,Kabupaten Ogan Komering Ulu,367603
+1602,16.02,Kabupaten Ogan Komering,769348
+1603,16.03,Kabupaten Muara Enim,612900
+1604,16.04,Kabupaten Lahat,430071
+1605,16.05,Kabupaten Musi Rawas,395570
+1606,16.06,Kabupaten Musi Banyuasin,622206
+1607,16.07,Kabupaten Banyuasin,836914
+1609,16.08,Kabupaten Ogan Komering Ulu Timur,649853
+1608,16.09,Kabupaten Ogan Komering Ulu Selatan,408981
+1610,16.10,Kabupaten Ogan Ilir,416549
+1611,16.11,Kabupaten Empat Lawang,333622
+1612,16.12,Kabupaten Penukal Abab Lematang Ilir,194900
+1613,16.13,Kabupaten Musi Rawas Utara,188861
+1671,16.71,Kota Palembang,1668848
+1673,16.72,Kota Pagar Alam,143844
+1674,16.73,Kota Lubuk Linggau,234166
+1672,16.74,Kota Prabumulih,193196
+1701,17.01,Kabupaten Bengkulu Selatan,166249
+1702,17.02,Kabupaten Rejang Lebong,276645
+1703,17.03,Kabupaten Bengkulu Utara,296523
+1704,17.04,Kabupaten Kaur,126551
+1705,17.05,Kabupaten Seluma,207877
+1706,17.06,Kabupaten Mukomuko,190498
+1707,17.07,Kabupaten Lebong,106293
+1708,17.08,Kabupaten Kepahiang,149737
+1709,17.09,Kabupaten Bengkulu Tengah,116706
+1771,17.71,Kota Bengkulu,373591
+1803,18.01,Kabupaten Lampung Selatan,1064301
+1805,18.02,Kabupaten Lampung Tengah,1460045
+1806,18.03,Kabupaten Lampung Utara,633099
+1801,18.04,Kabupaten Lampung Barat,302139
+1808,18.05,Kabupaten Tulang Bawang,430021
+1802,18.06,Kabupaten Tanggamus,640275
+1804,18.07,Kabupaten Lampung Timur,1110340
+1807,18.08,Kabupaten Way Kanan,473575
+1809,18.09,Kabupaten Pesawaran,477468
+1810,18.10,Kabupaten Pringsewu,405466
+1811,18.11,Kabupaten Mesuji,227518
+1812,18.12,Kabupaten Tulang Bawang Barat,286162
+1813,18.13,Kabupaten Pesisir Barat,162697
+1871,18.71,Kota Bandar Lampung,1166066
+1872,18.72,Kota Metro,168676
+1901,19.01,Kabupaten Bangka,326265
+1902,19.02,Kabupaten Belitung,182079
+1905,19.03,Kabupaten Bangka Selatan,198189
+1904,19.04,Kabupaten Bangka Tengah,198946
+1903,19.05,Kabupaten Bangka Barat,204612
+1906,19.06,Kabupaten Belitung Timur,127018
+1971,19.71,Kota Pangkal Pinang,218569
+2102,21.01,Kabupaten Bintan,159518
+2101,21.02,Kabupaten Karimun,253457
+2103,21.03,Kabupaten Natuna,81495
+2104,21.04,Kabupaten Lingga,98633
+2105,21.05,Kabupaten Kepulauan Anambas,47402
+2171,21.71,Kota Batam,1196396
+2172,21.72,Kota Tanjung Pinang,227663
+3101,31.01,Kabupaten Administrasi Kepulauan Seribu,27749
+3173,31.71,Kota Administrasi Jakarta Pusat,1056896
+3175,31.72,Kota Administrasi Jakarta Utara,1778981
+3174,31.73,Kota Administrasi Jakarta Barat,2434511
+3171,31.74,Kota Administrasi Jakarta Selatan,2226812
+3172,31.75,Kota Administrasi Jakarta Timur,3037139
+3201,32.01,Kabupaten Bogor,5427068
+3202,32.02,Kabupaten Sukabumi,2725450
+3203,32.03,Kabupaten Cianjur,2477560
+3204,32.04,Kabupaten Bandung,3623790
+3205,32.05,Kabupaten Garut,2585607
+3206,32.06,Kabupaten Tasikmalaya,1865203
+3207,32.07,Kabupaten Ciamis,1229069
+3208,32.08,Kabupaten Kuningan,1167686
+3209,32.09,Kabupaten Cirebon,2270621
+3210,32.10,Kabupaten Majalengka,1305476
+3211,32.11,Kabupaten Sumedang,1152507
+3212,32.12,Kabupaten Indramayu,1834434
+3213,32.13,Kabupaten Subang,1595320
+3214,32.14,Kabupaten Purwakarta,997869
+3215,32.15,Kabupaten Karawang,2439085
+3216,32.16,Kabupaten Bekasi,3113017
+3217,32.17,Kabupaten Bandung Barat,1788336
+3218,32.18,Kabupaten Pangandaran,423667
+3271,32.71,Kota Bogor,1043070
+3272,32.72,Kota Sukabumi,346325
+3273,32.73,Kota Bandung,2444160
+3274,32.74,Kota Cirebon,333303
+3275,32.75,Kota Bekasi,2543676
+3276,32.76,Kota Depok,2056335
+3277,32.77,Kota Cimahi,568400
+3278,32.78,Kota Tasikmalaya,716155
+3279,32.79,Kota Banjar,200973
+3301,33.01,Kabupaten Cilacap,1944857
+3302,33.02,Kabupaten Banyumas,1776918
+3303,33.03,Kabupaten Purbalingga,998561
+3304,33.04,Kabupaten Banjarnegara,1017767
+3305,33.05,Kabupaten Kebumen,1350438
+3306,33.06,Kabupaten Purworejo,769880
+3307,33.07,Kabupaten Wonosobo,879124
+3308,33.08,Kabupaten Magelang,1299859
+3309,33.09,Kabupaten Boyolali,1062713
+3310,33.10,Kabupaten Klaten,1260506
+3311,33.11,Kabupaten Sukoharjo,907587
+3312,33.12,Kabupaten Wonogiri,1043177
+3313,33.13,Kabupaten Karanganyar,931963
+3314,33.14,Kabupaten Sragen,976951
+3315,33.15,Kabupaten Grobogan,1453526
+3316,33.16,Kabupaten Blora,884333
+3317,33.17,Kabupaten Rembang,645333
+3318,33.18,Kabupaten Pati,1324188
+3319,33.19,Kabupaten Kudus,849184
+3320,33.20,Kabupaten Jepara,1184947
+3321,33.21,Kabupaten Demak,1203956
+3322,33.22,Kabupaten Semarang,1053094
+3323,33.23,Kabupaten Temanggung,790174
+3324,33.24,Kabupaten Kendal,1018505
+3325,33.25,Kabupaten Batang,801718
+3326,33.26,Kabupaten Pekalongan,968821
+3327,33.27,Kabupaten Pemalang,1471489
+3328,33.28,Kabupaten Tegal,1596996
+3329,33.29,Kabupaten Brebes,1978759
+3371,33.71,Kota Magelang,121526
+3372,33.72,Kota Surakarta,522364
+3373,33.73,Kota Salatiga,192322
+3374,33.74,Kota Semarang,1653524
+3375,33.75,Kota Pekalongan,307150
+3376,33.76,Kota Tegal,273825
+3401,34.01,Kabupaten Kulon Progo,436395
+3402,34.02,Kabupaten Bantul,985770
+3403,34.03,Kabupaten Gunungkidul,747161
+3404,34.04,Kabupaten Sleman,1125804
+3471,34.71,Kota Yogyakarta,373589
+3501,35.01,Kabupaten Pacitan,586110
+3502,35.02,Kabupaten Ponorogo,949318
+3503,35.03,Kabupaten Trenggalek,731125
+3504,35.04,Kabupaten Tulungagung,1089775
+3505,35.05,Kabupaten Blitar,1223745
+3506,35.06,Kabupaten Kediri,1635294
+3507,35.07,Kabupaten Malang,2654448
+3508,35.08,Kabupaten Lumajang,1119251
+3509,35.09,Kabupaten Jember,2536729
+3510,35.10,Kabupaten Banyuwangi,1708114
+3511,35.11,Kabupaten Bondowoso,776151
+3512,35.12,Kabupaten Situbondo,685967
+3513,35.13,Kabupaten Probolinggo,1152537
+3514,35.14,Kabupaten Pasuruan,1605969
+3515,35.15,Kabupaten Sidoarjo,2082801
+3516,35.16,Kabupaten Mojokerto,1119209
+3517,35.17,Kabupaten Jombang,1318062
+3518,35.18,Kabupaten Nganjuk,1103902
+3519,35.19,Kabupaten Madiun,744350
+3520,35.20,Kabupaten Magetan,670812
+3521,35.21,Kabupaten Ngawi,870057
+3522,35.22,Kabupaten Bojonegoro,1301635
+3523,35.23,Kabupaten Tuban,1198012
+3524,35.24,Kabupaten Lamongan,1344165
+3525,35.25,Kabupaten Gresik,1311215
+3526,35.26,Kabupaten Bangkalan,1060377
+3527,35.27,Kabupaten Sampang,969694
+3528,35.28,Kabupaten Pamekasan,850057
+3529,35.29,Kabupaten Sumenep,1124436
+3571,35.71,Kota Kediri,286796
+3572,35.72,Kota Blitar,149149
+3573,35.73,Kota Malang,843810
+3574,35.74,Kota Probolinggo,239649
+3575,35.75,Kota Pasuruan,208006
+3576,35.76,Kota Mojokerto,132434
+3577,35.77,Kota Madiun,195175
+3578,35.78,Kota Surabaya,2874314
+3579,35.79,Kota Batu,213046
+3601,36.01,Kabupaten Pandeglang,1272687
+3602,36.02,Kabupaten Lebak,1386793
+3603,36.03,Kabupaten Tangerang,3245619
+3604,36.04,Kabupaten Serang,1622630
+3671,36.71,Kota Tangerang,1895486
+3672,36.72,Kota Cilegon,434896
+3673,36.73,Kota Serang,692101
+3674,36.74,Kota Tangerang Selatan,1354350
+5101,51.01,Kabupaten Jembrana,317064
+5102,51.02,Kabupaten Tabanan,461630
+5103,51.03,Kabupaten Badung,548191
+5104,51.04,Kabupaten Gianyar,515344
+5105,51.05,Kabupaten Klungkung,206925
+5106,51.06,Kabupaten Bangli,258721
+5107,51.07,Kabupaten Karangasem,492402
+5108,51.08,Kabupaten Buleleng,791813
+5171,51.71,Kota Denpasar,725314
+5201,52.01,Kabupaten Lombok Barat,721481
+5202,52.02,Kabupaten Lombok Tengah,1034859
+5203,52.03,Kabupaten Lombok Timur,1325240
+5204,52.04,Kabupaten Sumbawa,509753
+5205,52.05,Kabupaten Dompu,236665
+5206,52.06,Kabupaten Bima,514105
+5207,52.07,Kabupaten Sumbawa Barat,145798
+5208,52.08,Kabupaten Lombok Utara,247400
+5271,52.71,Kota Mataram,429651
+5272,52.72,Kota Bima,155140
+5303,53.01,Kabupaten Kupang,366383
+5304,53.02,Kabupaten Timor Tengah Selatan,455410
+5305,53.03,Kabupaten Timor Tengah Utara,259829
+5306,53.04,Kabupaten Belu,217973
+5307,53.05,Kabupaten Alor,211872
+5309,53.06,Kabupaten Flores Timur,276896
+5310,53.07,Kabupaten Sikka,321953
+5311,53.08,Kabupaten Ende,270763
+5312,53.09,Kabupaten Ngada,165254
+5313,53.10,Kabupaten Manggarai,312855
+5302,53.11,Kabupaten Sumba Timur,244820
+5301,53.12,Kabupaten Sumba Barat,145097
+5308,53.13,Kabupaten Lembata,135930
+5314,53.14,Kabupaten Rote Ndao,143764
+5315,53.15,Kabupaten Manggarai Barat,256317
+5318,53.16,Kabupaten Nagekeo,159732
+5316,53.17,Kabupaten Sumba Tengah,85482
+5317,53.18,Kabupaten Sumba Barat Daya,303650
+5319,53.19,Kabupaten Manggarai Timur,275603
+5320,53.20,Kabupaten Sabu Raijua,89327
+5321,53.21,Kabupaten Malaka,183898
+5371,53.71,Kota Kupang,442758
+6101,61.01,Kabupaten Sambas,629905
+6104,61.02,Kabupaten Mempawah,301560
+6105,61.03,Kabupaten Sanggau,484836
+6106,61.04,Kabupaten Ketapang,570657
+6107,61.05,Kabupaten Sintang,421306
+6108,61.06,Kabupaten Kapuas Hulu,252609
+6102,61.07,Kabupaten Bengkayang,286366
+6103,61.08,Kabupaten Landak,397610
+6109,61.09,Kabupaten Sekadau,211559
+6110,61.10,Kabupaten Melawi,228270
+6111,61.11,Kabupaten Kayong Utara,126571
+6112,61.12,Kabupaten Kubu Raya,609392
+6171,61.71,Kota Pontianak,658685
+6172,61.72,Kota Singkawang,235064
+6201,62.01,Kabupaten Kotawaringin Barat,270388
+6202,62.02,Kabupaten Kotawaringin Timur,428895
+6203,62.03,Kabupaten Kapuas,410446
+6204,62.04,Kabupaten Barito Selatan,131140
+6205,62.05,Kabupaten Barito Utara,154812
+6209,62.06,Kabupaten Katingan,162222
+6208,62.07,Kabupaten Seruyan,162906
+6206,62.08,Kabupaten Sukamara,63464
+6207,62.09,Kabupaten Lamandau,97611
+6211,62.10,Kabupaten Gunung Mas,135373
+6210,62.11,Kabupaten Pulang Pisau,134499
+6213,62.12,Kabupaten Murung Raya,111527
+6212,62.13,Kabupaten Barito Timur,113229
+6271,62.71,Kota Palangkaraya,293457
+6301,63.01,Kabupaten Tanah Laut,348966
+6302,63.02,Kabupaten Kotabaru,325622
+6303,63.03,Kabupaten Banjar,565635
+6304,63.04,Kabupaten Barito Kuala,313021
+6305,63.05,Kabupaten Tapin,189475
+6306,63.06,Kabupaten Hulu Sungai Selatan,228006
+6307,63.07,Kabupaten Hulu Sungai Tengah,258721
+6308,63.08,Kabupaten Hulu Sungai Utara,226727
+6309,63.09,Kabupaten Tabalong,253305
+6310,63.10,Kabupaten Tanah Bumbu,322646
+6311,63.11,Kabupaten Balangan,130355
+6371,63.71,Kota Banjarmasin,657663
+6372,63.72,Kota Banjarbaru,253442
+6401,64.01,Kabupaten Paser,275452
+6403,64.02,Kabupaten Kutai Kartanegara,729382
+6405,64.03,Kabupaten Berau,248035
+6402,64.07,Kabupaten Kutai Barat,172288
+6404,64.08,Kabupaten Kutai Timur,434459
+6409,64.09,Kabupaten Penajam Paser Utara,178681
+6411,64.11,Kabupaten Mahakam Ulu,32513
+6471,64.71,Kota Balikpapan,688318
+6472,64.72,Kota Samarinda,827994
+6474,64.74,Kota Bontang,178917
+6502,65.01,Kabupaten Bulungan,151844
+6501,65.02,Kabupaten Malinau,82510
+6504,65.03,Kabupaten Nunukan,199090
+6503,65.04,Kabupaten Tana Tidung,25584
+6571,65.71,Kota Tarakan,242786
+7101,71.01,Kabupaten Bolaang Mongondow,248751
+7102,71.02,Kabupaten Minahasa,347290
+7103,71.03,Kabupaten Kepulauan Sangihe,139262
+7104,71.04,Kabupaten Kepulauan Talaud,94521
+7105,71.05,Kabupaten Minahasa Selatan,236463
+7106,71.06,Kabupaten Minahasa Utara,224993
+7109,71.07,Kabupaten Minahasa Tenggara,116323
+7107,71.08,Kabupaten Bolaang Mongondow Utara,83112
+7108,71.09,Kabupaten Kep. Siau Tagulandang Biaro,71817
+7111,71.10,Kabupaten Bolaang Mongondow Timur,88241
+7110,71.11,Kabupaten Bolaang Mongondow Selatan,69791
+7171,71.71,Kota Manado,451916
+7172,71.72,Kota Bitung,225134
+7173,71.73,Kota Tomohon,100587
+7174,71.74,Kota Kotamobagu,123722
+7202,72.01,Kabupaten Banggai,362275
+7204,72.02,Kabupaten Poso,244875
+7205,72.03,Kabupaten Donggala,300436
+7206,72.04,Kabupaten Toli-Toli,225154
+7207,72.05,Kabupaten Buol,145254
+7203,72.06,Kabupaten Morowali,161727
+7201,72.07,Kabupaten Banggai Kepulauan,120142
+7208,72.08,Kabupaten Parigi Moutong,440015
+7209,72.09,Kabupaten Tojo Una Una,163829
+7210,72.10,Kabupaten Sigi,257585
+7211,72.11,Kabupaten Banggai Laut,70435
+7212,72.12,Kabupaten Morowali Utara,120789
+7271,72.71,Kota Palu,373218
+7301,73.01,Kabupaten Kepulauan Selayar,137071
+7302,73.02,Kabupaten Bulukumba,437607
+7303,73.03,Kabupaten Bantaeng,196716
+7304,73.04,Kabupaten Jeneponto,401610
+7305,73.05,Kabupaten Takalar,300853
+7306,73.06,Kabupaten Gowa,765836
+7307,73.07,Kabupaten Sinjai,259478
+7311,73.08,Kabupaten Bone,801775
+7308,73.09,Kabupaten Maros,391774
+7309,73.10,Kabupaten Pangkajene dan Kepulauan,345775
+7310,73.11,Kabupaten Barru,184452
+7312,73.12,Kabupaten Soppeng,235167
+7313,73.13,Kabupaten Wajo,379079
+7314,73.14,Kabupaten Sidenreng Rappang,319990
+7315,73.15,Kabupaten Pinrang,403994
+7316,73.16,Kabupaten Enrekang,225172
+7317,73.17,Kabupaten Luwu,365608
+7318,73.18,Kabupaten Tana Toraja,280794
+7322,73.22,Kabupaten Luwu Utara,322919
+7325,73.24,Kabupaten Luwu Timur,296741
+7326,73.26,Kabupaten Toraja Utara,261086
+7371,73.71,Kota Makassar,1423877
+7372,73.72,Kota Parepare,151454
+7373,73.73,Kota Palopo,184681
+7404,74.01,Kabupaten Kolaka,237587
+7403,74.02,Kabupaten Konawe,257011
+7402,74.03,Kabupaten Muna,215527
+7401,74.04,Kabupaten Buton,115207
+7405,74.05,Kabupaten Konawe Selatan,308524
+7406,74.06,Kabupaten Bombana,150706
+7407,74.07,Kabupaten Wakatobi,111402
+7408,74.08,Kabupaten Kolaka Utara,137659
+7410,74.09,Kabupaten Konawe Utara,67871
+7409,74.10,Kabupaten Buton Utara,66653
+7411,74.11,Kabupaten Kolaka Timur,120699
+7412,74.12,Kabupaten Konawe Kepulauan,37050
+7413,74.13,Kabupaten Muna Barat,84590
+7414,74.14,Kabupaten Buton Tengah,114773
+7415,74.15,Kabupaten Buton Selatan,95261
+7471,74.71,Kota Kendari,345107
+7472,74.72,Kota Bau Bau,159248
+7502,75.01,Kabupaten Gorontalo,393107
+7501,75.02,Kabupaten Boalemo,145868
+7504,75.03,Kabupaten Bone Bolango,162778
+7503,75.04,Kabupaten Pohuwato,146432
+7505,75.05,Kabupaten Gorontalo Utara,124957
+7571,75.71,Kota Gorontalo,198539
+7605,76.01,Kabupaten Pasangkayu,188861
+7604,76.02,Kabupaten Mamuju,278764
+7603,76.03,Kabupaten Mamasa,163383
+7602,76.04,Kabupaten Polewali Mandar,478534
+7601,76.05,Kabupaten Majene,174407
+7606,76.06,Kabupaten Mamuju Tengah,135280
+8103,81.01,Kabupaten Maluku Tengah,423094
+8102,81.02,Kabupaten Maluku Tenggara,121511
+8101,81.03,Kabupaten Kepulauan Tanimbar,123572
+8104,81.04,Kabupaten Buru,135238
+8107,81.05,Kabupaten Seram Bagian Timur,137972
+8106,81.06,Kabupaten Seram Bagian Barat,212393
+8105,81.07,Kabupaten Kepulauan Aru,102237
+8108,81.08,Kabupaten Maluku Barat Daya,81928
+8109,81.09,Kabupaten Buru Selatan,75410
+8171,81.71,Kota Ambon,347288
+8172,81.72,Kota Tual,88280
+8201,82.01,Kabupaten Halmahera Barat,132349
+8202,82.02,Kabupaten Halmahera Tengah,56802
+8205,82.03,Kabupaten Halmahera Utara,197638
+8204,82.04,Kabupaten Halmahera Selatan,248395
+8203,82.05,Kabupaten Kepulauan Sula,104082
+8206,82.06,Kabupaten Halmahera Timur,91707
+8207,82.07,Kabupaten Pulau Morotai,74436
+8208,82.08,Kabupaten Pulau Taliabu,58047
+8271,82.71,Kota Ternate,205001
+8272,82.72,Kota Tidore Kepulauan,114480
+9403,91.03,Kabupaten Jayapura,166171
+9408,91.05,Kabupaten Kepulauan Yapen,112676
+9409,91.06,Kabupaten Biak Numfor,134650
+9419,91.10,Kabupaten Sarmi,41515
+9420,91.11,Kabupaten Keerom,61623
+9426,91.15,Kabupaten Waropen,33943
+9427,91.19,Kabupaten Supiori,22547
+9428,91.20,Kabupaten Mamberamo Raya,36483
+9471,91.71,Kota Jayapura,398478
+9105,92.02,Kabupaten Manokwari,192663
+9101,92.03,Kabupaten Fak Fak,85197
+9104,92.06,Kabupaten Teluk Bintuni,87083
+9103,92.07,Kabupaten Teluk Wondama,41644
+9102,92.08,Kabupaten Kaimana,62256
+9111,92.11,Kabupaten Manokwari Selatan,35949
+9112,92.12,Kabupaten Pegunungan Arfak,38207
+9501,93.01,Kabupaten Merauke,230932
+9502,93.02,Kabupaten Boven Digoel,64285
+9503,93.03,Kabupaten Mappi,108295
+9504,93.04,Kabupaten Asmat,110105
+9604,94.01,Kabupaten Nabire,169136
+9608,94.02,Kabupaten Puncak Jaya,224527
+9605,94.03,Kabupaten Paniai,220410
+9601,94.04,Kabupaten Mimika,311969
+9607,94.05,Kabupaten Puncak,114741
+9602,94.06,Kabupaten Dogiyai,116206
+9606,94.07,Kabupaten Intan Jaya,135043
+9603,94.08,Kabupaten Deiyai,99091
+9702,95.01,Kabupaten Jayawijaya,269553
+9708,95.02,Kabupaten Pegunungan Bintang,77872
+9707,95.03,Kabupaten Yahukimo,350880
+9704,95.04,Kabupaten Tolikara,236986
+9705,95.05,Kabupaten Mamberamo Tengah,50685
+9706,95.06,Kabupaten Yalimo,101973
+9703,95.07,Kabupaten Lanny Jaya,196399
+9701,95.08,Kabupaten Nduga,106533
+9202,96.01,Kabupaten Sorong,118679
+9203,96.02,Kabupaten Sorong Selatan,52469
+9201,96.03,Kabupaten Raja Ampat,64141
+9205,96.04,Kabupaten Tambrauw,28379
+9204,96.05,Kabupaten Maybrat,42991
+9271,96.71,Kota Sorong,284410
