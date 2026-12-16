@@ -23,5 +23,5 @@ pub mod store_ext;
 pub use engine::{SearchEngine, SearchOutcome};
 pub use orchestrator::DiscoveryEngine;
 
-/// Bogus kunci yang dipakai saat menulis ke tabel FTS5.
-pub const RRF_K: f64 = 60.0;
+/// Konstanta RRF (dipakai `rank`).
+pub use rank::RRF_K;

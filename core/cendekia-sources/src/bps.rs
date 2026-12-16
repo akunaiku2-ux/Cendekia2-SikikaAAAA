@@ -402,11 +402,6 @@ pub async fn series_for(
     )])
 }
 
-/// Query string pembantu untuk uji (tidak dipakai runtime langsung).
-pub fn _probe(url: &str, params: &[(&str, &str)]) -> String {
-    crate::util::qs(url, params)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

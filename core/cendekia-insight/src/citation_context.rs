@@ -1,8 +1,7 @@
 //! Konteks sitasi (F23): kutipan kalimat dari artikel pengutip beserta intent
 //! (mendukung/membantah/menyebut/metode/latar) dari Semantic Scholar `contexts` + `intents`.
 //! Menghormati batas laju: tanpa kunci hanya ~1 permintaan/detik, jadi hasil di-cache di memori
-//! dan SQLite (`disc_prefs` tidak dipakai; cache disimpan di `disc_link_checks`? tidak —
-//! modul memakai cache memori proses + file JSON di `data_dir/cache/s2_contexts`).
+//! proses dan berkas JSON di `data_dir/cache/s2_contexts`.
 
 use cendekia_sources::semantic_scholar::{self, CitationContext};
 use cendekia_sources::Ctx;
