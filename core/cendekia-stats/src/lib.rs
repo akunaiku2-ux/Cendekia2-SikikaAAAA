@@ -28,6 +28,8 @@ pub enum Measurement { Nominal, Ordinal, Interval, Ratio }
 pub struct TestQuestion { pub goal: ResearchGoal, pub measurement: Measurement, pub groups: u32, pub paired: bool, pub normal: bool, pub n_per_group: u32 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TestRecommendation { pub name: &'static str, pub alternative: &'static str, pub assumptions: Vec<&'static str>, pub apa_template: &'static str }
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TestInterpretation { pub test_name:String, pub conclusion:&'static str, pub apa_p_value:String, pub reminders:Vec<&'static str> }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct NumericSummary { pub column: String, pub count: usize, pub missing: usize, pub mean: f64, pub standard_deviation: f64, pub minimum: f64, pub median: f64, pub maximum: f64 }
@@ -390,6 +392,22 @@ pub fn recommend_test(q:TestQuestion)->TestRecommendation{
     TestRecommendation{name:if q.normal{"ANOVA satu arah Welch"}else{"Kruskal-Wallis"},alternative:if q.normal{"Kruskal-Wallis untuk data ordinal atau distribusi tidak memadai"}else{"ANOVA Welch bila asumsi parametrik dapat dipertanggungjawabkan"},assumptions:vec!["Kelompok independen","Perlu uji lanjut dengan koreksi multipel jika hasil omnibus signifikan"],apa_template:"F(df1, df2) = ..., p = ..."}
 }
 
+/// Menghasilkan pembacaan p-value yang berhati-hati; bukan kesimpulan sebab-akibat.
+pub fn interpret_test_result(question:TestQuestion,p_value:f64,alpha:f64)->Result<TestInterpretation>{
+    if !p_value.is_finite()||!(0.0..=1.0).contains(&p_value)||!alpha.is_finite()||alpha<=0.0||alpha>=1.0{
+        return Err(Error::Invalid("p-value harus 0–1 dan alpha harus antara 0–1".into()));
+    }
+    let recommendation=recommend_test(question);
+    let (conclusion,apa_p_value)=if p_value<alpha{
+        ("Hasil memberi bukti statistik terhadap hipotesis nol pada ambang yang dipilih; ini tidak menunjukkan besar atau kepentingan praktis efek.",if p_value<0.001{"p < .001".to_string()}else{format!("p = {:.3}",p_value)})
+    }else{
+        ("Bukti belum cukup untuk menolak hipotesis nol pada ambang yang dipilih; ini bukan bukti bahwa efek tidak ada.",format!("p = {:.3}",p_value))
+    };
+    let mut reminders=recommendation.assumptions;
+    reminders.push("Periksa ukuran efek, interval kepercayaan, desain, dan asumsi sebelum menyimpulkan.");
+    Ok(TestInterpretation{test_name:recommendation.name.into(),conclusion,apa_p_value,reminders})
+}
+
 pub fn analyze_csv(bytes:&[u8])->Result<DatasetReport>{
     if bytes.len()>MAX_CSV_BYTES{return Err(Error::Invalid("berkas CSV melebihi 20 MiB".into()));}
     let text=std::str::from_utf8(bytes).map_err(|e|Error::Invalid(format!("CSV bukan UTF-8: {e}")))?;
@@ -458,6 +476,7 @@ pub fn ols(x:&[f64],y:&[f64])->Result<LinearRegression>{if x.len()!=y.len()||x.l
 fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mut row=Vec::new();let mut cell=String::new();let mut chars=text.chars().peekable();let mut quoted=false;while let Some(c)=chars.next(){match c{'"' if quoted&&chars.peek()==Some(&'"')=>{cell.push('"');chars.next();},'"'=>quoted=!quoted,',' if !quoted=>{row.push(std::mem::take(&mut cell));},'\n' if !quoted=>{row.push(std::mem::take(&mut cell));if row.iter().any(|v|!v.is_empty()){rows.push(std::mem::take(&mut row));}},'\r' if !quoted=>{},_=>cell.push(c)}}if quoted{return Err(Error::Invalid("kutip CSV tidak berpasangan".into()));}if !cell.is_empty()||!row.is_empty(){row.push(cell);rows.push(row);}Ok(rows)}
 
 #[cfg(test)]mod tests{use super::*;
+#[test]fn interpretation_is_cautious_and_formats_apa_p_values(){let question=TestQuestion{goal:ResearchGoal::Difference,measurement:Measurement::Ratio,groups:2,paired:false,normal:true,n_per_group:40};let significant=interpret_test_result(question,0.0004,0.05).unwrap();assert_eq!(significant.apa_p_value,"p < .001");assert!(significant.conclusion.contains("bukti statistik"));let nonsignificant=interpret_test_result(question,0.2,0.05).unwrap();assert_eq!(nonsignificant.apa_p_value,"p = 0.200");assert!(nonsignificant.conclusion.contains("bukan bukti"));assert!(interpret_test_result(question,f64::NAN,0.05).is_err());}
 #[test]fn regression_power_matches_noncentral_f_reference(){let power=simple_regression_power(82,0.09,0.05).unwrap();assert!((power-0.80330453).abs()<1e-6);let estimate=solve_simple_regression_sample_size(0.09,0.05,0.8,500).unwrap();assert_eq!(estimate.sample_size,82);assert!(simple_regression_power(81,0.09,0.05).unwrap()<0.8);assert!(estimate.achieved_power>=0.8);}
 #[test]fn chi_square_power_matches_noncentral_reference_and_minimum_n(){let power=chi_square_power(2,108,0.3,0.05).unwrap();assert!((power-0.80369390).abs()<1e-6);let estimate=solve_chi_square_sample_size(2,0.3,0.05,0.8,500).unwrap();assert_eq!(estimate.sample_size,108);assert!(chi_square_power(2,107,0.3,0.05).unwrap()<0.8);assert!(estimate.achieved_power>=0.8);}
 #[test]fn correlation_power_approximation_and_minimum_n_match_reference(){let positive=correlation_power(84,0.3,0.05).unwrap();let negative=correlation_power(84,-0.3,0.05).unwrap();assert!((positive-0.80353758).abs()<1e-6);assert!((positive-negative).abs()<1e-12);let estimate=solve_correlation_sample_size(0.3,0.05,0.8,500).unwrap();assert_eq!(estimate.sample_size,84);assert!(correlation_power(83,0.3,0.05).unwrap()<0.8);assert!(estimate.achieved_power>=0.8);}
