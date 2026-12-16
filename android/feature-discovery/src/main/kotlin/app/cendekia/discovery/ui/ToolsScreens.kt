@@ -232,7 +232,32 @@ fun DeadLinksScreen(repo: DiscoveryRepository, nav: NavController) {
         val found = archiveUrl?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
         if (found != null) {
             item {
-                TextButton(onClick = { uriHandler.openUri(found) }) { Text(found) }
+                TextButton(onClick = { uriHandler.openUri(found) }) {
+                    Text(stringResource(R.string.disc_deadlink_archived, found))
+                }
+            }
+        }
+        if (r != null && !r.alive) {
+            item {
+                ToolButton(
+                    label = stringResource(R.string.disc_deadlink_archive_now),
+                    enabled = !busy,
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            repo.archiveNow(r.url).fold(
+                                onSuccess = { saved ->
+                                    if (saved != null && (saved.startsWith("https://") || saved.startsWith("http://"))) {
+                                        archiveUrl = saved
+                                    }
+                                    errorText = null
+                                },
+                                onFailure = { errorText = it.message },
+                            )
+                            busy = false
+                        }
+                    },
+                )
             }
         }
     }
