@@ -40,3 +40,14 @@ Catatan:
 - 26 kab/kota Papua dan Papua Barat memakai kode SP2020 lama (91xx, 94xx) dan dipetakan ke kode 2025 (92xx, 95xx–97xx) lewat nama; semua nama cocok.
 - Total nasional 270.203.917 (cocok dengan SP2020).
 - Proyeksi BPS 2025 per kab/kota belum diperoleh: PDF publikasi (`webapi.bps.go.id/download.php`) tidak bisa diunduh dari sandbox. Nilai di sini adalah sensus 2020, bukan proyeksi 2025.
+
+## Urutan sumber BPS (2026-12-15)
+
+Sumber utama untuk data BPS adalah WebAPI BPS (`webapi.bps.go.id`) dengan kunci milik pengguna (F57). Bila tidak tersedia, publikasi resmi BPS menjadi sumber berikutnya. Sumber lain diperbolehkan sebagai pelengkap atau cadangan dan dicatat di berkas ini.
+
+Status: WebAPI BPS belum diakses dari sandbox (host di luar daftar yang diizinkan, dan belum ada kunci). Angka di berkas ini berasal dari halaman sensus.bps.go.id.
+
+## Proyeksi 2025 per kab/kota (BPS, 2026-12-15)
+
+- `proyeksi2025_bps_sultra.csv`: 17 kab/kota Sulawesi Tenggara, nilai ribu jiwa 2025. Sumber: tabel BPS Provinsi Sulawesi Tenggara "Jumlah Penduduk Menurut Kabupaten Kota dan Jenis Kelamin di Provinsi Sulawesi Tenggara (ribu jiwa), 2020-2035 (Hasil Proyeksi SP2020)", https://sultra.bps.go.id/id/statistics-table/1/NDU5MyMx/ (terakhir diperbarui 3 Juni 2024; diambil 2026-12-15). Total provinsi 2025 = 2.836,74 (selisih 0,02 karena pembulatan).
+- Sulsel: halaman tabel tidak memuat isi di sandbox (konten dinamis). Sumber lain belum didapat.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Menggabungkan pencocokan geoBoundaries dan nilai penduduk menjadi data/nilai_peta_penduduk.csv.
+"""Menggabungkan pencocokan geoBoundaries dan penduduk SP2020 (BPS) menjadi data/nilai_peta_penduduk.csv.
 
 Hanya wilayah berstatus `ok` di data/wilayah_geo_kemendagri.csv yang masuk. Wilayah `tinjau`
 dan `bukan_wilayah` tidak diberi nilai, sehingga peta menampilkannya abu-abu.
@@ -14,9 +14,9 @@ DATA = ROOT / "data"
 
 def main() -> None:
     penduduk = {}
-    with (DATA / "penduduk_kabkota_2025.csv").open(encoding="utf-8", newline="") as f:
+    with (DATA / "penduduk_kabkota_sp2020.csv").open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
-            penduduk[row["kode_kemendagri"]] = row["penduduk"]
+            penduduk[row["kode_kemendagri"]] = row["penduduk_sp2020"]
 
     out_rows = []
     with (DATA / "wilayah_geo_kemendagri.csv").open(encoding="utf-8", newline="") as f:
