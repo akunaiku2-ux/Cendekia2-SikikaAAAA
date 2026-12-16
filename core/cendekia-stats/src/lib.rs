@@ -15,6 +15,10 @@ pub struct TTestPowerEstimate { pub design: TTestDesign, pub sample_size: u32, p
 pub struct AnovaPowerEstimate { pub groups: u32, pub sample_size_per_group: u32, pub degrees_freedom_between: u32, pub degrees_freedom_within: u32, pub effect_f: f64, pub alpha: f64, pub target_power: f64, pub achieved_power: f64, pub formula: &'static str, pub assumptions: Vec<String> }
 #[derive(Debug, Clone, PartialEq)]
 pub struct CorrelationPowerEstimate { pub sample_size:u32, pub degrees_freedom:u32, pub population_rho:f64, pub alpha:f64, pub target_power:f64, pub achieved_power:f64, pub formula:&'static str, pub assumptions:Vec<String> }
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChiSquarePowerEstimate { pub sample_size:u32, pub degrees_freedom:u32, pub effect_w:f64, pub alpha:f64, pub target_power:f64, pub achieved_power:f64, pub formula:&'static str, pub assumptions:Vec<String> }
+#[derive(Debug, Clone, PartialEq)]
+pub struct RegressionPowerEstimate { pub sample_size:u32, pub degrees_freedom_error:u32, pub population_r_squared:f64, pub alpha:f64, pub target_power:f64, pub achieved_power:f64, pub formula:&'static str, pub assumptions:Vec<String> }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ResearchGoal { Difference, Association, Prediction }
@@ -148,6 +152,122 @@ pub fn solve_correlation_sample_size(population_rho:f64,alpha:f64,target_power:f
         if correlation_power(mid,population_rho,alpha)? >= target_power{high=mid;}else{low=mid;}
     }
     Ok(CorrelationPowerEstimate{sample_size:high,degrees_freedom:high-2,population_rho,alpha,target_power,achieved_power:correlation_power(high,population_rho,alpha)?,formula:"δ ≈ ρ√((n−2)/(1−ρ²)); df = n−2; power dua sisi noncentral-t",assumptions:vec!["Aproksimasi statistik t untuk uji H₀: ρ = 0".into(),"Pasangan observasi independen dan hubungan linear".into(),"Tidak ada koreksi untuk ties atau data hilang".into()]})
+}
+
+/// Power uji chi-square goodness-of-fit/kemandirian dengan efek Cohen w.
+pub fn chi_square_power(degrees_freedom:u32,sample_size:u32,effect_w:f64,alpha:f64)->Result<f64>{
+    validate_chi_square_inputs(degrees_freedom,sample_size,effect_w,alpha)?;
+    let critical=chi_square_critical_value(1.0-alpha,degrees_freedom as f64);
+    let noncentrality=sample_size as f64*effect_w.powi(2);
+    Ok((1.0-noncentral_chi_square_cdf(critical,degrees_freedom as f64,noncentrality)).clamp(0.0,1.0))
+}
+
+pub fn solve_chi_square_sample_size(degrees_freedom:u32,effect_w:f64,alpha:f64,target_power:f64,max_sample_size:u32)->Result<ChiSquarePowerEstimate>{
+    if !target_power.is_finite()||target_power<=alpha||target_power>=1.0||max_sample_size<1||max_sample_size>100_000{
+        return Err(Error::Invalid("target power atau batas ukuran sampel chi-square tidak valid".into()));
+    }
+    validate_chi_square_inputs(degrees_freedom,1,effect_w,alpha)?;
+    let mut low=0u32;let mut high=1u32;
+    while chi_square_power(degrees_freedom,high,effect_w,alpha)?<target_power&&high<max_sample_size{
+        low=high;high=high.saturating_mul(2).min(max_sample_size);
+    }
+    if chi_square_power(degrees_freedom,high,effect_w,alpha)?<target_power{return Err(Error::Invalid("batas ukuran sampel tidak mencapai power target".into()));}
+    while low+1<high{
+        let mid=low+(high-low)/2;
+        if chi_square_power(degrees_freedom,mid,effect_w,alpha)? >= target_power{high=mid;}else{low=mid;}
+    }
+    Ok(ChiSquarePowerEstimate{sample_size:high,degrees_freedom,effect_w,alpha,target_power,achieved_power:chi_square_power(degrees_freedom,high,effect_w,alpha)?,formula:"λ = Nw²; χ² non-sentral, uji satu sisi atas dengan df tetap",assumptions:vec!["Observasi independen dan frekuensi harapan memadai".into(),"Efek Cohen w ditentukan dari hipotesis/proyek".into(),"Tidak ada koreksi desain untuk tabel kompleks atau klaster".into()]})
+}
+
+/// Power uji F keseluruhan untuk regresi linear sederhana (satu prediktor).
+pub fn simple_regression_power(sample_size:u32,population_r_squared:f64,alpha:f64)->Result<f64>{
+    validate_regression_inputs(sample_size,population_r_squared,alpha)?;
+    let df_error=sample_size-2;
+    let noncentrality=sample_size as f64*population_r_squared/(1.0-population_r_squared);
+    let critical=f_critical_value(1.0-alpha,1.0,df_error as f64);
+    Ok((1.0-noncentral_f_cdf(critical,1.0,df_error as f64,noncentrality)).clamp(0.0,1.0))
+}
+
+pub fn solve_simple_regression_sample_size(population_r_squared:f64,alpha:f64,target_power:f64,max_sample_size:u32)->Result<RegressionPowerEstimate>{
+    if !target_power.is_finite()||target_power<=alpha||target_power>=1.0||max_sample_size<3||max_sample_size>100_000{
+        return Err(Error::Invalid("target power atau batas ukuran sampel regresi tidak valid".into()));
+    }
+    validate_regression_inputs(3,population_r_squared,alpha)?;
+    let mut low=2u32;let mut high=3u32;
+    while simple_regression_power(high,population_r_squared,alpha)?<target_power&&high<max_sample_size{
+        low=high;high=high.saturating_mul(2).min(max_sample_size);
+    }
+    if simple_regression_power(high,population_r_squared,alpha)?<target_power{return Err(Error::Invalid("batas ukuran sampel tidak mencapai power target".into()));}
+    while low+1<high{
+        let mid=low+(high-low)/2;
+        if simple_regression_power(mid,population_r_squared,alpha)? >= target_power{high=mid;}else{low=mid;}
+    }
+    Ok(RegressionPowerEstimate{sample_size:high,degrees_freedom_error:high-2,population_r_squared,alpha,target_power,achieved_power:simple_regression_power(high,population_r_squared,alpha)?,formula:"f² = R²/(1−R²), λ = Nf²; F non-sentral dengan df₁=1, df₂=N−2",assumptions:vec!["Regresi linear dengan satu prediktor dan intersep".into(),"Observasi independen, linearitas dan homoskedastisitas".into(),"R² yang dimasukkan adalah nilai populasi yang direncanakan".into()]})
+}
+
+fn validate_regression_inputs(sample_size:u32,r_squared:f64,alpha:f64)->Result<()>{
+    if !(3..=100_000).contains(&sample_size)||!r_squared.is_finite()||r_squared<=0.0||r_squared>=1.0||!alpha.is_finite()||alpha<MIN_POWER_ALPHA||alpha>MAX_POWER_ALPHA{
+        return Err(Error::Invalid("parameter regresi harus: n 3–100000, 0<R²<1, α 0,0001–0,2".into()));
+    }
+    Ok(())
+}
+
+fn validate_chi_square_inputs(degrees_freedom:u32,sample_size:u32,effect_w:f64,alpha:f64)->Result<()>{
+    if !(1..=10_000).contains(&degrees_freedom)||!(1..=100_000).contains(&sample_size)||!effect_w.is_finite()||effect_w<=0.0||effect_w>10.0||!alpha.is_finite()||alpha<MIN_POWER_ALPHA||alpha>MAX_POWER_ALPHA{
+        return Err(Error::Invalid("parameter chi-square harus: df 1–10000, N 1–100000, w (0,10], α 0,0001–0,2".into()));
+    }
+    Ok(())
+}
+
+fn chi_square_critical_value(probability:f64,df:f64)->f64{
+    let mut low=0.0;let mut high=df.max(1.0);
+    while regularized_gamma_p(df/2.0,high/2.0)<probability&&high<1.0e8{high*=2.0;}
+    for _ in 0..80{let mid=(low+high)/2.0;if regularized_gamma_p(df/2.0,mid/2.0)<probability{low=mid;}else{high=mid;}}
+    (low+high)/2.0
+}
+
+fn noncentral_chi_square_cdf(value:f64,df:f64,noncentrality:f64)->f64{
+    if noncentrality<=1.0e-12{return regularized_gamma_p(df/2.0,value/2.0);}
+    let mean=noncentrality/2.0;
+    if mean>100_000.0{return 0.0;}
+    // Memotong ekor Poisson di ±12 simpangan baku untuk membatasi biaya komputasi.
+    let radius=(12.0*(mean+1.0).sqrt()).ceil() as usize;
+    let start=(mean.floor() as usize).saturating_sub(radius);
+    let end=mean.ceil() as usize+radius;
+    let log_mean=mean.ln();let mut terms=Vec::with_capacity(end-start+1);let mut max_log=f64::NEG_INFINITY;
+    for index in start..=end{
+        let log_weight=if index==0{-mean}else{-mean+index as f64*log_mean-ln_gamma(index as f64+1.0)};
+        max_log=max_log.max(log_weight);terms.push((index,log_weight));
+    }
+    let mut weight_sum=0.0;let mut cdf_sum=0.0;
+    for (index,log_weight) in terms{
+        let weight=(log_weight-max_log).exp();weight_sum+=weight;
+        cdf_sum+=weight*regularized_gamma_p(df/2.0+index as f64,value/2.0);
+    }
+    if weight_sum==0.0{1.0}else{(cdf_sum/weight_sum).clamp(0.0,1.0)}
+}
+
+fn regularized_gamma_p(a:f64,x:f64)->f64{
+    if x<=0.0{return 0.0;}
+    let factor=(-x+a*x.ln()-ln_gamma(a)).exp();
+    if x<a+1.0{
+        let mut ap=a;let mut term=1.0/a;let mut sum=term;
+        for _ in 0..1_000{ap+=1.0;term*=x/ap;sum+=term;if term.abs()<sum.abs()*3.0e-14{break;}}
+        (sum*factor).clamp(0.0,1.0)
+    }else{(1.0-regularized_gamma_q_continued(a,x)*factor).clamp(0.0,1.0)}
+}
+
+fn regularized_gamma_q_continued(a:f64,x:f64)->f64{
+    let mut b=x+1.0-a;let mut c=1.0/1.0e-30;
+    if b.abs()<1.0e-30{b=1.0e-30;}
+    let mut d=1.0/b;let mut h=d;
+    for index in 1..=1_000{
+        let i=index as f64;let an=-i*(i-a);b+=2.0;d=an*d+b;
+        if d.abs()<1.0e-30{d=1.0e-30;}
+        c=b+an/c;if c.abs()<1.0e-30{c=1.0e-30;}
+        d=1.0/d;let delta=d*c;h*=delta;if(delta-1.0).abs()<3.0e-14{break;}
+    }
+    h
 }
 
 fn validate_anova_inputs(groups:u32,sample_size_per_group:u32,effect_f:f64,alpha:f64)->Result<()>{
@@ -338,6 +458,8 @@ pub fn ols(x:&[f64],y:&[f64])->Result<LinearRegression>{if x.len()!=y.len()||x.l
 fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mut row=Vec::new();let mut cell=String::new();let mut chars=text.chars().peekable();let mut quoted=false;while let Some(c)=chars.next(){match c{'"' if quoted&&chars.peek()==Some(&'"')=>{cell.push('"');chars.next();},'"'=>quoted=!quoted,',' if !quoted=>{row.push(std::mem::take(&mut cell));},'\n' if !quoted=>{row.push(std::mem::take(&mut cell));if row.iter().any(|v|!v.is_empty()){rows.push(std::mem::take(&mut row));}},'\r' if !quoted=>{},_=>cell.push(c)}}if quoted{return Err(Error::Invalid("kutip CSV tidak berpasangan".into()));}if !cell.is_empty()||!row.is_empty(){row.push(cell);rows.push(row);}Ok(rows)}
 
 #[cfg(test)]mod tests{use super::*;
+#[test]fn regression_power_matches_noncentral_f_reference(){let power=simple_regression_power(82,0.09,0.05).unwrap();assert!((power-0.80330453).abs()<1e-6);let estimate=solve_simple_regression_sample_size(0.09,0.05,0.8,500).unwrap();assert_eq!(estimate.sample_size,82);assert!(simple_regression_power(81,0.09,0.05).unwrap()<0.8);assert!(estimate.achieved_power>=0.8);}
+#[test]fn chi_square_power_matches_noncentral_reference_and_minimum_n(){let power=chi_square_power(2,108,0.3,0.05).unwrap();assert!((power-0.80369390).abs()<1e-6);let estimate=solve_chi_square_sample_size(2,0.3,0.05,0.8,500).unwrap();assert_eq!(estimate.sample_size,108);assert!(chi_square_power(2,107,0.3,0.05).unwrap()<0.8);assert!(estimate.achieved_power>=0.8);}
 #[test]fn correlation_power_approximation_and_minimum_n_match_reference(){let positive=correlation_power(84,0.3,0.05).unwrap();let negative=correlation_power(84,-0.3,0.05).unwrap();assert!((positive-0.80353758).abs()<1e-6);assert!((positive-negative).abs()<1e-12);let estimate=solve_correlation_sample_size(0.3,0.05,0.8,500).unwrap();assert_eq!(estimate.sample_size,84);assert!(correlation_power(83,0.3,0.05).unwrap()<0.8);assert!(estimate.achieved_power>=0.8);}
 #[test]fn t_test_power_and_minimum_n_are_consistent(){let independent=t_test_power(TTestDesign::Independent,64,0.5,0.05).unwrap();assert!((independent-0.80145956).abs()<1e-6);let paired=t_test_power(TTestDesign::Paired,34,0.5,0.05).unwrap();assert!((paired-0.80777750).abs()<1e-6);let estimate=solve_t_test_sample_size(TTestDesign::Independent,0.5,0.05,0.8,500).unwrap();assert!(estimate.achieved_power>=0.8);assert!(t_test_power(TTestDesign::Independent,estimate.sample_size-1,0.5,0.05).unwrap()<0.8);}
 #[test]fn power_rejects_invalid_inputs_and_insufficient_limit(){assert!(t_test_power(TTestDesign::Paired,1,0.5,0.05).is_err());assert!(solve_t_test_sample_size(TTestDesign::Independent,0.5,0.05,0.8,2).is_err());}
