@@ -460,10 +460,14 @@ pub fn interpret_test_result(question:TestQuestion,p_value:f64,alpha:f64)->Resul
 pub fn analyze_csv(bytes:&[u8])->Result<DatasetReport>{
     if bytes.len()>MAX_CSV_BYTES{return Err(Error::Invalid("berkas CSV melebihi 20 MiB".into()));}
     let text=std::str::from_utf8(bytes).map_err(|e|Error::Invalid(format!("CSV bukan UTF-8: {e}")))?;
+    let text=text.strip_prefix('\u{feff}').unwrap_or(text);
     let rows=parse_csv(text)?;
     if rows.is_empty(){return Err(Error::Invalid("CSV kosong".into()));}
     let width=rows[0].len();if width==0{return Err(Error::Invalid("header CSV kosong".into()));}
     let headers=rows[0].iter().map(|v|v.trim().to_string()).collect::<Vec<_>>();
+    if headers.iter().any(String::is_empty){return Err(Error::Invalid("nama kolom CSV tidak boleh kosong".into()));}
+    let mut unique_headers=headers.clone();unique_headers.sort();unique_headers.dedup();
+    if unique_headers.len()!=headers.len(){return Err(Error::Invalid("nama kolom CSV harus unik".into()));}
     let data=&rows[1..];
     if data.iter().any(|r|r.len()!=width){return Err(Error::Invalid("jumlah kolom antarbaris tidak konsisten".into()));}
     let mut numeric=Vec::new();
@@ -540,7 +544,40 @@ pub fn ols(x:&[f64],y:&[f64])->Result<LinearRegression>{
     Ok(LinearRegression{intercept,slope,r_squared,standard_error_slope,degrees_freedom,p_value_slope,n:x.len()})
 }
 
-fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mut row=Vec::new();let mut cell=String::new();let mut chars=text.chars().peekable();let mut quoted=false;while let Some(c)=chars.next(){match c{'"' if quoted&&chars.peek()==Some(&'"')=>{cell.push('"');chars.next();},'"'=>quoted=!quoted,',' if !quoted=>{row.push(std::mem::take(&mut cell));},'\n' if !quoted=>{row.push(std::mem::take(&mut cell));if row.iter().any(|v|!v.is_empty()){rows.push(std::mem::take(&mut row));}},'\r' if !quoted=>{},_=>cell.push(c)}}if quoted{return Err(Error::Invalid("kutip CSV tidak berpasangan".into()));}if !cell.is_empty()||!row.is_empty(){row.push(cell);rows.push(row);}Ok(rows)}
+fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{
+    let mut rows=Vec::new();let mut row=Vec::new();let mut cell=String::new();
+    let mut chars=text.chars().peekable();let mut quoted=false;let mut after_quote=false;
+    while let Some(character)=chars.next(){
+        if quoted{
+            match character{
+                '"' if chars.peek()==Some(&'"')=>{cell.push('"');chars.next();}
+                '"'=>{quoted=false;after_quote=true;}
+                _=>cell.push(character),
+            }
+            continue;
+        }
+        if after_quote{
+            match character{
+                ','=>{row.push(std::mem::take(&mut cell));after_quote=false;}
+                '\n'=>{row.push(std::mem::take(&mut cell));if row.iter().any(|value|!value.is_empty()){rows.push(std::mem::take(&mut row));}after_quote=false;}
+                '\r'=>{if chars.peek()==Some(&'\n'){chars.next();}row.push(std::mem::take(&mut cell));if row.iter().any(|value|!value.is_empty()){rows.push(std::mem::take(&mut row));}after_quote=false;}
+                _=>return Err(Error::Invalid("karakter setelah kutip penutup CSV tidak valid".into())),
+            }
+            continue;
+        }
+        match character{
+            ','=>row.push(std::mem::take(&mut cell)),
+            '\n'=>{row.push(std::mem::take(&mut cell));if row.iter().any(|value|!value.is_empty()){rows.push(std::mem::take(&mut row));}}
+            '\r'=>{if chars.peek()==Some(&'\n'){chars.next();}row.push(std::mem::take(&mut cell));if row.iter().any(|value|!value.is_empty()){rows.push(std::mem::take(&mut row));}}
+            '"' if cell.is_empty()=>quoted=true,
+            '"'=>return Err(Error::Invalid("kutip CSV hanya boleh membuka field kosong".into())),
+            _=>cell.push(character),
+        }
+    }
+    if quoted{return Err(Error::Invalid("kutip CSV tidak berpasangan".into()));}
+    if after_quote||!cell.is_empty()||!row.is_empty(){row.push(cell);if row.iter().any(|value|!value.is_empty()){rows.push(row);}}
+    Ok(rows)
+}
 
 #[cfg(test)]mod tests{use super::*;
 #[test]fn interpretation_is_cautious_and_formats_apa_p_values(){let question=TestQuestion{goal:ResearchGoal::Difference,measurement:Measurement::Ratio,groups:2,paired:false,normal:true,n_per_group:40};let significant=interpret_test_result(question,0.0004,0.05).unwrap();assert_eq!(significant.apa_p_value,"p < .001");assert!(significant.conclusion.contains("bukti statistik"));let nonsignificant=interpret_test_result(question,0.2,0.05).unwrap();assert_eq!(nonsignificant.apa_p_value,"p = 0.200");assert!(nonsignificant.conclusion.contains("bukan bukti"));assert!(interpret_test_result(question,f64::NAN,0.05).is_err());}
@@ -553,7 +590,10 @@ fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mu
 #[test]fn sample_estimators_are_positive_and_rounded(){let s=cochran_proportion(0.05,1.96,0.5,None).unwrap();assert_eq!(s.n,385.0);assert!(slovin(1000,0.05).unwrap().n>0.0);assert_eq!(yamane(1000,0.05).unwrap().n,slovin(1000,0.05).unwrap().n);assert!(krejcie_morgan(1000,3.841,0.5,0.05).unwrap().n>0.0);}
 #[test]fn csv_summary_and_linear_fit(){let report=analyze_csv(b"x,y\n1,2\n2,4\n3,6\n").unwrap();assert_eq!(report.rows,3);assert_eq!(report.numeric[0].mean,2.0);let fit=ols(&[1.0,2.0,3.0],&[2.0,4.0,6.0]).unwrap();assert!((fit.slope-2.0).abs()<1e-12);assert!((fit.r_squared-1.0).abs()<1e-12);assert_eq!(fit.degrees_freedom,1);assert_eq!(fit.p_value_slope,0.0);}
 #[test]fn ols_reports_t_test_p_value_and_rejects_undefined_input(){let fit=ols(&[1.0,2.0,3.0,4.0],&[1.0,2.0,2.0,4.0]).unwrap();assert!(fit.standard_error_slope>0.0);assert!((fit.p_value_slope-0.0766194831).abs()<1e-6);assert_eq!(fit.degrees_freedom,2);assert!(ols(&[1.0,2.0,3.0],&[4.0,4.0,4.0]).is_err());assert!(ols(&[1.0,f64::NAN,3.0],&[1.0,2.0,3.0]).is_err());}
-#[test]fn categorical_csv_reports_missing_and_ranked_frequencies(){let report=analyze_csv(b"score,group\n1,A\n2,B\n, A\n").unwrap();assert_eq!(report.numeric[0].missing,1);let group=&report.categorical[0];assert_eq!(group.column,"group");assert_eq!(group.missing,0);assert_eq!(group.categories[0],CategoryFrequency{value:"A".into(),count:2});assert_eq!(group.categories[1].count,1);}
+#[test]fn csv_parser_handles_escaped_quotes_multiline_fields_and_crlf(){let report=analyze_csv(b"label,n\r\n\"a,b\",1\r\n\"say \"\"hi\"\"\",2\r\n\"multi\nline\",3\r\n").unwrap();assert_eq!(report.rows,3);let categories=&report.categorical[0].categories;assert!(categories.iter().any(|category|category.value=="a,b"));assert!(categories.iter().any(|category|category.value=="say \"hi\""));assert!(categories.iter().any(|category|category.value=="multi\nline"));assert_eq!(report.numeric[0].mean,2.0);}
+#[test]fn csv_parser_rejects_malformed_quoting(){assert!(analyze_csv(b"label,n\n\"closed\"x,1\n").is_err());assert!(analyze_csv(b"label,n\npart\"way,1\n").is_err());assert!(analyze_csv(b"label,n\n\"never closed,1\n").is_err());}
+#[test]fn csv_headers_handle_bom_and_reject_empty_or_duplicate_names(){let report=analyze_csv(b"\xef\xbb\xbfscore,group\n1,A\n2,B\n").unwrap();assert_eq!(report.headers[0],"score");assert!(analyze_csv(b"score,,group\n1,2,A\n").is_err());assert!(analyze_csv(b"score,score\n1,2\n").is_err());}
+#[test]fn categorical_csv_reports_missing_and_ranked_frequencies(){ let report=analyze_csv(b"score,group\n1,A\n2,B\n, A\n").unwrap();assert_eq!(report.numeric[0].missing,1);let group=&report.categorical[0];assert_eq!(group.column,"group");assert_eq!(group.missing,0);assert_eq!(group.categories[0],CategoryFrequency{value:"A".into(),count:2});assert_eq!(group.categories[1].count,1);}
 #[test]fn categorical_output_caps_long_tail(){let mut csv=String::from("label\n");for index in 0..25{csv.push_str(&format!("category-{index:02}\n"));}let report=analyze_csv(csv.as_bytes()).unwrap();assert_eq!(report.categorical[0].categories.len(),20);assert_eq!(report.categorical[0].other_count,5);}
 #[test]fn spearman_uses_average_ranks_for_ties(){assert!((spearman(&[1.0,1.0,2.0,2.0],&[10.0,10.0,20.0,20.0]).unwrap()-1.0).abs()<1e-12);assert_eq!(spearman(&[1.0,2.0,3.0],&[3.0,2.0,1.0]).unwrap(),-1.0);assert!(spearman(&[1.0,f64::NAN],&[1.0,2.0]).is_err());}
 #[test]fn recommends_nonparametric_option_when_requested(){let rec=recommend_test(TestQuestion{goal:ResearchGoal::Difference,measurement:Measurement::Ordinal,groups:2,paired:false,normal:false,n_per_group:20});assert_eq!(rec.name,"Mann-Whitney U");}
