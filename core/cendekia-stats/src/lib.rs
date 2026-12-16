@@ -383,13 +383,62 @@ fn ln_gamma(z:f64)->f64{
 fn valid_margin(e:f64)->bool{e.is_finite()&&e>0.0&&e<1.0}
 
 pub fn recommend_test(q:TestQuestion)->TestRecommendation{
-    if q.goal==ResearchGoal::Association && q.measurement==Measurement::Nominal{return TestRecommendation{name:"Uji chi-kuadrat independensi",alternative:"Fisher exact untuk tabel 2×2 dengan frekuensi harapan kecil",assumptions:vec!["Observasi independen","Frekuensi harapan memadai"],apa_template:"χ²(df, N) = ..., p = ..."};}
-    if q.goal==ResearchGoal::Association && q.measurement!=Measurement::Nominal{return TestRecommendation{name:if q.normal{"Korelasi Pearson"}else{"Korelasi Spearman"},alternative:if q.normal{"Spearman bila asumsi linearitas/normalitas tidak terpenuhi"}else{"Kendall tau untuk data ordinal atau banyak ties"},assumptions:if q.normal{vec!["Hubungan linear","Tidak ada pencilan berpengaruh","Normalitas bivariat untuk inferensi"]}else{vec!["Hubungan monotonik","Observasi independen"]},apa_template:"r(df) = ..., p = ..."};}
-    if q.goal==ResearchGoal::Prediction{return TestRecommendation{name:"Regresi linear",alternative:"Regresi logistik untuk luaran biner; model lain sesuai luaran",assumptions:vec!["Bentuk hubungan dan residu diperiksa","Tidak ada multikolinearitas berat","Observasi independen"],apa_template:"b = ..., SE = ..., t(df) = ..., p = ..., R² = ..."};}
-    if q.groups<=1{return TestRecommendation{name:"Uji satu sampel sesuai skala",alternative:"Wilcoxon signed-rank atau uji tanda",assumptions:vec!["Nilai pembanding ditetapkan sebelum analisis"],apa_template:"t(df) = ..., p = ..."};}
-    if q.groups==2&&q.paired{return TestRecommendation{name:if q.normal{"Uji t berpasangan"}else{"Wilcoxon signed-rank"},alternative:if q.normal{"Wilcoxon signed-rank"}else{"Uji t berpasangan bila selisih memenuhi asumsi"},assumptions:vec!["Pasangan observasi benar","Periksa distribusi selisih untuk uji t"],apa_template:"t(df) = ..., p = ..."};}
-    if q.groups==2{return TestRecommendation{name:if q.normal{"Uji t independen Welch"}else{"Mann-Whitney U"},alternative:if q.normal{"Mann-Whitney U untuk data ordinal atau distribusi sangat tidak normal"}else{"Uji permutasi bila asumsi peringkat tidak sesuai"},assumptions:vec!["Kelompok independen","Periksa pencilan dan bentuk distribusi"],apa_template:"t(df) = ..., p = ..."};}
-    TestRecommendation{name:if q.normal{"ANOVA satu arah Welch"}else{"Kruskal-Wallis"},alternative:if q.normal{"Kruskal-Wallis untuk data ordinal atau distribusi tidak memadai"}else{"ANOVA Welch bila asumsi parametrik dapat dipertanggungjawabkan"},assumptions:vec!["Kelompok independen","Perlu uji lanjut dengan koreksi multipel jika hasil omnibus signifikan"],apa_template:"F(df1, df2) = ..., p = ..."}
+    let mut recommendation=if q.goal==ResearchGoal::Prediction{
+        match q.measurement{
+            Measurement::Nominal=>TestRecommendation{name:"Regresi logistik",alternative:"Regresi multinomial untuk luaran nominal >2 kategori; jangan gunakan OLS untuk luaran biner",assumptions:vec!["Luaran nominal dikodekan dengan jelas","Observasi independen","Kecukupan sampel per parameter diperiksa"],apa_template:"OR = ..., 95% CI [..., ...], p = ..."},
+            Measurement::Ordinal=>TestRecommendation{name:"Regresi ordinal",alternative:"Regresi multinomial bila asumsi proportional odds tidak sesuai",assumptions:vec!["Urutan kategori bermakna","Asumsi proportional odds diperiksa","Observasi independen"],apa_template:"OR = ..., 95% CI [..., ...], p = ..."},
+            Measurement::Interval|Measurement::Ratio=>TestRecommendation{name:"Regresi linear",alternative:"Regresi robust atau model sesuai distribusi luaran",assumptions:vec!["Bentuk hubungan dan residu diperiksa","Tidak ada multikolinearitas berat","Observasi independen"],apa_template:"b = ..., SE = ..., t(df) = ..., p = ..., R² = ..."},
+        }
+    }else if q.goal==ResearchGoal::Association{
+        if q.measurement==Measurement::Nominal{
+            TestRecommendation{name:"Uji chi-kuadrat independensi",alternative:"Fisher exact untuk tabel 2×2 dengan frekuensi harapan kecil",assumptions:vec!["Observasi independen","Frekuensi harapan memadai"],apa_template:"χ²(df, N) = ..., p = ..."}
+        }else{
+            TestRecommendation{name:if q.normal&&q.measurement!=Measurement::Ordinal{"Korelasi Pearson"}else{"Korelasi Spearman"},alternative:if q.normal&&q.measurement!=Measurement::Ordinal{"Spearman bila hubungan tidak linear atau ada pencilan"}else{"Kendall tau untuk data ordinal atau banyak ties"},assumptions:if q.normal&&q.measurement!=Measurement::Ordinal{vec!["Hubungan linear","Tidak ada pencilan berpengaruh","Normalitas bivariat untuk inferensi"]}else{vec!["Hubungan monotonik","Observasi independen"]},apa_template:"r(df) = ..., p = ..."}
+        }
+    }else if q.groups==0{
+        TestRecommendation{name:"Lengkapi desain penelitian",alternative:"Tentukan jumlah kelompok atau kondisi sebelum memilih uji",assumptions:vec!["Jumlah kelompok belum diisi"],apa_template:"Belum tersedia"}
+    }else if q.measurement==Measurement::Nominal{
+        if q.paired&&q.groups==2{
+            TestRecommendation{name:"Uji McNemar",alternative:"McNemar exact untuk sedikit pasangan discordant",assumptions:vec!["Dua pengukuran kategorik berpasangan","Pasangan independen satu sama lain"],apa_template:"χ²(1, N) = ..., p = ..."}
+        }else if q.paired&&q.groups>2{
+            TestRecommendation{name:"Uji Cochran Q",alternative:"Uji post-hoc berpasangan dengan koreksi multipel",assumptions:vec!["Luaran biner diukur pada subjek yang sama","Subjek independen satu sama lain"],apa_template:"Q(k−1) = ..., p = ..."}
+        }else if q.groups==1{
+            TestRecommendation{name:"Uji chi-kuadrat goodness-of-fit",alternative:"Uji binomial exact untuk luaran biner atau multinomial exact bila tersedia",assumptions:vec!["Frekuensi harapan memadai untuk pendekatan chi-kuadrat","Proporsi acuan ditetapkan sebelumnya"],apa_template:"χ²(df) = ..., p = ..."}
+        }else{
+            TestRecommendation{name:"Uji chi-kuadrat homogenitas",alternative:"Fisher exact atau uji exact lain bila frekuensi harapan kecil",assumptions:vec!["Kelompok independen","Frekuensi harapan memadai"],apa_template:"χ²(df, N) = ..., p = ..."}
+        }
+    }else if q.groups<=1{
+        if q.measurement==Measurement::Ordinal||!q.normal{
+            TestRecommendation{name:"Wilcoxon satu sampel / uji tanda",alternative:"Uji t satu sampel bila asumsi selisih/normalitas layak",assumptions:vec!["Nilai pembanding ditetapkan sebelumnya","Observasi independen"],apa_template:"V = ..., p = ..."}
+        }else{
+            TestRecommendation{name:"Uji t satu sampel",alternative:"Wilcoxon satu sampel bila pencilan atau distribusi kuat tidak normal",assumptions:vec!["Variabel kontinu","Nilai pembanding ditetapkan sebelumnya","Normalitas diperiksa"],apa_template:"t(df) = ..., p = ..."}
+        }
+    }else if q.paired&&q.groups==2{
+        if q.measurement==Measurement::Ordinal||!q.normal{
+            TestRecommendation{name:"Wilcoxon signed-rank",alternative:"Uji t berpasangan bila selisih cukup normal",assumptions:vec!["Pasangan observasi cocok","Distribusi selisih relatif simetris untuk interpretasi median"],apa_template:"V = ..., p = ..."}
+        }else{
+            TestRecommendation{name:"Uji t berpasangan",alternative:"Wilcoxon signed-rank bila asumsi distribusi selisih tidak layak",assumptions:vec!["Pasangan observasi cocok","Periksa distribusi selisih"],apa_template:"t(df) = ..., p = ..."}
+        }
+    }else if q.paired{
+        if q.measurement==Measurement::Ordinal||!q.normal{
+            TestRecommendation{name:"Uji Friedman",alternative:"Uji post-hoc berpasangan dengan koreksi multipel",assumptions:vec!["Pengukuran berulang pada subjek yang sama","Subjek independen satu sama lain"],apa_template:"χ²(k−1, N) = ..., p = ..."}
+        }else{
+            TestRecommendation{name:"ANOVA pengukuran berulang",alternative:"Uji Friedman bila asumsi parametrik tidak layak",assumptions:vec!["Pengukuran berulang pada subjek yang sama","Sphericity diperiksa atau koreksi digunakan"],apa_template:"F(df1, df2) = ..., p = ..."}
+        }
+    }else if q.groups==2{
+        if q.measurement==Measurement::Ordinal||!q.normal{
+            TestRecommendation{name:"Mann-Whitney U",alternative:"Uji permutasi bila bentuk distribusi sangat berbeda",assumptions:vec!["Kelompok independen","Skala ordinal atau lebih tinggi","Bandingkan bentuk distribusi sebelum menafsirkan median"],apa_template:"U = ..., p = ..."}
+        }else{
+            TestRecommendation{name:"Uji t independen Welch",alternative:"Mann-Whitney U bila data ordinal atau asumsi tidak layak",assumptions:vec!["Kelompok independen","Periksa pencilan dan distribusi"],apa_template:"t(df) = ..., p = ..."}
+        }
+    }else if q.measurement==Measurement::Ordinal||!q.normal{
+        TestRecommendation{name:"Kruskal-Wallis",alternative:"Uji post-hoc dengan koreksi multipel; Welch ANOVA bila asumsi parametrik layak",assumptions:vec!["Kelompok independen","Skala ordinal atau lebih tinggi","Uji omnibus tidak menunjukkan pasangan mana yang berbeda"],apa_template:"H(df) = ..., p = ..."}
+    }else{
+        TestRecommendation{name:"ANOVA satu arah Welch",alternative:"Kruskal-Wallis untuk data ordinal atau asumsi parametrik tidak layak",assumptions:vec!["Kelompok independen","Pencilan dan residu diperiksa","Perlu uji lanjut dengan koreksi multipel bila omnibus signifikan"],apa_template:"F(df1, df2) = ..., p = ..."}
+    };
+    if q.n_per_group==0{recommendation.assumptions.push("Ukuran sampel belum diisi; ketepatan dan power belum dinilai.");}
+    else if q.n_per_group<5{recommendation.assumptions.push("Ukuran per kelompok sangat kecil; pertimbangkan prosedur exact/permutasi yang sesuai.");}
+    recommendation
 }
 
 /// Menghasilkan pembacaan p-value yang berhati-hati; bukan kesimpulan sebab-akibat.
@@ -489,4 +538,5 @@ fn parse_csv(text:&str)->Result<Vec<Vec<String>>>{let mut rows=Vec::new();let mu
 #[test]fn categorical_output_caps_long_tail(){let mut csv=String::from("label\n");for index in 0..25{csv.push_str(&format!("category-{index:02}\n"));}let report=analyze_csv(csv.as_bytes()).unwrap();assert_eq!(report.categorical[0].categories.len(),20);assert_eq!(report.categorical[0].other_count,5);}
 #[test]fn spearman_uses_average_ranks_for_ties(){assert!((spearman(&[1.0,1.0,2.0,2.0],&[10.0,10.0,20.0,20.0]).unwrap()-1.0).abs()<1e-12);assert_eq!(spearman(&[1.0,2.0,3.0],&[3.0,2.0,1.0]).unwrap(),-1.0);assert!(spearman(&[1.0,f64::NAN],&[1.0,2.0]).is_err());}
 #[test]fn recommends_nonparametric_option_when_requested(){let rec=recommend_test(TestQuestion{goal:ResearchGoal::Difference,measurement:Measurement::Ordinal,groups:2,paired:false,normal:false,n_per_group:20});assert_eq!(rec.name,"Mann-Whitney U");}
+#[test]fn test_selector_respects_pairing_scale_and_prediction_outcome(){let nominal_paired=recommend_test(TestQuestion{goal:ResearchGoal::Difference,measurement:Measurement::Nominal,groups:2,paired:true,normal:false,n_per_group:30});assert_eq!(nominal_paired.name,"Uji McNemar");let repeated=recommend_test(TestQuestion{goal:ResearchGoal::Difference,measurement:Measurement::Ordinal,groups:4,paired:true,normal:false,n_per_group:25});assert_eq!(repeated.name,"Uji Friedman");let binary_repeated=recommend_test(TestQuestion{goal:ResearchGoal::Difference,measurement:Measurement::Nominal,groups:3,paired:true,normal:false,n_per_group:25});assert_eq!(binary_repeated.name,"Uji Cochran Q");let one_sample=recommend_test(TestQuestion{goal:ResearchGoal::Difference,measurement:Measurement::Nominal,groups:1,paired:false,normal:false,n_per_group:40});assert_eq!(one_sample.name,"Uji chi-kuadrat goodness-of-fit");let incomplete=recommend_test(TestQuestion{goal:ResearchGoal::Difference,measurement:Measurement::Ratio,groups:0,paired:false,normal:true,n_per_group:0});assert_eq!(incomplete.name,"Lengkapi desain penelitian");let binary_prediction=recommend_test(TestQuestion{goal:ResearchGoal::Prediction,measurement:Measurement::Nominal,groups:2,paired:false,normal:false,n_per_group:0});assert_eq!(binary_prediction.name,"Regresi logistik");assert!(binary_prediction.assumptions.iter().any(|assumption|assumption.contains("belum diisi")));let numeric_prediction=recommend_test(TestQuestion{goal:ResearchGoal::Prediction,measurement:Measurement::Ratio,groups:2,paired:false,normal:true,n_per_group:50});assert_eq!(numeric_prediction.name,"Regresi linear");let tiny=recommend_test(TestQuestion{goal:ResearchGoal::Difference,measurement:Measurement::Ratio,groups:2,paired:false,normal:true,n_per_group:4});assert!(tiny.assumptions.iter().any(|assumption|assumption.contains("sangat kecil")));}
 }
