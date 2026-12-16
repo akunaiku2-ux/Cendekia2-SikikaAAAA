@@ -1,8 +1,22 @@
 [package]
 name = "cendekia-quality"
-description = "Cendekia: cendekia-quality (owner A2)"
+description = "Cendekia: retraksi (F13), lencana (F14), pemeriksa jurnal (F15), pendana (F17), ulasan terbuka (F18) (owner A2)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
+
+[dependencies]
+cendekia-net = { path = "../cendekia-net" }
+cendekia-sources = { path = "../cendekia-sources" }
+cendekia-store = { path = "../cendekia-store" }
+cendekia-types = { path = "../cendekia-types" }
+async-trait.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+wiremock.workspace = true
