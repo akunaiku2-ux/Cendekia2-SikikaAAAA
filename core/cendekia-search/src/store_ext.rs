@@ -785,9 +785,15 @@ mod tests {
         assert_eq!(disabled_sources(&store).unwrap(), vec!["openalex"]);
         assert!(set_source_enabled(&store, "  ", false).is_err());
         // Timeout dijepit 5–60 detik.
-        assert_eq!(set_source_timeout(&store, 1).unwrap(), MIN_SOURCE_TIMEOUT_SECS);
+        assert_eq!(
+            set_source_timeout(&store, 1).unwrap(),
+            MIN_SOURCE_TIMEOUT_SECS
+        );
         assert_eq!(source_timeout(&store).unwrap(), MIN_SOURCE_TIMEOUT_SECS);
-        assert_eq!(set_source_timeout(&store, 999).unwrap(), MAX_SOURCE_TIMEOUT_SECS);
+        assert_eq!(
+            set_source_timeout(&store, 999).unwrap(),
+            MAX_SOURCE_TIMEOUT_SECS
+        );
         set_pref(&store, PREF_SOURCE_TIMEOUT, "bukan-angka").unwrap();
         assert_ne!(source_timeout(&store).unwrap(), 0);
         assert_eq!(source_timeout(&store).unwrap(), DEFAULT_SOURCE_TIMEOUT_SECS);

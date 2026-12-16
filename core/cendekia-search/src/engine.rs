@@ -115,7 +115,10 @@ impl SearchEngine {
             .unwrap_or_default();
         if !order.is_empty() {
             let rank = |id: &str| -> usize {
-                order.iter().position(|o| o.as_str() == id).unwrap_or(order.len())
+                order
+                    .iter()
+                    .position(|o| o.as_str() == id)
+                    .unwrap_or(order.len())
             };
             selected.sort_by_key(|p| rank(p.id()));
         }
@@ -830,8 +833,14 @@ mod tests {
         assert_eq!(engine.provider_timeout_secs(), 35);
         // Nilai di luar 5–60 dijepit oleh helper preferensi.
         store_ext::set_source_timeout(&store, 1).unwrap();
-        assert_eq!(engine.provider_timeout_secs(), store_ext::MIN_SOURCE_TIMEOUT_SECS);
+        assert_eq!(
+            engine.provider_timeout_secs(),
+            store_ext::MIN_SOURCE_TIMEOUT_SECS
+        );
         store_ext::set_source_timeout(&store, 900).unwrap();
-        assert_eq!(engine.provider_timeout_secs(), store_ext::MAX_SOURCE_TIMEOUT_SECS);
+        assert_eq!(
+            engine.provider_timeout_secs(),
+            store_ext::MAX_SOURCE_TIMEOUT_SECS
+        );
     }
 }
