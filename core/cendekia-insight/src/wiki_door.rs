@@ -126,7 +126,7 @@ pub fn find_doi(text: &str) -> Option<String> {
 pub fn find_isbn(text: &str) -> Option<String> {
     let low = text.to_ascii_lowercase();
     let idx = low.find("isbn")?;
-    let rest = &text[idx + 4..];
+    let rest = text[idx + 4..].trim_start_matches(['=', ' ', ':', '\t', '\u{a0}']);
     let mut digits = String::new();
     let mut seps = 0usize;
     for c in rest.chars() {

@@ -134,7 +134,9 @@ fn dedup_by_tokens(entries: Vec<SimilarTitle>) -> Vec<SimilarTitle> {
         let fp = title_fingerprint(&e.title);
         if let Some(existing) = out.iter_mut().find(|x| title_fingerprint(&x.title) == fp) {
             existing.similarity = existing.similarity.max(e.similarity);
-            if metadata_richness(&e) > metadata_richness(existing) {
+            let richer = (e.doi.is_some(), metadata_richness(&e))
+                > (existing.doi.is_some(), metadata_richness(existing));
+            if richer {
                 let sim = existing.similarity;
                 *existing = e;
                 existing.similarity = sim;
