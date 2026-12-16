@@ -203,6 +203,19 @@ pub fn record_history(store: &Store, text: &str, limit: usize) -> Result<()> {
     if t.is_empty() {
         return Ok(());
     }
+    // Waktu monoton naik per panggilan agar dua pencarian berurutan tidak bertabrakan pada
+    // detik yang sama (ORDER BY searched_at DESC harus stabil).
+    let ts = store.with_conn(|conn| {
+        let prev: Option<i64> = conn
+            .query_row(
+                "SELECT MAX(searched_at) FROM disc_search_history",
+                [],
+                |r| r.get::<_, Option<i64>>(0),
+            )
+            .optional()?
+            .flatten();
+        Ok(prev.unwrap_or(0).max(now() - 1) + 1)
+    })?;
     store.with_conn(|conn| {
         conn.execute(
             "DELETE FROM disc_search_history WHERE text = ?1",
@@ -210,7 +223,7 @@ pub fn record_history(store: &Store, text: &str, limit: usize) -> Result<()> {
         )?;
         conn.execute(
             "INSERT INTO disc_search_history (text, searched_at) VALUES (?1, ?2)",
-            params![t, now()],
+            params![t, ts],
         )?;
         conn.execute(
             "DELETE FROM disc_search_history WHERE id NOT IN \
@@ -628,9 +641,12 @@ mod tests {
     fn fts_search_returns_bm25_scores() {
         let store = memory_store();
         upsert_record(&store, &rec("a", "Kredit Mikro di Aceh")).unwrap();
-        upsert_record(&store, &rec("b", "Budidaya Padi Sawah")).unwrap();
+        // Rekaman `b` tanpa abstrak: abstrak bawaan `rec()` memuat "kredit mikro" untuk semua.
+        let mut b = rec("b", "Budidaya Padi Sawah");
+        b.r#abstract = None;
+        upsert_record(&store, &b).unwrap();
         let hits = fts_search(&store, "kredit mikro", 10).unwrap();
-        assert_eq!(hits.len(), 1);
+        assert_eq!(hits.len(), 1, "hits={:?}", hits);
         assert_eq!(hits[0].0, "a");
         assert!(hits[0].1 > 0.0);
         assert!(fts_search(&store, "yang di", 10).unwrap().is_empty());

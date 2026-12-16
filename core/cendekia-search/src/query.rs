@@ -81,7 +81,18 @@ pub fn plan(q: &Query) -> QueryPlan {
         q.page_size.min(50)
     };
     let expansions = if q.expand_cross_lang && !search_text.trim().is_empty() {
-        normalize::expand_terms(&search_text, lang)
+        let ex = normalize::expand_terms(&search_text, lang);
+        if ex.is_empty() {
+            // Deteksi bahasa bisa meleset untuk teks pendek ("kemiskinan Aceh" dinilai En karena
+            // kata "Aceh" bukan penanda); coba arah sebaliknya sebelum menyerah.
+            let other = match lang {
+                Lang::Id => Lang::En,
+                Lang::En => Lang::Id,
+            };
+            normalize::expand_terms(&search_text, other)
+        } else {
+            ex
+        }
     } else {
         Vec::new()
     };

@@ -186,8 +186,11 @@ pub fn find_arxiv(text: &str) -> Vec<String> {
         if t.is_empty() {
             continue;
         }
-        if new_style_arxiv(t) && !out.contains(&t.to_string()) {
-            out.push(t.to_string());
+        let base = strip_version(t);
+        if new_style_arxiv(t) {
+            if !out.contains(&base.to_string()) {
+                out.push(base.to_string());
+            }
             continue;
         }
         // Gaya lama: <archive[/subj]>/<7 digit>v?
