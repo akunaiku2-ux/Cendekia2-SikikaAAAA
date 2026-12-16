@@ -64,6 +64,20 @@ pub struct ThesisMeeting { pub id:String, pub meeting_at:i64, pub supervisor:Str
 #[derive(Debug,Clone,PartialEq,Eq)]
 pub struct ChecklistProgress { pub checked:u32, pub total:u32 }
 
+#[derive(Debug,Clone,PartialEq,Eq)]
+pub struct ZoteroSyncState { pub item_id:String, pub local_revision:u64, pub remote_version:Option<u64>, pub synced_at:i64 }
+
+#[derive(Debug,Clone,PartialEq,Eq)]
+pub enum ZoteroSyncAction {
+    UpToDate,
+    CreateRemote,
+    PushLocal { if_unmodified_since_version:u64 },
+    PullRemote { remote_version:u64 },
+    KeepBothConflict { remote_version:u64 },
+    RemoteDeletionNeedsReview { last_remote_version:u64 },
+    LocalEditAfterRemoteDeletion { last_remote_version:u64 },
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ReviewSchedule { pub interval_days: u32, pub ease: f64, pub repetitions: u32 }
 
@@ -110,6 +124,26 @@ impl DiversityAudit {
 
 fn percent(value:Option<f64>)->String{value.map(|v|format!("{:.1}%",v*100.0)).unwrap_or_else(||"tidak tersedia".into())}
 
+/// Merencanakan satu item Zotero tanpa melakukan jaringan atau mengubah data bibliografi.
+pub fn plan_zotero_sync(local_revision:u64,baseline:Option<&ZoteroSyncState>,current_remote_version:Option<u64>)->ZoteroSyncAction{
+    let local_changed=baseline.map_or(local_revision>0,|state|local_revision!=state.local_revision);
+    let baseline_remote_version=baseline.and_then(|state|state.remote_version);
+    match (baseline_remote_version,current_remote_version){
+        (None,None)=>if local_changed{ZoteroSyncAction::CreateRemote}else{ZoteroSyncAction::UpToDate},
+        (None,Some(remote_version))=>if local_changed{ZoteroSyncAction::KeepBothConflict{remote_version}}else{ZoteroSyncAction::PullRemote{remote_version}},
+        (Some(last_remote_version),None)=>if local_changed{ZoteroSyncAction::LocalEditAfterRemoteDeletion{last_remote_version}}else{ZoteroSyncAction::RemoteDeletionNeedsReview{last_remote_version}},
+        (Some(last_remote_version),Some(remote_version))=>{
+            let remote_changed=remote_version!=last_remote_version;
+            match (local_changed,remote_changed){
+                (false,false)=>ZoteroSyncAction::UpToDate,
+                (true,false)=>ZoteroSyncAction::PushLocal{if_unmodified_since_version:remote_version},
+                (false,true)=>ZoteroSyncAction::PullRemote{remote_version},
+                (true,true)=>ZoteroSyncAction::KeepBothConflict{remote_version},
+            }
+        }
+    }
+}
+
 pub fn sm2_schedule(previous: ReviewSchedule, quality: u8) -> Result<ReviewSchedule> {
     if quality > 5 || !previous.ease.is_finite() || previous.ease < 1.3 {
         return Err(Error::Invalid("nilai SM-2 harus 0–5 dan ease minimal 1,3".into()));
@@ -131,6 +165,31 @@ impl LibraryService {
     pub fn new(store: Arc<Store>) -> Result<Self> {
         store.with_conn(|connection| connection.execute_batch(SCHEMA))?;
         Ok(Self { store })
+    }
+
+    /// Catat baseline hanya setelah satu operasi Zotero jarak jauh berhasil dikonfirmasi.
+    pub fn save_zotero_sync_state(&self,item_id:&str,local_revision:u64,remote_version:Option<u64>)->Result<()> {
+        let item_id=item_id.trim();
+        if item_id.is_empty()||local_revision>i64::MAX as u64{return Err(Error::Invalid("ID item atau revisi Zotero tidak valid".into()));}
+        let remote_version=remote_version.map(i64::try_from).transpose().map_err(invalid)?;
+        self.store.with_conn(|connection|connection.execute(
+            "INSERT INTO lib_zotero_state(key,value,remote_version,synced_at) VALUES (?1,?2,?3,?4) ON CONFLICT(key) DO UPDATE SET value=excluded.value,remote_version=excluded.remote_version,synced_at=excluded.synced_at",
+            params![item_id,local_revision.to_string(),remote_version,unix_now()],
+        ))?;
+        Ok(())
+    }
+
+    pub fn zotero_sync_state(&self,item_id:&str)->Result<Option<ZoteroSyncState>>{
+        let stored=self.store.with_conn(|connection|connection.query_row(
+            "SELECT value,remote_version,synced_at FROM lib_zotero_state WHERE key=?1",
+            [item_id.trim()],
+            |row|Ok((row.get::<_,String>(0)?,row.get::<_,Option<i64>>(1)?,row.get::<_,i64>(2)?)),
+        ).optional())?;
+        stored.map(|(value,remote_version,synced_at)|{
+            let local_revision=value.parse::<u64>().map_err(invalid)?;
+            let remote_version=remote_version.map(u64::try_from).transpose().map_err(invalid)?;
+            Ok(ZoteroSyncState{item_id:item_id.trim().to_string(),local_revision,remote_version,synced_at})
+        }).transpose()
     }
 
     pub fn create_collection(&self, name: &str) -> Result<String> {
@@ -698,6 +757,31 @@ mod tests {
         let mut zip=zip::ZipArchive::new(Cursor::new(service.export_notes_zip().unwrap())).unwrap();
         let mut markdown=String::new();zip.by_index(0).unwrap().read_to_string(&mut markdown).unwrap();
         assert!(markdown.contains("A Markdown note."));
+    }
+
+    #[test]
+    fn zotero_sync_planner_uses_optimistic_version_and_never_silently_deletes(){
+        let baseline=ZoteroSyncState{item_id:"r1".into(),local_revision:3,remote_version:Some(12),synced_at:1};
+        assert_eq!(plan_zotero_sync(3,Some(&baseline),Some(12)),ZoteroSyncAction::UpToDate);
+        assert_eq!(plan_zotero_sync(4,Some(&baseline),Some(12)),ZoteroSyncAction::PushLocal{if_unmodified_since_version:12});
+        assert_eq!(plan_zotero_sync(3,Some(&baseline),Some(13)),ZoteroSyncAction::PullRemote{remote_version:13});
+        assert_eq!(plan_zotero_sync(4,Some(&baseline),Some(13)),ZoteroSyncAction::KeepBothConflict{remote_version:13});
+        assert_eq!(plan_zotero_sync(3,Some(&baseline),None),ZoteroSyncAction::RemoteDeletionNeedsReview{last_remote_version:12});
+        assert_eq!(plan_zotero_sync(4,Some(&baseline),None),ZoteroSyncAction::LocalEditAfterRemoteDeletion{last_remote_version:12});
+        assert_eq!(plan_zotero_sync(1,None,None),ZoteroSyncAction::CreateRemote);
+        assert_eq!(plan_zotero_sync(0,None,Some(5)),ZoteroSyncAction::PullRemote{remote_version:5});
+    }
+
+    #[test]
+    fn zotero_sync_state_roundtrips_local_revision_and_remote_version(){
+        let service=service();
+        assert!(service.zotero_sync_state("item-1").unwrap().is_none());
+        service.save_zotero_sync_state(" item-1 ",7,Some(42)).unwrap();
+        let state=service.zotero_sync_state("item-1").unwrap().unwrap();
+        assert_eq!(state.item_id,"item-1");assert_eq!(state.local_revision,7);assert_eq!(state.remote_version,Some(42));assert!(state.synced_at>0);
+        service.save_zotero_sync_state("item-1",8,None).unwrap();
+        let updated=service.zotero_sync_state("item-1").unwrap().unwrap();assert_eq!(updated.local_revision,8);assert_eq!(updated.remote_version,None);
+        assert!(service.save_zotero_sync_state("",1,None).is_err());
     }
 
     #[test]
